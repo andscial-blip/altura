@@ -172,8 +172,9 @@ async function similar_(id: string, sport: string, dist: number) {
 
 /** Attività di un periodo con i campi per i riepiloghi (luogo e zone da Garmin, se presenti). */
 async function periodActs_(from: string) {
-  return q<{ id: string; sport: string; day: string; name: string | null; dist: number; time: number; gain: number; hr: number | null; load: number | null; place: string | null }>(
+  return q<{ id: string; sport: string; day: string; name: string | null; dist: number; time: number; gain: number; hr: number | null; load: number | null; place: string | null; gps: boolean }>(
     `select a.id, a.sport, to_char(${LOCAL},'YYYY-MM-DD') as day, a.name, coalesce(a.distance_m,0)::float8 as dist,
+            exists (select 1 from sport.activity_streams st where st.activity_id = a.id and st.start_lat is not null) as gps,
             coalesce(a.moving_s, a.elapsed_s, 0)::float8 as time, coalesce(a.elev_gain_m,0)::float8 as gain, a.avg_hr::float8 as hr, a.training_load::float8 as load,
             (select s.raw->'summary'->>'locationName' from sport.activity_sources s where s.activity_id = a.id and s.source = 'garmin') as place
        from sport.activities a where not a.hidden and ${LOCAL} >= $1::date order by a.start_utc`, [from]);

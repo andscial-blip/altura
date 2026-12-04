@@ -52,8 +52,9 @@ export async function progressData(today: string) {
   const fcGoal = goal ? forecast(list, goal.distM, today) : null;
   // tendenza della forma: metri per battito nelle corse da 4 km in su, ultime 4 settimane contro le 12 precedenti (solo una freccia)
   const eff = (a: (typeof acts)[number]) => (a.hr && a.time ? a.dist / ((a.time / 60) * a.hr) : null);
-  // niente tapis roulant: la distanza è stimata dall'orologio e senza aria, caldo e vento il rapporto non è confrontabile con l'aperto
-  const runs = acts.filter((a) => ["run", "trail_run"].includes(a.sport) && a.dist >= 4000 && eff(a));
+  // solo corse all'aperto con GPS: sul tapis roulant (anche quando l'orologio la registra come corsa) la distanza è stimata
+  // e senza aria, caldo e vento il rapporto non è confrontabile con l'aperto
+  const runs = acts.filter((a) => ["run", "trail_run"].includes(a.sport) && a.gps && a.dist >= 4000 && eff(a));
   const avg = (xs: number[]) => (xs.length ? xs.reduce((x, y) => x + y, 0) / xs.length : null);
   const recent = avg(runs.filter((a) => a.day > addDays(today, -28)).map((a) => eff(a)!));
   const before = avg(runs.filter((a) => a.day <= addDays(today, -28)).map((a) => eff(a)!));
