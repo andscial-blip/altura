@@ -1,0 +1,40 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const ITEMS: { href: string; label: string; d: React.ReactNode }[] = [
+  { href: "/v3", label: "Oggi", d: <path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 6v3M5.5 9.500l1.800 1.800M18.500 9.500l-1.800 1.800" /> },
+  { href: "/allenamento", label: "Piano", d: <><path d="M6 18.500L11 12l2 2.500L18 6" /><circle cx="6" cy="18.500" r="1.600" fill="currentColor" /><circle cx="18" cy="6" r="1.600" fill="currentColor" /></> },
+  { href: "/forma", label: "Progressi", d: <path d="M3 20l6.500-11 3.500 6 2-3 6 8z" /> },
+  { href: "/diario", label: "Diario", d: <path d="M7 4h11v16H7zM7 4H5v16h2M10.500 8.500h4.500M10.500 12h4.500" /> },
+];
+
+/** Finché Piano, Progressi e Diario nuovi non esistono, le tre voci portano alle pagine attuali. */
+/** Barra in basso su telefono, in alto accanto al marchio su schermi larghi. */
+export function V3Nav() {
+  const path = usePathname();
+  return (
+    <nav className="v3-nav" aria-label="Sezioni">
+      {ITEMS.map((i) => {
+        const on = i.href === "/v3" ? path === "/v3" : path.startsWith(i.href);
+        return (
+          <Link key={i.href} href={i.href} aria-current={on ? "page" : undefined} prefetch>
+            <span className="b"><svg className="v3-i" viewBox="0 0 24 24" aria-hidden="true">{i.d}</svg></span>{i.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+export function V3Top() {
+  return (
+    <header className="v3-top">
+      <Link href="/v3" className="brand" aria-label="Altura, vai a Oggi">
+        <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M5 25 L15 6 L25 25" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" /><path d="M10.500 17.500h9" stroke="#F2CF4A" strokeWidth="3.6" strokeLinecap="round" /></svg>
+        Altura
+      </Link>
+      <Link href="/impostazioni" className="ico" aria-label="Impostazioni"><svg className="v3-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2" /><circle cx="8" cy="17" r="2" /></svg></Link>
+    </header>
+  );
+}
