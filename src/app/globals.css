@@ -648,3 +648,7 @@ details.more[open] > summary svg { transform: rotate(90deg); }
 .weeksum { border-top: 3px solid var(--green); }
 .weeksum .q { font-family: var(--display); font-size: 1.5rem; font-weight: 700; text-transform: uppercase; line-height: 1.1; margin-top: 2px; }
 .weeksum ul { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 4px; color: var(--ink-2); max-width: 78ch; }
+
+.chkrow { display: flex; gap: 12px; align-items: flex-start; min-height: 44px; }
+.chkrow input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent); flex: none; }
+.chkrow small { display: block; color: var(--muted); font-size: 0.75rem; }

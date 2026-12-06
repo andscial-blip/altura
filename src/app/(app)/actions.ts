@@ -97,3 +97,10 @@ export async function saveExtra(fd: FormData) {
      on conflict (day) do update set extra = excluded.extra, updated_at = now()`, [day, JSON.stringify(extra)]);
   invalidate(); revalidatePath("/diario");
 }
+
+/** Preferenze delle notifiche (quali ricevere): valgono per tutti i dispositivi abbonati. */
+export async function saveNotifyPrefs(fd: FormData) {
+  await q(`insert into sport.settings(key, value, updated_at) values ('notify', $1::jsonb, now()) on conflict (key) do update set value = excluded.value, updated_at = now()`,
+    [JSON.stringify({ morning: fd.get("morning") === "1", sync: fd.get("sync") === "1", weekly: fd.get("weekly") === "1" })]);
+  revalidatePath("/impostazioni");
+}

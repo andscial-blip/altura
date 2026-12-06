@@ -1,4 +1,7 @@
 import { Card, Empty, Head } from "@/components/Head";
+import { Notifications } from "@/components/Notifications";
+import { prefs as notifyPrefs, subsCount } from "@/lib/push";
+import { saveNotifyPrefs } from "../actions";
 import { DataTable } from "@/components/DataTable";
 import { revalidatePath } from "next/cache";
 import { invalidate } from "@/lib/cache";
@@ -89,9 +92,22 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
     strava: !env.strava ? "Manca l'app API Strava: STRAVA_CLIENT_ID e STRAVA_CLIENT_SECRET su Vercel." : sconn.connected ? `Collegato con OAuth${sconn.all ? " (anche attività private)" : ""}; token salvati cifrati.` : "App API pronta: manca il collegamento (pulsante qui sotto).",
   };
   const stLabel = (x?: { status: string }) => (!x ? ["mai", ""] : x.status === "ok" ? ["riuscita", "ok"] : x.status === "partial" ? ["parziale", "warn"] : x.status === "running" ? ["in corso", ""] : ["errore", "bad"]);
+  const np = { prefs: await notifyPrefs(), count: await subsCount().catch(() => 0) };
   return (
     <div className="stack-l">
       <Head icon="settings" title="Impostazioni" sub="Collegamenti, storico, privacy e accesso." acts={<SyncOnOpen />} />
+
+      <Card title="Notifiche" icon="chat" aside={np.count ? `${np.count} ${np.count === 1 ? "dispositivo" : "dispositivi"}` : "nessun dispositivo"}>
+        <div className="grid g2">
+          <Notifications />
+          <form action={saveNotifyPrefs} className="stack" autoComplete="off">
+            <label className="chkrow"><input type="checkbox" name="morning" value="1" defaultChecked={np.prefs.morning} /><span><b>Riepilogo del mattino</b><small>giudizio del recupero e seduta del giorno, dopo la sincronizzazione del mattino (tra le 6:30 e le 7:30 ora italiana)</small></span></label>
+            <label className="chkrow"><input type="checkbox" name="sync" value="1" defaultChecked={np.prefs.sync} /><span><b>Sincronizzazione ferma</b><small>una volta quando una fonte smette di aggiornarsi, poi ogni lunedì</small></span></label>
+            <label className="chkrow"><input type="checkbox" name="weekly" value="1" defaultChecked={np.prefs.weekly} /><span><b>Sintesi della settimana</b><small>il lunedì mattina</small></span></label>
+            <div><button type="submit" className="btn sm">Salva le preferenze</button></div>
+          </form>
+        </div>
+      </Card>
 
       <Card title="Collegamenti" icon="sync" aside="chiavi solo sul server">
         <DataTable caption="Stato delle fonti" cols={[{ key: "f", label: "Fonte", lead: true }, { key: "how", label: "Come arrivano i dati" }, { key: "n", label: "Attività", r: true }, { key: "last", label: "Ultima sincronizzazione" }]}
