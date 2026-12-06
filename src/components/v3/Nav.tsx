@@ -4,12 +4,11 @@ import { usePathname } from "next/navigation";
 
 const ITEMS: { href: string; label: string; d: React.ReactNode }[] = [
   { href: "/v3", label: "Oggi", d: <path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 6v3M5.5 9.500l1.800 1.800M18.500 9.500l-1.800 1.800" /> },
-  { href: "/allenamento", label: "Piano", d: <><path d="M6 18.500L11 12l2 2.500L18 6" /><circle cx="6" cy="18.500" r="1.600" fill="currentColor" /><circle cx="18" cy="6" r="1.600" fill="currentColor" /></> },
-  { href: "/forma", label: "Progressi", d: <path d="M3 20l6.500-11 3.500 6 2-3 6 8z" /> },
-  { href: "/diario", label: "Diario", d: <path d="M7 4h11v16H7zM7 4H5v16h2M10.500 8.500h4.500M10.500 12h4.500" /> },
+  { href: "/v3/piano", label: "Piano", d: <><path d="M6 18.500L11 12l2 2.500L18 6" /><circle cx="6" cy="18.500" r="1.600" fill="currentColor" /><circle cx="18" cy="6" r="1.600" fill="currentColor" /></> },
+  { href: "/v3/progressi", label: "Progressi", d: <path d="M3 20l6.500-11 3.500 6 2-3 6 8z" /> },
+  { href: "/v3/diario", label: "Diario", d: <path d="M7 4h11v16H7zM7 4H5v16h2M10.500 8.500h4.500M10.500 12h4.500" /> },
 ];
 
-/** Finché Piano, Progressi e Diario nuovi non esistono, le tre voci portano alle pagine attuali. */
 /** Barra in basso su telefono, in alto accanto al marchio su schermi larghi. */
 export function V3Nav() {
   const path = usePathname();

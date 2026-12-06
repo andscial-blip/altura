@@ -59,3 +59,48 @@
 .v3-nav a .b { width: 56px; height: 30px; border-radius: 15px; display: grid; place-items: center; }
 .v3-nav a[aria-current="page"] { color: #14273D; font-weight: 700; } .v3-nav a[aria-current="page"] .b { background: #BFE3DC; }
 @media (max-width: 350px) { .v3 h1 { font-size: 31px; } .v3 { --m: 16px; } .v3 .scala { gap: 6px; } }
+/* Piano: la settimana come linea di marcia */
+.v3 .marcia { list-style: none; margin: 28px var(--m) 0; }
+.v3 .marcia li { display: grid; grid-template-columns: 20px 1fr auto; column-gap: 16px; align-items: center; padding: 0 0 20px; position: relative; }
+.v3 .marcia li:last-child { padding-bottom: 0; }
+.v3 .marcia li:not(:last-child)::after { content: ""; position: absolute; left: 9px; top: 26px; bottom: -2px; width: 2px; background: var(--inchiostro); border-radius: 1px; }
+.v3 .marcia .p { width: 20px; height: 20px; border-radius: 10px; border: 2px solid var(--inchiostro); background: var(--carta); position: relative; align-self: start; margin-top: 4px; }
+.v3 .marcia li.f .p { background: var(--abete); border-color: var(--abete); }
+.v3 .marcia li.f .p::after { content: ""; position: absolute; left: 5px; top: 2px; width: 5px; height: 9px; border: solid var(--foglio); border-width: 0 2px 2px 0; transform: rotate(40deg); }
+.v3 .marcia li.r .p { width: 10px; height: 10px; margin: 9px 5px 0; background: var(--inchiostro); }
+.v3 .marcia li.x .p { border-style: dashed; }
+.v3 .marcia .g { font-size: 13px; color: var(--testo); } .v3 .marcia .t { font-weight: 600; font-size: 17px; line-height: 1.25; text-wrap: balance; }
+.v3 .marcia li.r .t, .v3 .marcia li.x .t { font-weight: 400; color: var(--testo); }
+.v3 .marcia .n { font-size: 14px; color: var(--testo); margin-top: 1px; }
+.v3 .marcia .k { font-size: 24px; line-height: 1.2; text-align: right; white-space: nowrap; }
+.v3 .marcia li.x .k { color: var(--testo); font-weight: 500; }
+.v3 .marcia a { display: block; }
+.v3 .marcia li.o { background: var(--sole-2); margin: 0 -8px 20px; padding: 14px 8px; border-radius: 18px; }
+.v3 .marcia li.o:last-child { margin-bottom: 0; }
+.v3 .marcia li.o::after { display: none; }
+.v3 .marcia li.o:not(.f) .p { background: var(--sole); }
+.v3 .marcia li.o .n, .v3 .marcia li.o .g { color: var(--inchiostro); }
+.v3 .marcia .di { display: block; font-size: 13px; font-weight: 500; font-stretch: 100%; color: var(--testo); letter-spacing: 0; white-space: nowrap; }
+.v3 .ritmo { display: flex; height: 26px; margin-top: 14px; gap: 3px; } .v3 .ritmo i { display: block; border-radius: 6px; min-width: 6px; }
+.v3 .leg { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 10px; font-size: 14px; color: var(--testo); } .v3 .leg li { display: flex; align-items: center; gap: 6px; } .v3 .leg i { width: 12px; height: 12px; border-radius: 3px; display: block; } .v3 .leg b { color: var(--inchiostro); font-size: 16px; }
+/* Progressi */
+.v3 .cono { display: block; width: 100%; height: auto; margin-top: 6px; }
+.v3 .nota { font-size: 13.5px; color: var(--testo); margin-top: 8px; text-wrap: pretty; }
+.v3 .campo.prova { margin-top: 12px; display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; padding: 18px 16px; }
+.v3 .prova .e { font-size: 14px; color: #BFD0DF; } .v3 .prova .t { font-size: 18px; font-weight: 650; line-height: 1.25; margin: 2px 0; text-wrap: balance; }
+.v3 .prova .v { font-size: 42px; line-height: 1; color: var(--sole); }
+@media (max-width: 350px) { .v3 .prova .v { font-size: 34px; } }
+/* Diario */
+.v3 .giorni { display: grid; grid-template-columns: 32px repeat(7, 1fr) 32px; align-items: center; gap: 2px; margin: 20px calc(var(--m) - 10px) 0; }
+.v3 .giorni .fz { height: 44px; display: grid; place-items: center; color: var(--inchiostro); } .v3 .giorni .fz.off { color: var(--filo); }
+.v3 .giorni .g { display: grid; justify-items: center; gap: 2px; padding: 8px 0 6px; border-radius: 16px; min-height: 60px; }
+.v3 .giorni .g small { font-size: 12px; color: var(--testo); text-transform: uppercase; } .v3 .giorni .g b { font-size: 19px; line-height: 1.1; }
+.v3 .giorni .g i { width: 5px; height: 5px; border-radius: 3px; background: transparent; } .v3 .giorni .g i.on { background: var(--abete); }
+.v3 .giorni .g[aria-current="date"] { background: var(--inchiostro); color: var(--foglio); } .v3 .giorni .g[aria-current="date"] small { color: #BFD0DF; } .v3 .giorni .g[aria-current="date"] i.on { background: var(--acqua); }
+.v3 .giorni .g.fut { color: #8C9AA6; } .v3 .giorni .g.fut small { color: #8C9AA6; }
+.v3 .nota-f .testa { display: flex; justify-content: space-between; align-items: baseline; } .v3 .nota-f .autosave { font-size: 13px; color: var(--abete); font-weight: 600; }
+.v3 .nota-f textarea { display: block; width: 100%; margin-top: 10px; border: 0; border-radius: 14px; background: var(--foglio); color: var(--inchiostro); font: inherit; font-size: 16px; line-height: 1.45; padding: 12px 14px; resize: vertical; min-height: 112px; }
+.v3 .nota-f textarea::placeholder { color: #7A8896; }
+.v3 .nota-f[data-auto] .salva { display: none; }
+.v3 .senti.dentro { margin: 14px 0 6px; }
+.v3 .riga.piana { grid-template-columns: 1fr auto; }

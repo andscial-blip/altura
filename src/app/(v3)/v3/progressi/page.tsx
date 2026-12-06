@@ -1,0 +1,62 @@
+import Link from "next/link";
+import { progressData } from "@/lib/progress-server";
+import { day, dec, dur, int, paceS, todayLocal } from "@/lib/fmt";
+import { V3Top } from "@/components/v3/Nav";
+import { Cono } from "@/components/v3/Cono";
+
+export const dynamic = "force-dynamic";
+const Fr = () => <svg className="fr" viewBox="0 0 18 18" aria-hidden="true"><path d="M7 4l5 5-5 5" /></svg>;
+const r10 = (s: number) => Math.round(s / 10) * 10;
+const corto = (n: string) => n.replace(/ half marathon| mezza maratona/i, "");
+
+/** Progressi: quanto vali oggi sulla gara, come ci sei arrivato e cosa serve per l'obiettivo; sotto, le porte verso il resto. */
+export default async function Progressi() {
+  const today = todayLocal();
+  const p = await progressData(today), g = p.goal, fc = p.goalFc;
+  const serie = (g?.raceSeries ?? []).filter((x): x is { d: string; v: number } => x.v !== null);
+  const dentro = fc && g?.target ? g.target >= fc.lo : false;
+  const headline = !g ? "Nessuna gara in programma." : fc ? `Oggi vali ${dur(r10(fc.s))}.` : "Manca un tempo di riferimento.";
+  const why = !g ? "Le gare arrivano da Runna; puoi aggiungerne una negli obiettivi."
+    : !fc ? "Serve una gara o un test recente per stimare il tempo."
+    : !g.target ? `Mancano ${g.daysLeft} giorni.`
+    : fc.gap <= 0 ? `Sei già sotto il tuo obiettivo di ${dur(g.target)}. Mancano ${g.daysLeft} giorni.`
+    : dentro ? `Il tuo obiettivo, ${dur(g.target)}, è dentro il margine della stima: ${int(fc.gap)} secondi da trovare. Mancano ${g.daysLeft} giorni.`
+    : `Il tuo obiettivo, ${dur(g.target)}, è ancora fuori anche dal margine migliore della stima. Mancano ${g.daysLeft} giorni.`;
+  const trend = p.trend === "su" ? "In miglioramento da quattro settimane" : p.trend === "giu" ? "In calo da quattro settimane" : p.trend === "stabile" ? "Stabile da quattro settimane" : "Metri per battito nelle corse all'aperto";
+
+  return (
+    <>
+      <V3Top />
+      <div className="pad">
+        <p className="data">{g ? `${corto(g.name)}, ${day(g.date, { day: "numeric", month: "long" })}` : "Progressi"}</p>
+        <h1>{headline}</h1>
+        <p className="perche">{why}</p>
+      </div>
+
+      {g && fc && (
+        <section className="campo">
+          <h2>La stima, {serie.length > 1 ? `da ${day(serie[0].d, { month: "long" })} ` : ""}alla gara</h2>
+          <Cono series={serie} today={today} race={g.date} now={fc.s} lo={fc.lo} hi={fc.hi} target={g.target} fromLabel={serie.length > 1 && serie[0].d < today ? day(serie[0].d, { month: "long" }) : "oggi"} raceLabel={day(g.date, { day: "numeric", month: "long" })} />
+          <p className="nota">Il ventaglio è il margine della stima, tra {dur(r10(fc.lo))} e {dur(r10(fc.hi))}. Si basa su {fc.anchor.name ?? "l'ultimo tempo di riferimento"} di {fc.ageDays} giorni fa.</p>
+        </section>
+      )}
+
+      {g && fc && g.target && fc.gap > 0 && p.test5k && (
+        <section className="campo notte prova">
+          <div><p className="e">{p.nextTest ? `Test il ${day(p.nextTest.date, { day: "numeric", month: "long" })}` : "Il test che lo dice"}</p><p className="t">5 km al massimo. Sotto questo tempo, {dur(g.target)} è alla portata</p><p className="e">{paceS(p.test5k / 5)} al km</p></div>
+          <p className="v num">{dur(Math.round(p.test5k / 5) * 5)}</p>
+        </section>
+      )}
+
+      <section className="sez">
+        <h2>Tutto il resto</h2>
+        {g && <Link href="/gara" className="riga"><div><p className="t">La gara</p><p className="d">Ritmi, tempi sulle altre distanze, risultati</p></div><span /><Fr /></Link>}
+        <Link href="/forma" className="riga"><div><p className="t">Forma</p><p className="d">{trend}</p></div>{p.trendPct !== null ? <p className="v num">{p.trendPct >= 0 ? "+" : "−"}{dec(Math.abs(p.trendPct), 1)}<span className="u">%</span></p> : <span />}<Fr /></Link>
+        <Link href="/corpo" className="riga"><div><p className="t">Recupero</p><p className="d">Sonno, variabilità e battito a riposo</p></div><span /><Fr /></Link>
+        <Link href="/salute" className="riga"><div><p className="t">Salute</p><p className="d">Peso, pressione e le misure di Apple Salute</p></div><span /><Fr /></Link>
+        <Link href="/montagna" className="riga"><div><p className="t">Montagna</p><p className="d">Salite, dislivello e tempi previsti</p></div><span /><Fr /></Link>
+        <Link href="/analisi" className="riga"><div><p className="t">Analisi</p><p className="d">Confronti tra periodi e contesti</p></div><span /><Fr /></Link>
+      </section>
+    </>
+  );
+}

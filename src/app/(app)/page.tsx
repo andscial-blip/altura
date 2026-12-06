@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { activities, lastSyncs, periodActs, planned, syncHealth } from "@/lib/queries";
 import { syncAlerts } from "@/lib/sync-health";
 import { bodyData } from "@/lib/body-server";
@@ -23,7 +24,9 @@ const TYPE_COLOR: Record<string, string> = { facile: "var(--z2)", qualita: "var(
 const RUN = ["run", "trail_run", "treadmill"];
 
 /** Oggi: come sto e cosa faccio. Giudizio in alto, poi domanda del mattino, seduta, settimana, gara, ultima uscita. */
-export default async function Oggi() {
+export default async function Oggi({ searchParams }: { searchParams: Promise<{ vecchia?: string }> }) {
+  // la nuova interfaccia è la predefinita; la vecchia Oggi resta raggiungibile con /?vecchia=1
+  if (!(await searchParams).vecchia) redirect("/v3");
   const today = todayLocal();
   const mon = monday(today);
   const [body, plan, recent, syncs, acts, prog, health] = await Promise.all([

@@ -4,9 +4,9 @@ import { syncAlerts } from "@/lib/sync-health";
 import { bodyData } from "@/lib/body-server";
 import { progressData } from "@/lib/progress-server";
 import { getSetting } from "@/lib/db";
-import { loadAdvice } from "@/lib/training";
+import { weekState } from "@/lib/week";
 import { applyCut, blocks, shortTitle, type Step } from "@/lib/workout";
-import { addDays, daysBetween, monday } from "@/lib/dates";
+import { addDays, daysBetween } from "@/lib/dates";
 import { day, dec, dur, hm, int, todayLocal } from "@/lib/fmt";
 import { V3Top } from "@/components/v3/Nav";
 import { V3Sync } from "@/components/v3/Sync";
@@ -15,14 +15,13 @@ import { saveCheckin } from "../../(app)/actions";
 import { chooseKm } from "./actions";
 
 export const dynamic = "force-dynamic";
-const RUN = ["run", "trail_run", "treadmill"];
 const STATO: Record<string, string> = { verde: "Via libera", giallo: "Prudenza", rosso: "Recupero", na: "In attesa dei dati" };
 const km1 = (v: number) => (Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : dec(v, 1));
 const Fr = () => <svg className="fr" viewBox="0 0 18 18" aria-hidden="true"><path d="M7 4l5 5-5 5" /></svg>;
 
 /** Oggi: una frase che dice cosa fare, la seduta come protagonista, poi come stai e la gara in una riga. */
 export default async function Oggi() {
-  const today = todayLocal(), mon = monday(today);
+  const today = todayLocal();
   const [body, plan, acts, prog, health, choice] = await Promise.all([
     bodyData(today), planned(today, addDays(today, 200)), periodActs(addDays(today, -35)), progressData(today), syncHealth(),
     getSetting<{ day: string; km: number | null }>("today_choice"),
@@ -30,17 +29,8 @@ export default async function Oggi() {
   const { r } = body;
   const staleG = syncAlerts(health).find((a) => a.source === "garmin") ?? null;
 
-  const doneToday = acts.filter((a) => a.day === today && RUN.includes(a.sport));
-  const todays = doneToday.length ? null : plan.find((p) => p.day === today && p.state === "programmato") ?? null;
-  const todayKm = todays?.km ? Number(todays.km) : null;
-
   // carico della settimana: stessa regola e stessa funzione del resto dell'app
-  const kmIn = (from: string, to: string) => acts.filter((a) => RUN.includes(a.sport) && a.day >= from && a.day < to).reduce((x, a) => x + a.dist, 0) / 1000;
-  const weekDone = kmIn(mon, addDays(mon, 7));
-  const weekPlan = plan.filter((p) => p.state === "programmato" && p.day >= today && p.day <= addDays(mon, 6) && !(p.day === today && doneToday.length)).reduce((x, p) => x + Number(p.km ?? 0), 0);
-  const prev4 = [4, 3, 2, 1].map((k) => kmIn(addDays(mon, -7 * k), addDays(mon, -7 * (k - 1))));
-  const avg4 = prev4.filter((x) => x > 0).length >= 3 ? prev4.reduce((a, b) => a + b, 0) / 4 : null;
-  const la = loadAdvice({ doneKm: weekDone, plannedKm: weekPlan, avg4, todayKm });
+  const { doneToday, todays, todayKm, done: weekDone, todo: weekPlan, avg4, la } = weekState(today, acts, plan);
   const cut = r.level === "rosso" ? null : la.cutTo;                      // con giudizio rosso il consiglio è recuperare, non accorciare
   const chosen = choice && choice.day === today && choice.km ? choice.km : null;
   const doKm = chosen ?? cut ?? todayKm;
