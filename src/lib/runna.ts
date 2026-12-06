@@ -86,9 +86,25 @@ export async function syncRunna(): Promise<{ status: string; counts: Record<stri
         link = r[0]?.activity_id ?? null;
         if (link) counts.linked_garmin++;
       }
+      const strength = /forza|strength|mobilit|core\b/i.test(c.title);
+      const distM = c.km ? Math.round(c.km * 1000) : null;
+      if (!link && !strength) {
+        // senza id Garmin: Runna a volte sbaglia il fuso (orario spostato di ore intere). Si cerca la stessa uscita
+        // con uno scarto di ore intere (±1 minuto) entro 4 ore e la stessa distanza (±1,5%), così non si conta due volte.
+        const m = await q<{ id: string }>(
+          `select a.id from sport.activities a
+            where not a.hidden and a.sport in ('run','treadmill','trail_run')
+              and abs(extract(epoch from a.start_utc - $1::timestamptz)) <= 4 * 3600
+              and mod(abs(extract(epoch from a.start_utc - $1::timestamptz))::int, 3600) <= 60
+              and ($2::float8 is null or abs(coalesce(a.distance_m, 0) - $2::float8) <= greatest(60, 0.015 * $2::float8))
+              and not exists (select 1 from sport.activity_sources s where s.activity_id = a.id and s.source = 'runna')
+            order by abs(extract(epoch from a.start_utc - $1::timestamptz)) limit 1`, [startUtc, distM]);
+        link = m[0]?.id ?? null;
+        if (link) counts.matched++;
+      }
       const r = await upsertActivity({
         source: "runna", external_id: c.event_id ?? startUtc, acquisition: "ical", raw: c, link_activity_id: link,
-        norm: { sport: "run", start_utc: startUtc, name: c.title, distance_m: c.km ? Math.round(c.km * 1000) : null, elapsed_s: c.time_s },
+        norm: { sport: strength ? "strength" : "run", start_utc: startUtc, name: c.title, distance_m: distM, elapsed_s: c.time_s },
       });
       counts.completed++;
       doneRows.push({ aid: r.id, date: localDate(startUtc, c.tz), title: c.title, type: c.type });
