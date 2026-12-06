@@ -12,7 +12,7 @@ export function Cono({ series, today, race, now, lo, hi, target, fromLabel, race
   const pts = [...series.filter((p) => p.d < today), { d: today, v: now }];
   const vals = [...pts.map((p) => p.v), lo, hi, ...(target ? [target] : [])];
   const span = Math.max(Math.max(...vals) - Math.min(...vals), 120), min = Math.min(...vals) - span * 0.22, max = Math.max(...vals) + span * 0.22;
-  const t0 = Math.min(T(pts[0].d), T(today) - 30 * 864e5), t1 = T(race);
+  const t1 = T(race), t0 = Math.min(T(pts[0].d), T(today) - Math.max(30 * 864e5, (t1 - T(today)) * 1.3));
   const X = (d: string) => L + ((R - L) * (T(d) - t0)) / (t1 - t0), Y = (s: number) => Tp + ((B - Tp) * (s - min)) / (max - min);
   const step = [60, 120, 180, 300, 600, 900].find((s) => (max - min) / s <= 4) ?? 1200;
   const ticks: number[] = []; for (let v = Math.ceil(min / step) * step; v <= max; v += step) ticks.push(v);

@@ -27,3 +27,8 @@
 .veste .v3-top a { color: var(--ink); }
 .veste .v3-top { padding-left: 20px; padding-right: 20px; }
 .veste a.back { color: var(--ink); }
+/* apertura a frase dentro una pagina di dettaglio */
+.veste .v3.dentro { min-height: 0; padding-bottom: 0; max-width: none; background: none; margin: 0 -20px; }
+.veste .v3.dentro .data { margin-top: 6px; }
+.veste .v3 .indietro { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-left: -6px; font-size: 15px; font-weight: 600; color: var(--inchiostro); }
+@media (max-width: 350px) { .veste .v3.dentro { margin: 0 -16px; } }

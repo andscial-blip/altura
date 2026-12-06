@@ -44,17 +44,16 @@ export default async function Page() {
 
   return (
     <div className="stack-l">
-      <Hero icon="summit" level={g ? level : "na"} eyebrow={g ? `Progressi · ${g.name}` : "Progressi"}
-        title={!g ? "Nessuna gara in programma" : fc ? (fc.gap <= 0 ? `In linea per ${dur(g.target)}` : `Mancano ${int(fc.perKm)} s/km`) : "Serve un test"}
-        sub={g ? (fc ? [fc.gap > 0 ? `Per ${dur(g.target)} il ${day(g.date, { day: "numeric", month: "long" })}.` : `${day(g.date, { day: "numeric", month: "long", year: "numeric" })}.`, trendTxt].filter(Boolean).join(" ") : "Serve una gara o un test per stimare il tempo.") : "Le gare arrivano da Runna; puoi aggiungerne una negli Obiettivi."}
-        stats={g ? [
-          { label: "Stima di oggi", value: fc ? dur(Math.round(fc.s / 10) * 10) : "–", note: fc ? `${paceS(fc.s / (g.distM / 1000))} /km` : undefined },
-          { label: "Obiettivo", value: dur(g.target), note: `${paceS(g.target ? g.target / (g.distM / 1000) : null)} /km` },
-          { label: "Mancano", value: String(g.daysLeft), unit: g.daysLeft === 1 ? "giorno" : "giorni" },
-        ] : undefined}>
-        {g && planWk && <GoalTrail p={planWk.p} left="Inizio del piano" mid={`Settimana ${planWk.cur} di ${planWk.tot}`} right={`Gara · ${day(g.date, { day: "numeric", month: "short" })}`} />}
-        <div className="row" style={{ marginTop: 12 }}><Link href="/obiettivi" className="btn sm"><Icon name="target" size={16} />Obiettivi</Link></div>
-      </Hero>
+      <div className="v3 dentro">
+        <div className="pad">
+          <Link href="/v3/progressi" className="indietro"><svg className="v3-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6l-6 6 6 6" /></svg>Progressi</Link>
+          <p className="data">{g ? `${g.name.replace(/ half marathon| mezza maratona/i, "")}, ${day(g.date, { day: "numeric", month: "long", year: "numeric" })}` : "La gara"}</p>
+          <h1>{!g ? "Nessuna gara in programma." : g.target ? `Per ${dur(g.target)} servono ${paceS(g.target / (g.distM / 1000))} al km.` : fc ? `Oggi vali circa ${dur(Math.round(fc.s / 10) * 10)}.` : "Serve un test."}</h1>
+          <p className="perche">{!g ? "Le gare arrivano da Runna; puoi aggiungerne una negli obiettivi."
+            : fc ? [g.target ? `Oggi vali circa ${dur(Math.round(fc.s / 10) * 10)}, cioè ${paceS(fc.s / (g.distM / 1000))} al km: ${Math.abs(fc.perKm) < 1.5 ? "in pratica lo stesso ritmo" : `${int(Math.abs(fc.perKm))} secondi al km ${fc.perKm > 0 ? "da trovare" : "di margine"}`}.` : null, planWk ? `Settimana ${planWk.cur} di ${planWk.tot} del piano, mancano ${g.daysLeft} giorni.` : `Mancano ${g.daysLeft} giorni.`, trendTxt].filter(Boolean).join(" ")
+            : "Serve una gara o un test recente per stimare il tempo."}</p>
+        </div>
+      </div>
 
       {g ? (
         <section className="card" aria-label={`Stima per ${g.name}`}>
@@ -67,14 +66,6 @@ export default async function Page() {
               <p>Gli allenamenti non spostano il tempo (non sono sforzi massimali): danno solo la tendenza, dai metri percorsi per battito nelle corse da 4 km in su.</p>
             </Info>
           </div>
-          {histPts.length >= 2 && histMoves && (
-            <div style={{ marginTop: 12 }}>
-              <TimeChart label="Stima a fine mese e obiettivo" from={histPts[0].d} to={today} today={false} invert step={300} fmt={(v) => dur(v)} height={130}
-                refLine={g.target ? { v: g.target, dash: true } : null}
-                series={[{ name: "Stima", color: "var(--ink)", kind: "line", gapDays: 40, pts: hist.map((p) => ({ d: p.d, v: p.v })) }]} />
-              <Legend items={[{ label: "Stima", color: "var(--ink)", line: true }, { label: "Obiettivo", color: "var(--faint)", dash: true }]} />
-            </div>
-          )}
         </section>
       ) : (
         <div className="card"><Empty icon="race" title="Nessuna gara in programma" text="Le gare arrivano da Runna; puoi aggiungerne una negli Obiettivi." action={{ href: "/obiettivi", label: "Obiettivi" }} /></div>
@@ -160,14 +151,7 @@ export default async function Page() {
         ) : null}
       </details>
       </div>
-      <nav className="subnav" aria-label="Altri progressi">
-        <Link href="/forma"><Icon name="chart" size={18} /><span>Forma<small>efficienza per luogo, carico, confronti</small></span></Link>
-        <Link href="/corpo"><Icon name="heart" size={18} /><span>Recupero<small>variabilità, battito, sonno, peso</small></span></Link>
-        <Link href="/obiettivi"><Icon name="target" size={18} /><span>Obiettivi<small>gare e test in calendario</small></span></Link>
-        <Link href="/montagna"><Icon name="mountain" size={18} /><span>Montagna<small>salite, tempi dei percorsi</small></span></Link>
-        <Link href="/analisi"><Icon name="chart" size={18} /><span>Analisi per disciplina<small>corsa, montagna, bici, nuoto</small></span></Link>
-        <Link href="/salute"><Icon name="hrv" size={18} /><span>Salute<small>tutti i dati giornalieri nel tempo</small></span></Link>
-      </nav>
+      <Link href="/obiettivi" className="btn sm" style={{ justifySelf: "start" }}><Icon name="target" size={16} />Obiettivi: gare e test in calendario</Link>
     </div>
   );
 }

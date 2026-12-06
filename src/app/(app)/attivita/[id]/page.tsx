@@ -15,6 +15,7 @@ import { DataTable } from "@/components/DataTable";
 import { SPORT_COLOR, StructBar } from "@/components/Act";
 import { Icon, SportIcon, sportMeta } from "@/components/Icon";
 import { TrackMap } from "@/components/TrackMap";
+import { Parziali } from "@/components/v3/Parziali";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +23,7 @@ const FIELD_LABEL: Partial<Record<(typeof ACTIVITY_FIELDS)[number], string>> = {
   name: "Nome", sport: "Disciplina", distance_m: "Distanza", moving_s: "Tempo in movimento", elapsed_s: "Tempo totale", elev_gain_m: "Dislivello positivo",
   avg_hr: "FC media", max_hr: "FC massima", avg_cadence: "Cadenza", avg_power: "Potenza media", training_load: "Carico di allenamento",
 };
+const km1 = (v: number) => (Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : dec(v, v >= 30 ? 1 : 2).replace(/0$/, "").replace(/,$/, ""));
 const ON_FOOT = ["run", "trail_run", "treadmill", "hike", "walk"];
 
 /** Blocchi ripetuti raggruppati: 24 righe "200 m veloce / 200 m lento" diventano "12 × Lavoro + Recupero". */
@@ -122,18 +124,25 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
   return (
     <div className="stack-l">
-      <Head back={{ href: "/attivita", label: "Attività" }}
-        title={<span className="row" style={{ flexWrap: "nowrap", gap: 12 }}><SportIcon sport={a.sport} />{a.name ?? sportLabel(a.sport)}</span>}
-        sub={<>{sportLabel(a.sport)} · {when(a.start_utc)}{place ? ` · ${place}` : ""}{a.is_race ? " · gara" : ""}</>}
-        acts={<div className="row" style={{ gap: 10 }}>{sources.map((x) => <span key={x.source} className="src" data-s={x.source}><i />{SOURCE_LABEL[x.source]}</span>)}</div>} />
-
-      <div className="kpis">
-        <Kpi label="Distanza" icon="distance" value={dist ? (swim ? int(dist) : km(dist, 2)) : "–"} unit={swim ? "m" : "km"} />
-        <Kpi label="Tempo" icon="clock" value={dur(t)} />
-        <Kpi label={foot || swim ? "Passo medio" : "Velocità media"} icon="trend" value={dist && t ? (swim ? paceS(t / (dist / 100)) : foot ? pace(dist, t) : dec((dist / t) * 3.6)) : "–"} unit={swim ? "/100 m" : foot ? "/km" : "km/h"} />
-        <Kpi label={Number(a.elev_gain_m ?? 0) > 30 || !a.avg_hr ? "Dislivello" : "Battito medio"} icon={Number(a.elev_gain_m ?? 0) > 30 || !a.avg_hr ? "gain" : "heart"}
-          value={Number(a.elev_gain_m ?? 0) > 30 || !a.avg_hr ? int(a.elev_gain_m) : int(a.avg_hr)} unit={Number(a.elev_gain_m ?? 0) > 30 || !a.avg_hr ? "m" : "bpm"}
-          foot={a.avg_hr && Number(a.elev_gain_m ?? 0) > 30 ? `FC ${int(a.avg_hr)}/${int(a.max_hr)}` : a.training_load ? `carico ${int(a.training_load)}` : undefined} />
+      <div className="v3 dentro">
+        <div className="pad">
+          <Link href="/attivita" className="indietro"><svg className="v3-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6l-6 6 6 6" /></svg>Attività</Link>
+          <p className="data">{sportLabel(a.sport)}, {when(a.start_utc)}{place ? `, ${place}` : ""}{a.is_race ? ", gara" : ""}</p>
+          <h1>{dist >= 50 ? `${swim ? `${int(dist)} m` : `${km1(dist / 1000)} km`} in ${dur(t)}.` : `${sportLabel(a.sport)}, ${dur(t)}.`}</h1>
+          <p className="perche">{[
+            a.name ? `${String(a.name).replace(/(\d)km\b/g, "$1 km").replace(/\.$/, "")}.` : null,
+            [dist && t ? (swim ? `Passo ${paceS(t / (dist / 100))} ogni 100 m` : foot ? `Passo medio ${pace(dist, t)} al km` : `Media ${dec((dist / t) * 3.6)} km/h`) : null,
+              a.avg_hr ? `${int(a.avg_hr)} battiti medi` : null, Number(a.elev_gain_m ?? 0) > 30 ? `${int(a.elev_gain_m)} m di dislivello` : null].filter(Boolean).join(", ").replace(/^(.+)$/, "$1."),
+            cmp ? `Seduta Runna: ${String(cmp.verdict)}.` : null,
+          ].filter(Boolean).join(" ")}</p>
+        </div>
+        {foot && full.length > 2 && (
+          <section className="campo" aria-label="Parziali al chilometro">
+            <h2>Chilometro per chilometro</h2>
+            <Parziali splits={full} label={`Parziali: ${full.length} tratti, dal più veloce ${paceS(pMin)} al più lento ${paceS(pMax)} al km`} />
+            <p className="nota">{pMax - pMin < 3 ? `Ritmo costante: tutti i chilometri attorno a ${paceS((pMax + pMin) / 2)}.` : `${best ? `Il più veloce è il km ${best.km}, in ${paceS(best.pace_s)}. ` : ""}Il più lento in ${paceS(pMax)}. Barra più alta, chilometro più veloce.`}</p>
+          </section>
+        )}
       </div>
 
       {track.length > 0 && <TrackMap lines={track} color={color} />}
