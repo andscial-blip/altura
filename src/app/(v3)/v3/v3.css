@@ -2,7 +2,7 @@
 :root:has(.v3) body { background: #F4F6F1; }
 .v3 {
   --carta: #F4F6F1; --foglio: #FCFDFA; --inchiostro: #14273D; --testo: #3F5368; --abete: #1F6B5C; --acqua: #BFE3DC; --acqua-2: #DDF0EC;
-  --lilla: #CFC8EE; --lilla-2: #E7E3F7; --sole: #F2CF4A; --sole-2: #FBEFB8; --filo: #D5DDD6; --m: 20px;
+  --lilla: #CBD8D0; --lilla-2: #E4EBE5; --sole: #F2CF4A; --sole-2: #FBEFB8; --filo: #D5DDD6; --m: 20px;
   min-height: 100dvh; background: var(--carta); color: var(--inchiostro); font-family: var(--font-v3), system-ui, sans-serif; font-size: 16px; line-height: 1.45;
   font-variant-numeric: normal; max-width: 560px; margin: 0 auto; padding-bottom: calc(108px + env(safe-area-inset-bottom)); position: relative;
 }
@@ -113,14 +113,14 @@
 /* tema scuro: stessi ruoli dei colori, su fondo notte */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):has(.v3) body { background: #0E1926; }
-  :root:not([data-theme="light"]) .v3 { --carta: #0E1926; --foglio: #1B2D40; --inchiostro: #E9EEF3; --testo: #A9B4C2; --abete: #8CCFC0; --acqua: #2C5F5A; --acqua-2: #17343A; --lilla: #4A4480; --lilla-2: #262848; --sole: #F2CF4A; --sole-2: #1B2D40; --filo: #33475C; }
+  :root:not([data-theme="light"]) .v3 { --carta: #0E1926; --foglio: #1B2D40; --inchiostro: #E9EEF3; --testo: #A9B4C2; --abete: #8CCFC0; --acqua: #2C5F5A; --acqua-2: #17343A; --lilla: #3A5060; --lilla-2: #1F3040; --sole: #F2CF4A; --sole-2: #1B2D40; --filo: #33475C; }
   :root:not([data-theme="light"]) { --nav-bg: #132132; --nav-line: #2A3D52; --nav-fg: #A9B4C2; --nav-on: #E9EEF3; --nav-pill: #2C5F5A; }
   :root:not([data-theme="light"]) .v3 .stato, :root:not([data-theme="light"]) .v3 .marcia li.o:not(.f) .p { color: #14273D; }
   :root:not([data-theme="light"]) .v3 .campo.notte { background: #1B2D40; color: #E9EEF3; }
   :root:not([data-theme="light"]) .v3 .giorni .g[aria-current="date"] small { color: #3F5368; }
 }
 :root[data-theme="dark"]:has(.v3) body { background: #0E1926; }
-:root[data-theme="dark"] .v3 { --carta: #0E1926; --foglio: #1B2D40; --inchiostro: #E9EEF3; --testo: #A9B4C2; --abete: #8CCFC0; --acqua: #2C5F5A; --acqua-2: #17343A; --lilla: #4A4480; --lilla-2: #262848; --sole: #F2CF4A; --sole-2: #1B2D40; --filo: #33475C; }
+:root[data-theme="dark"] .v3 { --carta: #0E1926; --foglio: #1B2D40; --inchiostro: #E9EEF3; --testo: #A9B4C2; --abete: #8CCFC0; --acqua: #2C5F5A; --acqua-2: #17343A; --lilla: #3A5060; --lilla-2: #1F3040; --sole: #F2CF4A; --sole-2: #1B2D40; --filo: #33475C; }
 :root[data-theme="dark"] { --nav-bg: #132132; --nav-line: #2A3D52; --nav-fg: #A9B4C2; --nav-on: #E9EEF3; --nav-pill: #2C5F5A; }
 :root[data-theme="dark"] .v3 .stato { color: #14273D; }
 :root[data-theme="dark"] .v3 .campo.notte { background: #1B2D40; color: #E9EEF3; }

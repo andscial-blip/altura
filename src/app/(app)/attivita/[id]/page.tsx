@@ -159,7 +159,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       ) : null}
 
       {mnt && (
-        <Card title="Salite e pendenze" icon="gain" aside={<Info title="Km-sforzo, VAM, pendenze"><p>Km-sforzo = km + dislivello positivo / 100 (ITRA). VAM = metri di dislivello all&apos;ora sulle salite lunghe (almeno 150 m e 8%), dal tempo registrato. La striscia mostra la pendenza ogni 100 m: verdi le salite, viola le discese, più scuro = più ripido.</p></Info>}>
+        <Card title="Salite e pendenze" icon="gain" aside={<Info title="Km-sforzo, VAM, pendenze"><p>Km-sforzo = km + dislivello positivo / 100 (ITRA). VAM = metri di dislivello all&apos;ora sulle salite lunghe (almeno 150 m e 8%), dal tempo registrato. La striscia mostra la pendenza ogni 100 m: verdi le salite, azzurre le discese, più scuro = più ripido.</p></Info>}>
           <div className="kpis k3">
             <Kpi label="Km-sforzo" icon="mountain" value={dec(mnt.effort, 1)} foot={`${km(dist)} km + ${int(a.elev_gain_m ?? 0)} m D+`} />
             <Kpi label="Miglior VAM" icon="gain" value={mnt.best ? int(mnt.best.vam) : "–"} unit={mnt.best ? "m/h" : undefined} foot={mnt.best ? `salita di ${int(mnt.best.gain)} m al ${int(mnt.best.grade * 100)}%` : "nessuna salita lunga"} />

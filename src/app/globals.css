@@ -1001,3 +1001,13 @@ form[data-auto] .save-btn { display: none; }
 .splash .mk .dot { transform: none; stroke-dasharray: 10; stroke-dashoffset: 10; animation: lane .35s ease 1s forwards; }
 @media (prefers-reduced-motion: reduce) { .splash .mk .lane, .splash .mk .dot { animation: none; stroke-dashoffset: 0; } }
 .splash { font-family: var(--font-v3), system-ui, sans-serif; }
+
+/* Niente violetto: il nuoto e l'altopiano usano un azzurro acqua tenue, il sonno il verde acqua; il livello "recupero" un neutro salvia */
+:root { --swim: #6FA8C9; --swim-bg: #E2EEF5; --sleep: #8CCFC0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --swim: #8FC1DD; --swim-bg: #1F3545; --sleep: #5DB3A1; } }
+:root[data-theme="dark"] { --swim: #8FC1DD; --swim-bg: #1F3545; --sleep: #5DB3A1; }
+.band-dark[data-level="rosso"] { --tint: #DDE5DF; --tint2: #EEF2EE; border-bottom-color: #9DB0A6; }
+.qa[data-level="rosso"] { border-top-color: #9DB0A6; }
+:root[data-theme="dark"] .band-dark[data-level="rosso"] .eyebrow { color: #B9C9C0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .band-dark[data-level="rosso"] .eyebrow { color: #B9C9C0; } }
+.gstrip .giu1 { background: #D9E6F0; } .gstrip .giu2 { background: #9CC3DC; } .gstrip .giu3 { background: #4F86AB; }

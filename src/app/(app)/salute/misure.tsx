@@ -88,11 +88,11 @@ export async function Misure({ sp, base }: { sp: { g?: string; from?: string; to
             <Card title="Sonno" icon="sleep" id="sonno" aside={`${slN.length} notti registrate · ${periodLabel}`}>
               <TimeChart marks={evs} from={from} to={to} zoomHref={zoom} label="Ore di sonno per notte" fmt={(v) => dec(v, 1)} unit="h" height={140}
                 series={[
-                  { name: "Notte", color: "var(--swim)", kind: "bars", pts: pts("sleep_s").map((p) => ({ d: p.d, v: isNum(p.v) ? p.v / 3600 : null })) },
+                  { name: "Notte", color: "var(--sleep)", kind: "bars", pts: pts("sleep_s").map((p) => ({ d: p.d, v: isNum(p.v) ? p.v / 3600 : null })) },
                   { name: "Media 7 notti", color: "var(--ink)", kind: "line", pts: pts("sleep_s", avg("sleep_s")).map((p) => ({ d: p.d, v: isNum(p.v) ? p.v / 3600 : null })) },
                   ...(span > 45 ? [{ name: "Media 30 notti", color: "var(--accent)", kind: "line" as const, dash: true, pts: pts("sleep_s", avg("sleep_s", 30)).map((p) => ({ d: p.d, v: isNum(p.v) ? p.v / 3600 : null })) }] : []),
                 ]} />
-              <Legend items={[{ label: "Notte registrata", color: "var(--swim)" }, { label: "Media 7 notti", color: "var(--ink)", line: true }, ...(span > 45 ? [{ label: "Media 30 notti", color: "var(--accent)", line: true, dash: true }] : [])]} />
+              <Legend items={[{ label: "Notte registrata", color: "var(--sleep)" }, { label: "Media 7 notti", color: "var(--ink)", line: true }, ...(span > 45 ? [{ label: "Media 30 notti", color: "var(--accent)", line: true, dash: true }] : [])]} />
               <dl className="kv" style={{ marginTop: 12, maxWidth: 520 }}>
                 <dt>Durata media</dt><dd className="mono">{hm(slMean)}</dd>
                 <dt>Periodo precedente di pari durata</dt><dd className="mono">{slPrev.length >= 3 ? `${hm(slPrevMean)} (${slPrev.length} notti)` : "dati insufficienti"}</dd>
@@ -103,7 +103,7 @@ export async function Misure({ sp, base }: { sp: { g?: string; from?: string; to
               {months.length >= 2 && (
                 <div style={{ marginTop: 14 }}>
                   <h3 style={{ marginBottom: 6 }}>Media mensile, tutto lo storico</h3>
-                  <StackBars cats={months} stacks={[{ name: "Media del mese", color: "var(--swim)", values: monthAvg.map((v) => (v ?? 0) / 3600) }]} fmt={(v) => dec(v, 1)} unit="h" height={90} label="Media mensile delle ore di sonno"
+                  <StackBars cats={months} stacks={[{ name: "Media del mese", color: "var(--sleep)", values: monthAvg.map((v) => (v ?? 0) / 3600) }]} fmt={(v) => dec(v, 1)} unit="h" height={90} label="Media mensile delle ore di sonno"
                     catLabel={(m) => day(m + "-15", { month: "short", year: "2-digit" })} />
                   <p className="note">Notti registrate per mese: {months.map((m, i) => `${day(m + "-15", { month: "short" })} ${monthN[i]}`).join(" · ")}.</p>
                 </div>
