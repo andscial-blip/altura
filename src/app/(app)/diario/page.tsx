@@ -55,7 +55,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ g
 
   return (
     <div className="stack-l">
-      <Hero icon="calendar" level="na" eyebrow={`Diario · ${d === today ? "oggi" : d === addDays(today, -1) ? "ieri" : `${daysBetween(d, today)} giorni fa`}`} title={fday(d, { weekday: "long", day: "numeric", month: "long" })}>
+      <Hero icon="diary" level="na" eyebrow={`Diario · ${d === today ? "oggi" : d === addDays(today, -1) ? "ieri" : `${daysBetween(d, today)} giorni fa`}`} title={fday(d, { weekday: "long", day: "numeric", month: "long" })}>
       <nav className="weekstrip" aria-label="Giorni della settimana">
           <Link href={`/diario?g=${addDays(mon, -1)}`} className="wk-nav" aria-label="Settimana precedente"><Icon name="back" size={18} /></Link>
           <div className="wk-days">

@@ -44,7 +44,7 @@ export default async function Page() {
 
   return (
     <div className="stack-l">
-      <Hero icon="trend" level={g ? level : "na"} eyebrow={g ? `Progressi · ${g.name}` : "Progressi"}
+      <Hero icon="summit" level={g ? level : "na"} eyebrow={g ? `Progressi · ${g.name}` : "Progressi"}
         title={!g ? "Nessuna gara in programma" : fc ? (fc.gap <= 0 ? `In linea per ${dur(g.target)}` : `Mancano ${int(fc.perKm)} s/km`) : "Serve un test"}
         sub={g ? (fc ? [fc.gap > 0 ? `Per ${dur(g.target)} il ${day(g.date, { day: "numeric", month: "long" })}.` : `${day(g.date, { day: "numeric", month: "long", year: "numeric" })}.`, trendTxt].filter(Boolean).join(" ") : "Serve una gara o un test per stimare il tempo.") : "Le gare arrivano da Runna; puoi aggiungerne una negli Obiettivi."}
         stats={g ? [

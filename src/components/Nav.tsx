@@ -10,19 +10,19 @@ import { Icon } from "@/components/Icon";
  *  Le altre pagine sono dettagli raggiungibili da lì; su desktop stanno anche nella barra laterale. */
 const MAIN = [
   { href: "/", label: "Oggi", icon: "home" },
-  { href: "/diario", label: "Diario", icon: "calendar" },
-  { href: "/allenamento", label: "Allenamento", icon: "activity" },
-  { href: "/gara", label: "Progressi", icon: "trend" },
-  { href: "/coach", label: "Coach", icon: "chat" },
+  { href: "/diario", label: "Diario", icon: "diary" },
+  { href: "/allenamento", label: "Allenamento", icon: "training" },
+  { href: "/gara", label: "Progressi", icon: "summit" },
+  { href: "/coach", label: "Coach", icon: "compass" },
 ];
 const MORE = [
-  { href: "/forma", label: "Forma", icon: "chart" },
+  { href: "/forma", label: "Forma", icon: "trend" },
   { href: "/corpo", label: "Recupero", icon: "heart" },
   { href: "/attivita", label: "Tutte le attività", icon: "run" },
   { href: "/piano", label: "Calendario Runna", icon: "layers" },
   { href: "/montagna", label: "Montagna", icon: "mountain" },
   { href: "/mappa", label: "Mappa", icon: "map" },
-  { href: "/analisi", label: "Analisi per disciplina", icon: "load" },
+  { href: "/analisi", label: "Analisi per disciplina", icon: "chart" },
 ];
 const TOOLS = [
   { href: "/impostazioni", label: "Impostazioni", icon: "settings" },

@@ -16,6 +16,12 @@ const P: Record<string, React.ReactNode> = {
   race: <path d="M5 21V4M5 4h11l-2 4 2 4H5" />,
   home: <path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" />,
   activity: <path d="M3 17l5-6 4 3 4-7 5 10" />,
+  /* icone proprie delle sezioni: diario (quaderno), allenamento (cronometro), progressi (sentiero verso la vetta), coach (bussola), settimana (colonne) */
+  diary: <><path d="M7 4h11v16H7zM7 4H5.5v16H7M10 8.5h5M10 12h5M10 15.5h3" /></>,
+  training: <><circle cx="12" cy="13.5" r="7" /><path d="M12 13.5V9.5M10 3.5h4M12 3.5v3M17.6 7.4l1.2-1.2" /></>,
+  summit: <><path d="M3 19c4.5 0 5.5-6 9-6s3.5 3 6.5-5.5" /><circle cx="19" cy="5.5" r="1.9" /></>,
+  compass: <><circle cx="12" cy="12" r="8.5" /><path d="M15.5 8.5l-2 5-5 2 2-5z" /></>,
+  week: <path d="M4.5 20v-5M9.5 20V9M14.5 20v-8M19.5 20V5" />,
   chart: <path d="M5 20V10M12 20V4M19 20v-7" />,
   heart: <path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z" />,
   calendar: <path d="M5 5h14v15H5zM5 9h14M9 3v4M15 3v4" />,

@@ -67,7 +67,7 @@ export default async function Page() {
 
   return (
     <div className="stack-l">
-      <Hero icon="activity" level={level} eyebrow={curWeek && planWeeks ? `Allenamento · settimana ${curWeek} di ${planWeeks}` : "Allenamento"}
+      <Hero icon="training" level={level} eyebrow={curWeek && planWeeks ? `Allenamento · settimana ${curWeek} di ${planWeeks}` : "Allenamento"}
         title={issues.length === 0 ? "Settimana in linea" : heavy ? "Carico in salita" : pk?.warn ? "Attenzione al lungo" : all4 && !all4.ok ? "Troppa intensità" : missed.length === 1 ? "Una seduta saltata" : `${missed.length} sedute saltate`}
         sub={issues.length === 0
           ? (wc ? `Settimana scorsa ${dec(wc.cur, 0)} km di corsa, ${wc.pct >= 0 ? "+" : "−"}${int(Math.abs(wc.pct))}% sulla media delle 4 precedenti.` : undefined)

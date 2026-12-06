@@ -70,7 +70,7 @@ export default async function Page() {
 
   return (
     <div className="stack-l">
-      <Hero icon="chat" level={first.level} eyebrow="Coach · il carico di questa settimana" title={firstTitle} sub={first.a}>
+      <Hero icon="compass" level={first.level} eyebrow="Coach · il carico di questa settimana" title={firstTitle} sub={first.a}>
         {first.why.length > 0 && <details className="why" style={{ marginTop: 12 }}><summary>Da cosa dipende <Icon name="down" size={14} /></summary><ul className="plain">{first.why.map((w) => <li key={w}>{w}</li>)}</ul></details>}
       </Hero>
       <section className="card qalist" aria-label="Le altre domande">

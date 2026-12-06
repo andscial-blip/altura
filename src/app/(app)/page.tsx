@@ -8,6 +8,7 @@ import { peak } from "@/lib/training";
 import { addDays, daysBetween, monday } from "@/lib/dates";
 import { day, dec, dur, hm, int, paceS, SOURCE_LABEL, todayLocal } from "@/lib/fmt";
 import { Card, Empty, Info, Num, TopBar } from "@/components/Head";
+import { Horizon } from "@/components/Horizon";
 import { GoalTrail, WeekBars } from "@/components/WeekBars";
 import { ActCard, StructBar } from "@/components/Act";
 import { CheckIn } from "@/components/CheckIn";
@@ -125,6 +126,7 @@ export default async function Oggi() {
           {r.softened && <p className="note">Con il contesto che hai indicato ({r.context.join(", ")}) battito e variabilità cambiano anche senza fatica: il rosso diventa giallo.</p>}
           <p className="note"><Link href="/corpo">Andamento nel tempo in Recupero</Link></p>
         </details>
+        <Horizon level={level} />
       </section>
 
       <div className="dash">
@@ -159,7 +161,7 @@ export default async function Oggi() {
             <Card className="o2"><CheckIn compact feel={body.checkin?.feel ?? null} context={(body.checkin?.context ?? []) as Context[]} available weight={body.checkin?.weight ?? null} lastWeight={body.lastWeight} /></Card>
           )}
 
-          <Card title="Questa settimana" icon="activity" className="o4" aside={<Info title="Settimana"><p>Km di corsa fatti da lunedì (Garmin e Strava) più quelli ancora in programma su Runna fino a domenica.</p></Info>}>
+          <Card title="Questa settimana" icon="week" className="o4" aside={<Info title="Settimana"><p>Km di corsa fatti da lunedì (Garmin e Strava) più quelli ancora in programma su Runna fino a domenica.</p></Info>}>
             <div className="row between" style={{ alignItems: "baseline" }}>
               <span><Num v={dec(weekDone, 1)} unit="km fatti" /></span>
               <span className="note">{weekPlan > 0 ? `+ ${dec(weekPlan, 1)} in programma` : "nient'altro in programma"}</span>
