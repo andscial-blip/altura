@@ -31,7 +31,7 @@ export default async function Page() {
     <div className="stack-l">
       <Head icon="mountain" title="Montagna" back={{ href: "/v3/progressi", label: "Progressi" }} sub="Escursioni, camminate e trail: fatica reale, salite e tempi dei percorsi." />
       {last ? (
-        <div className="card"><Verdict level="na" sub={`${year.length} uscite negli ultimi 12 mesi${bestVam ? ` · miglior VAM recente ${int(bestVam)} m/h` : ""}.`}>
+        <div className="card"><Verdict level="na" sub={`${year.length === 1 ? "Un'uscita" : `${year.length} uscite`} negli ultimi 12 mesi${bestVam ? ` · miglior VAM recente ${int(bestVam)} m/h` : ""}.`}>
           Ultima: {last.name ?? SPORT[last.sport]}, {day(last.day, { day: "numeric", month: "short" })}: {dec(last.eff, 0)} km-sforzo, per te un&apos;uscita {level(last.eff)}.
         </Verdict></div>
       ) : <div className="card"><Empty icon="mountain" title="Nessuna uscita in montagna" text="Escursioni, camminate e trail arrivano da Garmin e Strava." /></div>}

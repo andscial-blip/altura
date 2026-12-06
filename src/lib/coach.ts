@@ -39,7 +39,7 @@ export function coach(i: CoachInput): Answer[] {
     const pct = (tot / i.week.avg4 - 1) * 100;
     const level: Level = pct > 30 || i.peak?.warn ? "giallo" : "verde";
     const a = pct > 30
-      ? `Sì: questa settimana arrivi a ${n0(tot)} km, +${n0(pct)}% sulla media delle 4 precedenti (${n0(i.week.avg4)} km). ${i.week.advice ?? "Accorcia una o due uscite facili."}`
+      ? `Sì: questa settimana arrivi a ${n1(tot)} km, +${n0(pct)}% sulla media delle 4 precedenti (${n0(i.week.avg4)} km). ${i.week.advice ?? "Accorcia una o due uscite facili."}`
       : pct < -30 ? `No, anzi: ${n0(tot)} km contro una media di ${n0(i.week.avg4)}. Va bene se è una settimana di scarico.`
       : `No: ${n0(tot)} km previsti, ${pct >= 0 ? "+" : "−"}${n0(Math.abs(pct))}% sulla media delle 4 settimane precedenti (${n0(i.week.avg4)} km).`;
     const why = [`Fatti finora ${n1(i.week.doneKm)} km, ancora in programma ${n1(i.week.plannedKm)} km.`];

@@ -41,7 +41,7 @@ export default async function Diario({ searchParams }: { searchParams: Promise<{
     : d === today ? (pl && pl.state === "programmato" ? "Oggi si corre ancora." : "Oggi nessuna uscita.")
     : pl && pl.state === "programmato" ? "Seduta non fatta." : "Giorno di riposo.";
   const why = [
-    A.length ? `${hm(totS)} in ${A.length === 1 ? "un'uscita" : `${A.length} uscite`}${pl ? `, in programma c'era ${sp1(pl.title).replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase())}` : ""}.` : pl ? `In programma ${d < today ? "c'era" : "c'è"} ${sp1(pl.title).replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase())}.` : null,
+    A.length ? `${hm(totS)} in ${A.length === 1 ? "un'uscita" : `${A.length} uscite`}${pl ? `, in programma: ${sp1(pl.title).replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase())}` : ""}.` : pl ? `In programma: ${sp1(pl.title).replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase())}.` : null,
     ck?.feel ? `Ti sentivi ${FEEL[ck.feel]}.`.replace("Ti sentivi", d === today ? "Ti senti" : "Ti sentivi") : null,
   ].filter(Boolean).join(" ");
 
@@ -78,7 +78,7 @@ export default async function Diario({ searchParams }: { searchParams: Promise<{
         <form action={saveNote} className="nota-f" autoComplete="off">
           <input type="hidden" name="day" value={d} />
           <div className="testa"><h2><label htmlFor="note">La tua nota</label></h2><AutoSave /></div>
-          <textarea id="note" name="note" rows={3} maxLength={1000} defaultValue={ck?.note ?? ""} placeholder="Sensazioni, dolori, meteo, cosa ha funzionato" />
+          <textarea id="note" name="note" rows={3} aria-describedby="nota-stato" maxLength={1000} defaultValue={ck?.note ?? ""} placeholder="Sensazioni, dolori, meteo, cosa ha funzionato" />
           <button type="submit" className="testuale salva">Salva la nota</button>
         </form>
       </section>

@@ -72,7 +72,7 @@ export default async function Page() {
         title={issues.length === 0 ? "Settimana in linea" : heavy ? "Carico in salita" : pk?.warn ? "Attenzione al lungo" : all4 && !all4.ok ? "Troppa intensità" : missed.length === 1 ? "Una seduta saltata" : `${missed.length} sedute saltate`}
         sub={issues.length === 0
           ? (wc ? `Settimana scorsa ${dec(wc.cur, 0)} km di corsa, ${wc.pct >= 0 ? "+" : "−"}${int(Math.abs(wc.pct))}% sulla media delle 4 precedenti.` : undefined)
-          : heavy ? `Questa settimana arrivi a ${int(runKm + todoKm)} km, +${int(loadPct!)}% sulla media delle 4 precedenti (${int(avg4!)} km). ${la.text}`
+          : heavy ? `Questa settimana arrivi a ${dec(runKm + todoKm, 1)} km, +${int(loadPct!)}% sulla media delle 4 precedenti (${int(avg4!)} km). ${la.text}`
           : pk?.warn ? `Il prossimo lungo è +${int(pk.pct)}% sulla corsa più lunga del mese: tienilo facile.` : all4 && !all4.ok ? `${int(all4.easy * 100)}% del tempo a intensità facile, il riferimento è circa 80%: rallenta i facili.` : "Le trovi qui sotto, segnate come non fatte."}
         stats={[
           { label: "Fatti", value: dec(runKm, 1), unit: "km" },

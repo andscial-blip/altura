@@ -4,15 +4,18 @@
  */
 :root:has(.veste) { --font: var(--font-v3), system-ui, sans-serif; --display: var(--font-v3), system-ui, sans-serif; --mono: var(--font-v3), system-ui, sans-serif; }
 @media (prefers-color-scheme: light) {
-  :root:has(.veste):not([data-theme="dark"]) { --bg: #F4F6F1; --surface: #FCFDFA; --surface-2: #E9EEE6; --ink: #14273D; --ink-2: #2C4257; --muted: #3F5368; --line: #D5DDD6; --accent: #1F6B5C; --sun: #F2CF4A; --night: #14273D; --run: #2F8573; --aqua: #2F8573; --band: #DDF0EC; --shadow: none; --ride: #2F5D8A; --bad: #14273D; --bad-bg: #FBEFB8; }
+  :root:has(.veste):not([data-theme="dark"]) { --bg: #F4F6F1; --surface: #FCFDFA; --surface-2: #E9EEE6; --ink: #14273D; --ink-2: #2C4257; --muted: #3F5368; --line: #D5DDD6; --accent: #1F6B5C; --sun: #F2CF4A; --night: #14273D; --run: #2F8573; --aqua: #2F8573; --band: #DDF0EC; --shadow: none; --ride: #2F5D8A; --bad: #14273D; --bad-bg: #FBEFB8; --swim: #A79CE0; --swim-bg: #E7E3F7; }
 }
-:root[data-theme="light"]:has(.veste) { --bg: #F4F6F1; --surface: #FCFDFA; --surface-2: #E9EEE6; --ink: #14273D; --ink-2: #2C4257; --muted: #3F5368; --line: #D5DDD6; --accent: #1F6B5C; --sun: #F2CF4A; --night: #14273D; --run: #2F8573; --aqua: #2F8573; --band: #DDF0EC; --shadow: none; --ride: #2F5D8A; --bad: #14273D; --bad-bg: #FBEFB8; }
+:root[data-theme="light"]:has(.veste) { --bg: #F4F6F1; --surface: #FCFDFA; --surface-2: #E9EEE6; --ink: #14273D; --ink-2: #2C4257; --muted: #3F5368; --line: #D5DDD6; --accent: #1F6B5C; --sun: #F2CF4A; --night: #14273D; --run: #2F8573; --aqua: #2F8573; --band: #DDF0EC; --shadow: none; --ride: #2F5D8A; --bad: #14273D; --bad-bg: #FBEFB8; --swim: #A79CE0; --swim-bg: #E7E3F7; }
 .veste.shell { display: block; --m: 20px; --inchiostro: var(--ink); --testo: var(--muted); --foglio: var(--surface); --abete: var(--accent); }
 .veste .v3-top { max-width: 1240px; margin: 0 auto; color: var(--ink); }
 .veste main.page { padding: 12px 20px calc(120px + env(safe-area-inset-bottom)); font-size: 16px; }
 @media (max-width: 350px) { .veste main.page { padding-left: 16px; padding-right: 16px; } .veste.shell { --m: 16px; } }
 /* titoli: frase normale, Bricolage stretto e pesante, mai maiuscolo */
-.veste h1, .veste .dayh, .veste .wm, .veste .day-h, .veste .qa .q, .veste .hero-h, .veste .weeksum .q, .veste .goal h2, .veste .todaycard h2, .veste .head.band-dark h1 { text-transform: none; font-stretch: 86%; font-weight: 720; letter-spacing: -0.02em; }
+.veste h1, .veste .dayh, .veste .wm, .veste .day-h, .veste .qa .q, .veste .hero-h, .veste .weeksum .q, .veste .goal h2, .veste .todaycard h2, .veste .head.band-dark h1 { text-transform: none; letter-spacing: -0.02em; }
+/* il carattere stretto è solo per il titolo della pagina e per i numeri */
+.veste h1, .veste .hero-h, .veste .head.band-dark h1 { font-stretch: 86%; font-weight: 720; }
+.veste .dayh, .veste .qa .q, .veste .weeksum .q, .veste .goal h2, .veste .todaycard h2 { font-stretch: 100%; font-weight: 700; font-size: 20px; letter-spacing: -0.01em; line-height: 1.2; }
 .veste h2 { letter-spacing: -0.01em; }
 .veste .eyebrow, .veste .wd small, .veste .wkb .l, .veste .wklist .d small, .veste .goalhead .count .nv .u { text-transform: none; letter-spacing: 0; }
 /* numeri in evidenza: cifre strette e tabellari */
@@ -64,3 +67,12 @@
 .veste input.in, .veste select.in, .veste textarea { border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); font-size: 16px; }
 .veste .note { font-size: 13.5px; }
 .veste .acard, .veste a.card { border-top: 0; border-bottom: 1px solid var(--line); padding: 12px 0; } .veste .acard .n { font-size: 16px; } .veste .acard .t { font-size: 13px; }
+/* grafici: testi leggibili, segnaposto degli eventi discreti */
+.veste .chart .yax, .veste .chart .xax, .veste .chart .vlab span { font-size: 12px; }
+.veste .chart .mklab span { width: 16px; height: 16px; line-height: 13px; font-size: 10px; background: var(--bg); color: var(--ink); border: 1.5px solid var(--ink); }
+.veste .mklist, .veste .legend { font-size: 13px; }
+.veste .v3.dentro h1 { margin-top: 10px; }
+/* elenco dei segnali: il valore sta sotto l'etichetta, così niente a capo a metà frase */
+.veste .signals { gap: 12px; }
+.veste .signals li { grid-template-columns: 22px minmax(0, 1fr); font-size: 15px; row-gap: 0; }
+.veste .signals li .val { grid-column: 2; text-align: left; font-size: 13.5px; color: var(--muted); }

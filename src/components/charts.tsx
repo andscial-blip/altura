@@ -113,7 +113,7 @@ export function TimeChart({ series, from, to, band, refLine, fmt, unit = "", hei
     lines: [day(d, { weekday: "short", day: "numeric", month: "short" }), ...series.filter((s) => s.tip !== false).map((s) => { const p = s.pts.find((q) => q.d === d); return p && isNum(p.v) ? `${series.filter((x) => x.tip !== false).length > 1 ? s.name + " " : ""}${fmt(p.v)}${unit ? " " + unit : ""}` : null; }).filter((x): x is string => !!x)],
   }));
   const mk = (marks ?? []).filter((m) => dms(m.day) > t0 && dms(m.day) < t1).sort((a, b) => a.day.localeCompare(b.day));
-  mk.forEach((m, i) => els.push(<path key={`mk${i}`} d={`M${f1(X(m.day))} 0V${H}`} stroke="var(--ink)" strokeDasharray="2 3" vectorEffect="non-scaling-stroke" />));
+  mk.forEach((m, i) => els.push(<path key={`mk${i}`} d={`M${f1(X(m.day))} 0V${H}`} stroke="var(--muted)" strokeOpacity=".45" strokeDasharray="2 4" vectorEffect="non-scaling-stroke" />));
   const overlay = mk.length ? <div className="mklab" aria-hidden="true">{mk.map((m, i) => <span key={m.day + i} style={{ left: `${(X(m.day) / W) * 100}%` }}>{i + 1}</span>)}</div> : null;
   return (
     <>

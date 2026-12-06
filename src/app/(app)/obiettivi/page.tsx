@@ -71,7 +71,7 @@ export default async function Page() {
                 {race && <div className="count"><Num v={String(daysLeft)} unit={daysLeft === 1 ? "giorno" : "giorni"} /></div>}
               </div>
               <p style={{ marginTop: 8 }}>{line}</p>
-              {pred && <p className="note">Stima di oggi: <b className="mono">{dur(pred)}</b> (dall&apos;ultima gara o test dei 12 mesi){t.time_s ? `, ${pred <= t.time_s ? "dentro" : "oltre"} l'obiettivo di ${dur(Math.abs(pred - t.time_s))}` : ""}.</p>}
+              {pred && <p className="note">Stima di oggi: <b className="mono">{dur(Math.round(pred / 10) * 10)}</b> (dall&apos;ultima gara o test dei 12 mesi){t.time_s ? `, ${dur(Math.abs(Math.round(pred / 10) * 10 - t.time_s))} ${pred <= t.time_s ? "sotto" : "sopra"} l'obiettivo` : ""}.</p>}
               <div className="row between" style={{ marginTop: 10 }}>
                 <span className="note">{g.target_date ? day(g.target_date, { day: "numeric", month: "long", year: "numeric" }) : "senza data"}</span>
                 <form action={toggle}><input type="hidden" name="id" value={g.id} /><button className="btn sm">{g.active ? "Archivia" : "Riattiva"}</button></form>

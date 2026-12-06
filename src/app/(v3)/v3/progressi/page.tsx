@@ -57,10 +57,10 @@ export default async function Progressi() {
 
       <section className="sez">
         <h2>Approfondisci</h2>
-        {g && <Link href="/gara" className="riga"><div><p className="t">La gara</p><p className="d">Ritmi e tempi sulle altre distanze</p></div><p className="v num">{g.daysLeft}<span className="u">giorni</span></p><Fr /></Link>}
+        {g && <Link href="/gara" className="riga"><div><p className="t">La gara</p><p className="d">{`Tra ${g.daysLeft} giorni: ritmi e tempi sulle altre distanze`}</p></div><span /><Fr /></Link>}
         <Link href="/obiettivi" className="riga"><div><p className="t">Obiettivi</p><p className="d">Gare e test in calendario</p></div><span /><Fr /></Link>
-        <Link href="/forma" className="riga"><div><p className="t">Forma</p><p className="d">{trend}</p></div>{p.trendPct !== null ? <p className="v num">{p.trendPct >= 0 ? "+" : "−"}{dec(Math.abs(p.trendPct), 1)}<span className="u">%</span></p> : <span />}<Fr /></Link>
-        <Link href="/corpo" className="riga"><div><p className="t">Recupero</p><p className="d">Sonno, variabilità e battito a riposo</p></div>{rhr?.value ? <p className="v num">{rhr.value.replace(/\s*bpm.*$/, "")}<span className="u">bpm</span></p> : <span />}<Fr /></Link>
+        <Link href="/forma" className="riga"><div><p className="t">Forma</p><p className="d">{trend}{p.trendPct !== null ? `, ${p.trendPct >= 0 ? "+" : "−"}${dec(Math.abs(p.trendPct), 1)}%` : ""}</p></div><span /><Fr /></Link>
+        <Link href="/corpo" className="riga"><div><p className="t">Recupero</p><p className="d">{rhr?.value ? `Battito a riposo ${rhr.value}, sonno e variabilità` : "Sonno, variabilità e battito a riposo"}</p></div><span /><Fr /></Link>
         <Link href="/salute" className="riga"><div><p className="t">Salute</p><p className="d">Peso, pressione e le misure di Apple Salute</p></div><span /><Fr /></Link>
         <Link href="/montagna" className="riga"><div><p className="t">Montagna</p><p className="d">Salite, dislivello e tempi previsti</p></div><span /><Fr /></Link>
         <Link href="/analisi" className="riga"><div><p className="t">Analisi</p><p className="d">Confronti tra periodi e contesti</p></div><span /><Fr /></Link>

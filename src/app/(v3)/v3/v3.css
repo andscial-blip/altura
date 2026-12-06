@@ -130,3 +130,5 @@
 :root[data-theme="dark"] .v3 .avviso, :root[data-theme="dark"] .v3 .marcia li.o { box-shadow: inset 0 0 0 1.5px var(--sole); }
 .v3 .giorni + .leg-g { margin: 6px var(--m) 0; font-size: 13px; color: var(--testo); display: flex; align-items: center; gap: 6px; } .v3 .leg-g i { width: 5px; height: 5px; border-radius: 3px; background: var(--abete); display: block; }
 @media (max-width: 379px) { .v3 .giorni { grid-template-columns: 24px repeat(7, minmax(0, 1fr)) 24px; } }
+.v3 .avviso { background: none; box-shadow: inset 0 0 0 1.5px var(--filo); }
+.v3 .sez > .riga:last-child { padding-bottom: 4px; } .v3 .sez > .riga:first-of-type { padding-top: 12px; }
