@@ -77,7 +77,7 @@ export default async function Diario({ searchParams }: { searchParams: Promise<{
         <form action={saveNote} className="nota-f" autoComplete="off">
           <input type="hidden" name="day" value={d} />
           <div className="testa"><h2><label htmlFor="note">La tua nota</label></h2><AutoSave /></div>
-          <textarea id="note" name="note" rows={4} maxLength={1000} defaultValue={ck?.note ?? ""} placeholder="Sensazioni, dolori, meteo, cosa ha funzionato" />
+          <textarea id="note" name="note" rows={3} maxLength={1000} defaultValue={ck?.note ?? ""} placeholder="Sensazioni, dolori, meteo, cosa ha funzionato" />
           <button type="submit" className="testuale salva">Salva la nota</button>
         </form>
       </section>

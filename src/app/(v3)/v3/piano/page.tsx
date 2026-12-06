@@ -90,9 +90,9 @@ export default async function Piano() {
           <h2>{z.easy >= 0.75 ? "I facili li corri facili" : z.ok ? "I facili sono un po' veloci" : "Troppo tempo sopra il facile"}</h2>
           <p className="d">Nelle ultime quattro settimane il {int(z.easy * 100)}% del tempo a battito facile{z.easy >= 0.75 ? ": la proporzione giusta." : ". Il riferimento è circa 80%: rallenta le corse facili."}</p>
           <div className="ritmo" role="img" aria-label={`Facile ${int(z.easy * 100)}%, medio ${int(z.mid * 100)}%, forte ${int(z.hard * 100)}%`}>
-            {z.easy > 0.005 && <i style={{ flex: z.easy, background: "#8CCFC0" }} />}{z.mid > 0.005 && <i style={{ flex: z.mid, background: "var(--abete)" }} />}{z.hard > 0.005 && <i style={{ flex: z.hard, background: "var(--inchiostro)" }} />}
+            {z.easy > 0.005 && <i style={{ flex: z.easy, background: "#5DB3A1" }} />}{z.mid > 0.005 && <i style={{ flex: z.mid, background: "var(--abete)" }} />}{z.hard > 0.005 && <i style={{ flex: z.hard, background: "var(--inchiostro)" }} />}
           </div>
-          <ul className="leg"><li><i style={{ background: "#8CCFC0" }} /><b className="num">{int(z.easy * 100)}%</b> facile</li><li><i style={{ background: "var(--abete)" }} /><b className="num">{int(z.mid * 100)}%</b> medio</li><li><i style={{ background: "var(--inchiostro)" }} /><b className="num">{int(z.hard * 100)}%</b> forte</li></ul>
+          <ul className="leg"><li><i style={{ background: "#5DB3A1" }} /><b className="num">{int(z.easy * 100)}%</b> facile</li><li><i style={{ background: "var(--abete)" }} /><b className="num">{int(z.mid * 100)}%</b> medio</li><li><i style={{ background: "var(--inchiostro)" }} /><b className="num">{int(z.hard * 100)}%</b> forte</li></ul>
         </section>
       )}
 
@@ -100,7 +100,7 @@ export default async function Piano() {
         {next.length > 0 && (
           <Link href="/piano" className="riga"><div><p className="t">La settimana prossima</p><p className="d">{cap(conta(next.length))} {next.length === 1 ? "seduta" : "sedute"}{nextLong ? `, lungo di ${km1(Number(nextLong.km))} km` : ""}</p></div>{nextKm > 0 ? <p className="v num">{km1(nextKm)}<span className="u">km</span></p> : <span />}<Fr /></Link>
         )}
-        <Link href="/allenamento" className="riga"><div><p className="t">Volume, scarpe e percorsi</p><p className="d">Le ultime dodici settimane</p></div><span /><Fr /></Link>
+        <Link href="/allenamento" className="riga"><div><p className="t">Dodici settimane di volume</p><p className="d">Con le scarpe e i percorsi che ripeti</p></div><span /><Fr /></Link>
       </section>
     </>
   );

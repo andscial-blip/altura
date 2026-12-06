@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { bodyData } from "@/lib/body-server";
 import { progressData } from "@/lib/progress-server";
 import { day, dec, dur, int, paceS, todayLocal } from "@/lib/fmt";
 import { V3Top } from "@/components/v3/Nav";
@@ -12,15 +13,16 @@ const corto = (n: string) => n.replace(/ half marathon| mezza maratona/i, "");
 /** Progressi: quanto vali oggi sulla gara, come ci sei arrivato e cosa serve per l'obiettivo; sotto, le porte verso il resto. */
 export default async function Progressi() {
   const today = todayLocal();
-  const p = await progressData(today), g = p.goal, fc = p.goalFc;
+  const [p, body] = await Promise.all([progressData(today), bodyData(today)]), g = p.goal, fc = p.goalFc;
+  const rhr = body.r.signals.find((x) => /battito/i.test(x.label)) ?? null;
   const serie = (g?.raceSeries ?? []).filter((x): x is { d: string; v: number } => x.v !== null);
-  const dentro = fc && g?.target ? g.target >= fc.lo : false;
-  const headline = !g ? "Nessuna gara in programma." : fc ? `Oggi vali ${dur(r10(fc.s))}.` : "Manca un tempo di riferimento.";
+  const dentro = fc && g?.target ? g.target >= fc.lo && g.target <= fc.hi : false;
+  const headline = !g ? "Nessuna gara in programma." : fc ? `Oggi vali circa ${dur(r10(fc.s))}.` : "Manca un tempo di riferimento.";
   const why = !g ? "Le gare arrivano da Runna; puoi aggiungerne una negli obiettivi."
     : !fc ? "Serve una gara o un test recente per stimare il tempo."
     : !g.target ? `Mancano ${g.daysLeft} giorni.`
-    : fc.gap <= 0 ? `Sei già sotto il tuo obiettivo di ${dur(g.target)}. Mancano ${g.daysLeft} giorni.`
-    : dentro ? `Il tuo obiettivo, ${dur(g.target)}, è dentro il margine della stima: ${int(fc.gap)} secondi da trovare. Mancano ${g.daysLeft} giorni.`
+    : dentro ? `In linea con l'obiettivo di ${dur(g.target)}: la differenza di ${int(Math.abs(fc.gap))} secondi è dentro il margine della stima. Mancano ${g.daysLeft} giorni.`
+    : fc.gap <= 0 ? `Sei sotto il tuo obiettivo di ${dur(g.target)} anche nel caso peggiore della stima. Mancano ${g.daysLeft} giorni.`
     : `Il tuo obiettivo, ${dur(g.target)}, è ancora fuori anche dal margine migliore della stima. Mancano ${g.daysLeft} giorni.`;
   const trend = p.trend === "su" ? "In miglioramento da quattro settimane" : p.trend === "giu" ? "In calo da quattro settimane" : p.trend === "stabile" ? "Stabile da quattro settimane" : "Metri per battito nelle corse all'aperto";
 
@@ -37,7 +39,7 @@ export default async function Progressi() {
         <section className="campo">
           <h2>La stima, {serie.length > 1 ? `da ${day(serie[0].d, { month: "long" })} ` : ""}alla gara</h2>
           <Cono series={serie} today={today} race={g.date} now={fc.s} lo={fc.lo} hi={fc.hi} target={g.target} fromLabel={serie.length > 1 && serie[0].d < today ? day(serie[0].d, { month: "long" }) : "oggi"} raceLabel={day(g.date, { day: "numeric", month: "long" })} />
-          <p className="nota">Il ventaglio è il margine della stima, tra {dur(r10(fc.lo))} e {dur(r10(fc.hi))}. Si basa su {fc.anchor.name ?? "l'ultimo tempo di riferimento"} di {fc.ageDays} giorni fa.</p>
+          <p className="nota">Il ventaglio è il margine della stima, non una previsione di miglioramento. Si basa su {fc.anchor.name ?? "l'ultimo tempo di riferimento"} di {fc.ageDays} giorni fa.</p>
         </section>
       )}
 
@@ -49,10 +51,10 @@ export default async function Progressi() {
       )}
 
       <section className="sez">
-        <h2>Tutto il resto</h2>
-        {g && <Link href="/gara" className="riga"><div><p className="t">La gara</p><p className="d">Ritmi, tempi sulle altre distanze, risultati</p></div><span /><Fr /></Link>}
+        <h2>Approfondisci</h2>
+        {g && <Link href="/gara" className="riga"><div><p className="t">La gara</p><p className="d">Ritmi e tempi sulle altre distanze</p></div><p className="v num">{g.daysLeft}<span className="u">giorni</span></p><Fr /></Link>}
         <Link href="/forma" className="riga"><div><p className="t">Forma</p><p className="d">{trend}</p></div>{p.trendPct !== null ? <p className="v num">{p.trendPct >= 0 ? "+" : "−"}{dec(Math.abs(p.trendPct), 1)}<span className="u">%</span></p> : <span />}<Fr /></Link>
-        <Link href="/corpo" className="riga"><div><p className="t">Recupero</p><p className="d">Sonno, variabilità e battito a riposo</p></div><span /><Fr /></Link>
+        <Link href="/corpo" className="riga"><div><p className="t">Recupero</p><p className="d">Sonno, variabilità e battito a riposo</p></div>{rhr?.value ? <p className="v num">{rhr.value.replace(/\s*bpm.*$/, "")}<span className="u">bpm</span></p> : <span />}<Fr /></Link>
         <Link href="/salute" className="riga"><div><p className="t">Salute</p><p className="d">Peso, pressione e le misure di Apple Salute</p></div><span /><Fr /></Link>
         <Link href="/montagna" className="riga"><div><p className="t">Montagna</p><p className="d">Salite, dislivello e tempi previsti</p></div><span /><Fr /></Link>
         <Link href="/analisi" className="riga"><div><p className="t">Analisi</p><p className="d">Confronti tra periodi e contesti</p></div><span /><Fr /></Link>

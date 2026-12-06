@@ -23,7 +23,7 @@ export function Gradoni({ blocks }: { blocks: Block[] }) {
       return (
         <g key={i}>
           <rect x={x0 + 8.750} y={B - h + 0.750} width={Math.max(8, w - 9.500)} height={h - 1.500} rx="8" fill="none" stroke="var(--inchiostro)" strokeWidth="1.5" strokeDasharray="1.5 5" strokeLinecap="round" />
-          {w >= 52 && <text className="et" x={x0 + 4 + w / 2} y={B - h / 2 + 4} textAnchor="middle">tolti</text>}
+          {w >= 52 && <text className="et f" x={x0 + 4 + w / 2} y={B - h / 2 + 4} textAnchor="middle">tolti</text>}
           <text className="et f" x={x0 + 4 + w / 2} y={B + 20} textAnchor="middle">{kmTxt(b.km)} km</text>
         </g>
       );
@@ -39,7 +39,7 @@ export function Gradoni({ blocks }: { blocks: Block[] }) {
   });
   // l'area si adatta al gradone più alto: niente vuoto sopra una seduta tutta facile
   const top = Math.max(...blocks.map((b, i) => (b.cut ? 0 : H[b.level] + (ws[i] >= 58 ? 0 : 20))), 0);
-  const y0 = Math.max(0, B - Math.max(top, flagX !== null ? top + 36 : 0) - 8);
+  const y0 = Math.max(0, B - Math.max(top, flagX !== null ? top + 44 : 0) - 8);
   return (
     <svg className="gradoni" viewBox={`0 ${y0} ${W} ${150 - y0}`} role="img" aria-label={`Seduta in ${blocks.length} tratti: ${blocks.map((b) => `${kmTxt(b.km)} km ${b.cut ? "tolti" : b.label}`).join(", ")}`}>
       {els}

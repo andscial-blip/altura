@@ -49,7 +49,6 @@ export default async function Oggi() {
   else if (r.level === "rosso") why.push(`${r.title} ${r.advice}`);
   else if (doneToday.length) why.push(`${doneToday.map((a) => `${dec(a.dist / 1000, 1)} km in ${hm(a.time)}`).join(" e ")}. ${r.title}`);
   else why.push(r.title);
-  if (staleG) why.push(`Garmin è fermo${staleG.since ? ` dal ${staleG.since}` : ""}: il recupero è su dati vecchi.`);
 
   const steps = ((todays?.structure as { steps?: Step[] } | null)?.steps ?? []) as Step[];
   const bs = todays ? applyCut(steps.length ? blocks(steps) : todayKm ? [{ km: todayKm, level: 0 as const, label: "facile" }] : [], chosen && todayKm && chosen < todayKm ? chosen : chosen ? null : cut) : [];
@@ -68,6 +67,7 @@ export default async function Oggi() {
         <p className={`stato ${level}`}>{STATO[level]}</p>
         <h1>{headline}</h1>
         <p className="perche">{why.join(" ")}</p>
+        {staleG && <Link href="/impostazioni" className="avviso"><span>Garmin è fermo{staleG.since ? ` dal ${staleG.since}` : ""}: il recupero qui sotto è su dati vecchi.</span><b>Sincronizza</b></Link>}
       </div>
 
       {todays && bs.length > 0 && (
@@ -78,7 +78,8 @@ export default async function Oggi() {
             <form action={chooseKm} className="centro">
               <button className="bottone" name="km" value={cut}>Faccio {km1(cut)} km</button>
               <p className="poi">Così la settimana chiude a {dec(weekDone + weekPlan - todayKm + cut, 1)} km.</p>
-              <button className="testuale" name="km" value={todayKm}>Tengo i {km1(todayKm)}</button>
+              <button className="secondo" name="km" value={todayKm}>Tengo i {km1(todayKm)}</button>
+              <p className="fine">Altura annota la scelta. Su Runna e sull&apos;orologio restano {km1(todayKm)} km: a {km1(cut)} ti fermi tu.</p>
             </form>
           ) : chosen && cut ? (
             <form action={chooseKm} className="centro">
@@ -120,7 +121,7 @@ export default async function Oggi() {
       {g && (
         <section className="sez unita">
           <Link href="/gara" className="riga">
-            <div><p className="t">{g.name.replace(/ half marathon| mezza maratona/i, "")} tra {daysBetween(today, g.date)} giorni</p><p className="d">{fc ? `Oggi vali ${dur(Math.round(fc.s / 10) * 10)}` : "Serve un test per stimare il tempo"}</p></div><span /><Fr />
+            <div><p className="t">{g.name.replace(/ half marathon| mezza maratona/i, "")} tra {daysBetween(today, g.date)} giorni</p><p className="d">{fc ? `Oggi vali circa ${dur(Math.round(fc.s / 10) * 10)}` : "Serve un test per stimare il tempo"}</p></div><span /><Fr />
           </Link>
         </section>
       )}
