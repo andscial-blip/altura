@@ -5,7 +5,7 @@ import { forecast } from "@/lib/progress";
 import { addDays, monday } from "@/lib/dates";
 import { day, dec, dur, int, km, paceS, todayLocal } from "@/lib/fmt";
 import { StackBars, TimeChart } from "@/components/charts";
-import { Card, Empty, Head, Info, Legend, Num, Verdict } from "@/components/Head";
+import { Card, Empty, Hero, Info, Legend } from "@/components/Head";
 import { DataTable } from "@/components/DataTable";
 import { Icon } from "@/components/Icon";
 import { addResult, delResult } from "../actions";
@@ -41,30 +41,21 @@ export default async function Page() {
 
   return (
     <div className="stack-l">
-      <Head icon="trend" title="Progressi" sub={g ? `${g.name} · ${day(g.date, { day: "numeric", month: "long", year: "numeric" })}` : "Nessuna gara in programma"}
-        acts={<Link href="/obiettivi" className="btn sm"><Icon name="target" size={16} />Obiettivi</Link>} />
+      <Hero level={g ? level : "na"} eyebrow={g ? `Progressi · ${g.name}` : "Progressi"}
+        title={!g ? "Nessuna gara in programma" : fc ? (fc.gap <= 0 ? `In linea per ${dur(g.target)}` : `Mancano ${int(fc.perKm)} s/km`) : "Serve un test"}
+        sub={g ? (fc ? [fc.gap > 0 ? `Per ${dur(g.target)} il ${day(g.date, { day: "numeric", month: "long" })}.` : `${day(g.date, { day: "numeric", month: "long", year: "numeric" })}.`, trendTxt].filter(Boolean).join(" ") : "Serve una gara o un test per stimare il tempo.") : "Le gare arrivano da Runna; puoi aggiungerne una negli Obiettivi."}
+        stats={g ? [
+          { label: "Stima di oggi", value: fc ? dur(Math.round(fc.s / 10) * 10) : "–", note: fc ? `${paceS(fc.s / (g.distM / 1000))} /km` : undefined },
+          { label: "Obiettivo", value: dur(g.target), note: `${paceS(g.target ? g.target / (g.distM / 1000) : null)} /km` },
+          { label: "Mancano", value: String(g.daysLeft), unit: g.daysLeft === 1 ? "giorno" : "giorni" },
+        ] : undefined}>
+        <div className="row" style={{ marginTop: 12 }}><Link href="/obiettivi" className="btn sm"><Icon name="target" size={16} />Obiettivi</Link></div>
+      </Hero>
 
       {g ? (
-        <section className="card goal" aria-label={`Stima per ${g.name}`}>
-          <div className="row between" style={{ alignItems: "flex-start", flexWrap: "nowrap", gap: 12 }}>
-            <Verdict level={level} sub={trendTxt}>
-              {fc ? (fc.gap <= 0 ? `In linea per ${dur(g.target)}.` : `Ti mancano ${int(fc.perKm)} s/km per ${dur(g.target)}.`) : "Serve una gara o un test per stimare il tempo."}
-            </Verdict>
-            <div className="count"><Num v={String(g.daysLeft)} unit="giorni" /></div>
-          </div>
-          <div className="grid g2" style={{ marginTop: 14, gap: 10 }}>
-            <div className="kpi">
-              <div className="l"><Icon name="clock" size={14} /> Stima di oggi</div>
-              <div className="big"><Num v={fc ? dur(Math.round(fc.s / 10) * 10) : "–"} /></div>
-              {fc && <div className="range">forbice {dur(Math.round(fc.lo / 60) * 60)}–{dur(Math.round(fc.hi / 60) * 60)} · affidabilità <b>{fc.confidence}</b></div>}
-            </div>
-            <div className="kpi">
-              <div className="l"><Icon name="target" size={14} /> Obiettivo Runna</div>
-              <div className="big"><Num v={dur(g.target)} /></div>
-              <div className="range">{paceS(g.target ? g.target / (g.distM / 1000) : null)} /km{fc ? ` · stima ${paceS(fc.s / (g.distM / 1000))} /km` : ""}</div>
-            </div>
-          </div>
-          <div className="row between" style={{ marginTop: 10 }}>
+        <section className="card" aria-label={`Stima per ${g.name}`}>
+          {fc && <p style={{ fontWeight: 600 }}>Forbice {dur(Math.round(fc.lo / 60) * 60)}–{dur(Math.round(fc.hi / 60) * 60)} · affidabilità {fc.confidence}</p>}
+          <div className="row between" style={{ marginTop: 6 }}>
             <p className="note">{fc ? <>Base: {fc.anchor.official ? "risultato ufficiale" : "gara"} <Link href={fc.anchor.id ? `/attivita/${fc.anchor.id}` : "#risultati"}>{fc.anchor.name ?? "gara"}</Link>, {day(fc.anchor.day, { day: "numeric", month: "short", year: "numeric" })} ({DISTS.find((d) => d.key === fc.anchor.key)!.label} in {dur(fc.anchor.s)})</> : "Nessuna gara o test negli ultimi 12 mesi."}</p>
             <Info title="Come si stima">
               <p>Si parte dall&apos;ultima gara o test fatto a fondo degli ultimi 12 mesi (gare segnate su Garmin, gare Runna, risultati ufficiali inseriti qui) e si converte sulla distanza con la formula di Riegel (esponente 1,06), affidabile per gli amatori fino alla mezza.</p>

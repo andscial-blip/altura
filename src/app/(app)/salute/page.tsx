@@ -1,4 +1,4 @@
-import { dailyLoad, dailyMulti } from "@/lib/queries";
+import { dailyLoad, dailyMulti, events } from "@/lib/queries";
 import { q } from "@/lib/db";
 import { cached } from "@/lib/cache";
 import { isNum, linreg, mean, pearson, rolling, validDaily } from "@/lib/stats";
@@ -15,6 +15,7 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const firstDay = cached("firstDay", async () => (await q<{ d: string | null }>("select to_char(min(day),'YYYY-MM-DD') as d from sport.daily_metrics"))[0]?.d ?? null);
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ g?: string; from?: string; to?: string }> }) {
+  const evs = await events();
   const sp = await searchParams;
   const today = todayLocal();
   const first = (await firstDay()) ?? addDays(today, -90);
@@ -77,7 +78,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ g
 
           {has("hrv_night") && (
             <Card title="Variabilità cardiaca notturna" icon="hrv" aside="ms">
-              <TimeChart from={from} to={to} zoomHref={zoom} label="Variabilità cardiaca notturna" fmt={(v) => int(v)} unit="ms" band={hrvLo && hrvHi ? { lo: hrvLo, hi: hrvHi } : null}
+              <TimeChart marks={evs} from={from} to={to} zoomHref={zoom} label="Variabilità cardiaca notturna" fmt={(v) => int(v)} unit="ms" band={hrvLo && hrvHi ? { lo: hrvLo, hi: hrvHi } : null}
                 series={[{ name: "Notte", color: "var(--accent)", kind: "dots", width: 5, pts: pts("hrv_night") }, { name: "Media 7 gg", color: "var(--ink)", kind: "line", pts: pts("hrv_night", avg("hrv_night")) }]} />
               <Legend items={[{ label: "Valore della notte", color: "var(--accent)" }, { label: "Media 7 giorni", color: "var(--ink)", line: true }, ...(hrvLo ? [{ label: `Fascia abituale ${int(hrvLo)}–${int(hrvHi)} ms`, color: "var(--band)" }] : [])]} />
               <p className="note" style={{ marginTop: 6 }}>RMSSD notturno misurato da {srcs("hrv_night")}. La fascia è quella calcolata oggi da Garmin sulle tue ultime settimane. Conta la media su più giorni più della singola notte.{has("hrv_sdnn") ? " Apple misura SDNN, non confrontabile: non è mescolato." : ""}</p>
@@ -86,7 +87,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ g
 
           {slN.length >= 3 && (
             <Card title="Sonno" icon="sleep" id="sonno" aside={`${slN.length} notti registrate · ${periodLabel}`}>
-              <TimeChart from={from} to={to} zoomHref={zoom} label="Ore di sonno per notte" fmt={(v) => dec(v, 1)} unit="h" height={140}
+              <TimeChart marks={evs} from={from} to={to} zoomHref={zoom} label="Ore di sonno per notte" fmt={(v) => dec(v, 1)} unit="h" height={140}
                 series={[
                   { name: "Notte", color: "var(--h2)", kind: "bars", pts: pts("sleep_s").map((p) => ({ d: p.d, v: isNum(p.v) ? p.v / 3600 : null })) },
                   { name: "Media 7 notti", color: "var(--ink)", kind: "line", pts: pts("sleep_s", avg("sleep_s")).map((p) => ({ d: p.d, v: isNum(p.v) ? p.v / 3600 : null })) },
@@ -115,7 +116,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ g
           <div className="grid g2">
             {has("resting_hr") && (
               <Card title="Battito a riposo" icon="heart" aside="bpm">
-                <TimeChart from={from} to={to} zoomHref={zoom} label="Battito a riposo" fmt={(v) => int(v)} unit="bpm" height={110}
+                <TimeChart marks={evs} from={from} to={to} zoomHref={zoom} label="Battito a riposo" fmt={(v) => int(v)} unit="bpm" height={110}
                   series={[{ name: "Giorno", color: "var(--z5)", kind: "line", width: 1.4, pts: pts("resting_hr") }, { name: "Media 7 gg", color: "var(--ink)", kind: "line", pts: pts("resting_hr", avg("resting_hr")) }]} />
                 <Legend items={[{ label: "Giorno", color: "var(--z5)", line: true }, { label: "Media 7 giorni", color: "var(--ink)", line: true }]} />
                 <p className="note" style={{ marginTop: 6 }}>Più basso del solito: in genere buon recupero. Un aumento di 5 bpm o più per più giorni merita attenzione. Fonte: {srcs("resting_hr")}.</p>
@@ -136,14 +137,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ g
             )}
             {has("stress_avg") && (
               <Card title="Stress medio" icon="trend" aside="0–100">
-                <TimeChart from={from} to={to} zoomHref={zoom} label="Stress medio giornaliero" fmt={(v) => int(v)} height={110}
+                <TimeChart marks={evs} from={from} to={to} zoomHref={zoom} label="Stress medio giornaliero" fmt={(v) => int(v)} height={110}
                   series={[{ name: "Giorno", color: "var(--ride)", kind: "line", width: 1.4, pts: pts("stress_avg") }, { name: "Media 7 gg", color: "var(--ink)", kind: "line", pts: pts("stress_avg", avg("stress_avg")) }]} />
                 <p className="note" style={{ marginTop: 6 }}>Stima Garmin dalla variabilità cardiaca durante il giorno. I giorni con dati insufficienti (valore −1) sono esclusi.</p>
               </Card>
             )}
             {has("steps") && (
               <Card title="Passi" icon="steps">
-                <TimeChart from={from} to={to} zoomHref={zoom} label="Passi al giorno" fmt={(v) => (v >= 1000 ? `${dec(v / 1000, 0)}k` : int(v))} height={110}
+                <TimeChart marks={evs} from={from} to={to} zoomHref={zoom} label="Passi al giorno" fmt={(v) => (v >= 1000 ? `${dec(v / 1000, 0)}k` : int(v))} height={110}
                   series={[{ name: "Passi", color: "var(--h3)", kind: "bars", pts: pts("steps") }, { name: "Media 7 gg", color: "var(--ink)", kind: "line", pts: pts("steps", avg("steps")) }]} />
                 <p className="note" style={{ marginTop: 6 }}>Fonte: {srcs("steps")}. Se arrivano sia Garmin sia iPhone vale la fonte prioritaria, senza sommarle.</p>
               </Card>

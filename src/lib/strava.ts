@@ -2,6 +2,7 @@ import "server-only";
 import { decrypt, encrypt } from "@/lib/session";
 import { getSetting, q, setSetting, tx } from "@/lib/db";
 import { finishRun, getState, sanitize, setState, startRun, upsertActivity, upsertStreams } from "@/lib/ingest";
+import { mergeShoes, type GearStore, type Shoe } from "@/lib/gear";
 import { stravaNorm, stravaStreams, type StravaStreamSet, type StravaSummary } from "@/lib/strava-map";
 
 /**
@@ -202,6 +203,19 @@ export async function syncStrava(opts: { budgetMs?: number } = {}): Promise<{ st
       }
     }
     if (pending.size) { status = "partial"; notes.push(`${pending.size} tracciati in coda`); }
+    // 3) scarpe: una volta al giorno, dal dettaglio delle ultime corse (nome e km totali della scarpa usata)
+    const gear = await getSetting<GearStore>("strava_gear");
+    if (!gear || Date.now() - gear.at > 20 * 3600_000) {
+      const rows = await q<{ external_id: string; day: string }>(
+        `select s.external_id, to_char(a.start_local,'YYYY-MM-DD') as day from sport.activity_sources s join sport.activities a on a.id = s.activity_id
+          where s.source = 'strava' and a.sport in ('run','trail_run','treadmill') order by a.start_utc desc limit ${gear ? 4 : 12}`);
+      const seen: Shoe[] = [];
+      for (const r of rows) {
+        const d = (await c.json(`/activities/${r.external_id}`, { include_all_efforts: "false" })) as { gear?: { id?: string; name?: string; distance?: number } } | null;
+        if (d?.gear?.id && !seen.some((x) => x.id === d.gear!.id)) seen.push({ id: d.gear.id, name: d.gear.name ?? "Scarpa", km: (d.gear.distance ?? 0) / 1000, last: r.day });
+      }
+      await setSetting("strava_gear", { at: Date.now(), shoes: mergeShoes(gear?.shoes ?? [], seen) });
+    }
   } catch (e) {
     if (e instanceof StravaError && (e.kind === "budget" || e.kind === "rate")) { status = "partial"; notes.push(e.message); }
     else { status = "error"; notes.push(sanitize(e)); }

@@ -1,14 +1,14 @@
 import { Card, Empty, Head } from "@/components/Head";
 import { Notifications } from "@/components/Notifications";
 import { prefs as notifyPrefs, subsCount } from "@/lib/push";
-import { saveNotifyPrefs } from "../actions";
+import { addEvent, delEvent, saveNotifyPrefs } from "../actions";
 import { revalidatePath } from "next/cache";
 import { invalidate } from "@/lib/cache";
 import { q } from "@/lib/db";
-import { lastSyncs } from "@/lib/queries";
+import { events, lastSyncs } from "@/lib/queries";
 import { garminHistoryState, setGarminHistory } from "@/lib/garmin";
 import { disconnectStrava, stravaConnection } from "@/lib/strava";
-import { ago, when, SOURCE_LABEL } from "@/lib/fmt";
+import { ago, day as fday, when, SOURCE_LABEL } from "@/lib/fmt";
 import { Tokens } from "./Tokens";
 import { Devices } from "./Devices";
 import { SyncOnOpen } from "@/components/SyncOnOpen";
@@ -91,6 +91,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
     strava: !env.strava ? "Manca l'app API Strava: STRAVA_CLIENT_ID e STRAVA_CLIENT_SECRET su Vercel." : sconn.connected ? `Collegato con OAuth${sconn.all ? " (anche attività private)" : ""}; token salvati cifrati.` : "App API pronta: manca il collegamento (pulsante qui sotto).",
   };
   const stLabel = (x?: { status: string }) => (!x ? ["mai", ""] : x.status === "ok" ? ["riuscita", "ok"] : x.status === "partial" ? ["parziale", "warn"] : x.status === "running" ? ["in corso", ""] : ["errore", "bad"]);
+  const evs = await events();
   const np = { prefs: await notifyPrefs(), count: await subsCount().catch(() => 0) };
   return (
     <div className="stack-l">
@@ -161,6 +162,18 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
           <dt>Come ti senti</dt><dd>1 o 2 su 5 nella domanda del mattino</dd>
         </dl>
         <p className="note" style={{ marginTop: 8 }}>Nessun segnale: verde. Uno: giallo. Due o più: rosso. Con caldo, viaggio o alcol il rosso diventa giallo; con la febbre è sempre rosso. Non è un consiglio medico.</p>
+      </Card>
+
+      <Card title="Eventi sui grafici" icon="calendar" aside="facoltativo">
+        <div className="stack">
+          <p className="note">Date che spiegano un cambio nei dati (una pausa, un viaggio lungo, un cambio di abitudini): compaiono come linea numerata nei grafici di Recupero, Salute e Forma.</p>
+          {evs.map((e) => <form key={e.day + e.label} action={delEvent} className="row between"><span><span className="mono">{fday(e.day, { day: "numeric", month: "short", year: "numeric" })}</span> · {e.label}</span><input type="hidden" name="day" value={e.day} /><input type="hidden" name="label" value={e.label} /><button className="btn sm">Rimuovi</button></form>)}
+          <form action={addEvent} className="grid g3" style={{ alignItems: "end" }}>
+            <label className="fld">Data<input className="in" type="date" name="day" required /></label>
+            <label className="fld">Cosa è successo<input className="in" name="label" required maxLength={60} placeholder="Pausa estiva" /></label>
+            <button className="btn">Aggiungi evento</button>
+          </form>
+        </div>
       </Card>
 
       <Tokens />

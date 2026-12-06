@@ -5,7 +5,7 @@ import { daySummary } from "@/lib/coach";
 import { validDaily } from "@/lib/stats";
 import { addDays, daysBetween, monday } from "@/lib/dates";
 import { day as fday, dec, hm, int, SOURCE_LABEL, todayLocal } from "@/lib/fmt";
-import { Card, Empty, Head, Num } from "@/components/Head";
+import { Card, Empty, Hero, Num } from "@/components/Head";
 import { ActCard } from "@/components/Act";
 import { CheckIn } from "@/components/CheckIn";
 import { DayExtra } from "@/components/DayExtra";
@@ -54,29 +54,24 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ g
 
   return (
     <div className="stack-l">
-      <Head icon="calendar" title="Diario" sub="Una scheda al giorno: cosa hai fatto, come stavi e la tua nota." />
-
+      <Hero level="na" eyebrow={`Diario · ${d === today ? "oggi" : d === addDays(today, -1) ? "ieri" : `${daysBetween(d, today)} giorni fa`}`} title={fday(d, { weekday: "long", day: "numeric", month: "long" })}>
       <nav className="weekstrip" aria-label="Giorni della settimana">
-        <Link href={`/diario?g=${addDays(mon, -1)}`} className="wk-nav" aria-label="Settimana precedente"><Icon name="back" size={18} /></Link>
-        <div className="wk-days">
-          {days.map((x) => {
-            const has = weekActs.some((a) => a.day === x), fut = x > today;
-            const label = `${fday(x, { weekday: "long", day: "numeric", month: "long" })}${has ? ", con attività" : ""}`;
-            return fut
-              ? <span key={x} className="wd fut" aria-label={label}><small aria-hidden="true">{fday(x, { weekday: "narrow" })}</small><b aria-hidden="true">{Number(x.slice(8))}</b><i aria-hidden="true" /></span>
-              : <Link key={x} href={`/diario?g=${x}`} className="wd" aria-current={x === d ? "date" : undefined} aria-label={label} scroll={false}><small aria-hidden="true">{fday(x, { weekday: "narrow" })}</small><b aria-hidden="true">{Number(x.slice(8))}</b><i className={has ? "on" : undefined} aria-hidden="true" /></Link>;
-          })}
-        </div>
-        {addDays(mon, 7) <= today
-          ? <Link href={`/diario?g=${addDays(mon, 7) > today ? today : addDays(mon, 7)}`} className="wk-nav" aria-label="Settimana successiva"><Icon name="next" size={18} /></Link>
-          : <span className="wk-nav off" aria-hidden="true"><Icon name="next" size={18} /></span>}
-      </nav>
-
-      <section className="daycard" aria-labelledby="day-h">
-        <p className="eyebrow">{d === today ? "Oggi" : d === addDays(today, -1) ? "Ieri" : `${daysBetween(d, today)} giorni fa`}</p>
-        <h2 id="day-h" className="day-h">{fday(d, { weekday: "long", day: "numeric", month: "long" })}</h2>
+          <Link href={`/diario?g=${addDays(mon, -1)}`} className="wk-nav" aria-label="Settimana precedente"><Icon name="back" size={18} /></Link>
+          <div className="wk-days">
+            {days.map((x) => {
+              const has = weekActs.some((a) => a.day === x), fut = x > today;
+              const label = `${fday(x, { weekday: "long", day: "numeric", month: "long" })}${has ? ", con attività" : ""}`;
+              return fut
+                ? <span key={x} className="wd fut" aria-label={label}><small aria-hidden="true">{fday(x, { weekday: "narrow" })}</small><b aria-hidden="true">{Number(x.slice(8))}</b><i aria-hidden="true" /></span>
+                : <Link key={x} href={`/diario?g=${x}`} className="wd" aria-current={x === d ? "date" : undefined} aria-label={label} scroll={false}><small aria-hidden="true">{fday(x, { weekday: "narrow" })}</small><b aria-hidden="true">{Number(x.slice(8))}</b><i className={has ? "on" : undefined} aria-hidden="true" /></Link>;
+            })}
+          </div>
+          {addDays(mon, 7) <= today
+            ? <Link href={`/diario?g=${addDays(mon, 7) > today ? today : addDays(mon, 7)}`} className="wk-nav" aria-label="Settimana successiva"><Icon name="next" size={18} /></Link>
+            : <span className="wk-nav off" aria-hidden="true"><Icon name="next" size={18} /></span>}
+        </nav>
         {summary.length > 0 && <ul className="day-sum">{summary.map((s) => <li key={s}>{s}</li>)}</ul>}
-      </section>
+      </Hero>
 
       <div className="grid g2">
         <Card title="Attività" icon="activity">

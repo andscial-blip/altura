@@ -104,3 +104,17 @@ export async function saveNotifyPrefs(fd: FormData) {
     [JSON.stringify({ morning: fd.get("morning") === "1", sync: fd.get("sync") === "1", weekly: fd.get("weekly") === "1" })]);
   revalidatePath("/impostazioni");
 }
+
+/** Eventi personali sui grafici: aggiunta e rimozione. */
+export async function addEvent(fd: FormData) {
+  const day = String(fd.get("day") ?? ""), label = String(fd.get("label") ?? "").trim().slice(0, 60);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !label) return;
+  await q(`insert into sport.settings(key, value, updated_at) values ('events', jsonb_build_array(jsonb_build_object('day', $1::text, 'label', $2::text)), now())
+           on conflict (key) do update set value = sport.settings.value || excluded.value, updated_at = now()`, [day, label]);
+  revalidatePath("/", "layout");
+}
+export async function delEvent(fd: FormData) {
+  const day = String(fd.get("day") ?? ""), label = String(fd.get("label") ?? "");
+  await q(`update sport.settings set value = coalesce((select jsonb_agg(e) from jsonb_array_elements(value) e where not (e->>'day' = $1 and e->>'label' = $2)), '[]'::jsonb), updated_at = now() where key = 'events'`, [day, label]);
+  revalidatePath("/", "layout");
+}

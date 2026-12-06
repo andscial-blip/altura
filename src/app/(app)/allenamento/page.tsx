@@ -5,6 +5,8 @@ import { intensity, peak, weekChange } from "@/lib/training";
 import { addDays, monday } from "@/lib/dates";
 import { day, dec, hm, int, todayLocal } from "@/lib/fmt";
 import { StackBars } from "@/components/charts";
+import { getSetting } from "@/lib/db";
+import { END_KM, shoeState, type GearStore } from "@/lib/gear";
 import { Hero, Card, Head, Info, Legend, Verdict } from "@/components/Head";
 import { Icon } from "@/components/Icon";
 import { RecurringRoutes } from "@/components/Routes";
@@ -23,6 +25,7 @@ export default async function Page() {
   const from = addDays(mon, -7 * 11);
   const [acts, plan, zones] = await Promise.all([periodActs(from), planned(addDays(mon, -7), addDays(mon, 7 * 30)), zoneRows(addDays(mon, -7 * 3))]);
 
+  const shoes = ((await getSetting<GearStore>("strava_gear"))?.shoes ?? []).filter((x) => x.last >= addDays(today, -120));
   // settimana in corso: sedute Runna e uscite registrate
   const week = plan.filter((p) => p.day >= mon && p.day <= addDays(mon, 6) && p.state !== "rimosso");
   const doneWeek = acts.filter((a) => a.day >= mon && a.day <= addDays(mon, 6));
@@ -130,6 +133,20 @@ export default async function Page() {
         <StackBars cats={weeks} stacks={stacks} fmt={(v) => dec(v, 1)} unit="h" height={140} label="Ore di attività per settimana e per tipo" catLabel={(w) => day(w, { day: "numeric", month: "short" })} highlight={11} />
         <Legend items={stacks.map((s) => ({ label: s.name, color: s.color }))} />
       </Card>
+
+      {shoes.length > 0 && (
+        <Card title="Scarpe" icon="steps" aside={<Info title="Scarpe"><p>Chilometri totali che Strava attribuisce a ogni scarpa: contano solo le uscite a cui la scarpa è assegnata su Strava.</p><p>Riferimento prudente per scarpe da strada: da 600 km l&apos;ammortizzazione cala, verso gli 800 km conviene cambiarle. Peso, appoggio e fondo spostano la soglia.</p></Info>}>
+          <ul className="shoes">
+            {shoes.map((x) => { const st = shoeState(x.km); return (
+              <li key={x.id}>
+                <div className="row between"><b>{x.name}</b><span className={`badge ${st.level === "ok" ? "ok" : st.level === "warn" ? "warn" : "bad"}`}>{st.text}</span></div>
+                <div className="shoebar" role="img" aria-label={`${int(x.km)} km su ${END_KM}`}><i className={st.level} style={{ width: `${st.pct}%` }} /></div>
+                <p className="note"><span className="mono">{int(x.km)} km</span> · ultimo uso {day(x.last, { day: "numeric", month: "short" })}</p>
+              </li>
+            ); })}
+          </ul>
+        </Card>
+      )}
 
       <Suspense fallback={<Card title="Percorsi ricorrenti" icon="map"><div className="skel" style={{ height: 160 }} aria-label="Caricamento dei percorsi" /></Card>}>
         <RecurringRoutes />

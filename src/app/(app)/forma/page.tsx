@@ -1,10 +1,10 @@
-import { checkins, dailyMulti, runsCtx } from "@/lib/queries";
+import { checkins, dailyMulti, runsCtx, events } from "@/lib/queries";
 import { context, ctxChange, CTX_COLOR, CTX_LABEL, hrAtPace, influences, monthlyEfficiency, period, weeklyLoad, type Ctx } from "@/lib/analysis";
 import { validDaily } from "@/lib/stats";
 import { addDays, monday } from "@/lib/dates";
 import { day as fday, dec, int, todayLocal } from "@/lib/fmt";
 import { StackBars, TimeChart } from "@/components/charts";
-import { Card, Empty, Head, Info, Legend, Verdict } from "@/components/Head";
+import { Card, Empty, Hero, Info, Legend } from "@/components/Head";
 import { CONTEXT_LABEL, type Context } from "@/lib/readiness";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +14,7 @@ const FLAG_LABEL: Record<string, string> = { ...Object.fromEntries(Object.entrie
 
 /** Forma: sto migliorando davvero? Confronti solo a parità di contesto (luogo, tapis roulant) e contro la propria storia. */
 export default async function Page() {
+  const evs = await events();
   const today = todayLocal();
   const mon = monday(today);
   const [rows, dm, cks] = await Promise.all([runsCtx(addDays(today, -400)), dailyMulti(["resting_hr", "hrv_night", "sleep_s"], 400), checkins(addDays(today, -200))]);
@@ -63,26 +64,23 @@ export default async function Page() {
 
   return (
     <div className="stack-l">
-      <Head icon="trend" title="Forma" back={{ href: "/gara", label: "Progressi" }} sub="Sto migliorando davvero? Confronti solo a parità di luogo e contro la tua storia." />
-
-      <div className="card">
-        <Verdict level={best ? (best.pct > 2 ? "verde" : worse.length === changes.length ? "giallo" : "verde") : "na"}
-          sub={changes.length ? changes.map((c) => `${CTX_LABEL[c.ctx]}: ${c.pct >= 0 ? "+" : "−"}${dec(Math.abs(c.pct), 1)}% da ${mLabel(c.from)} a ${mLabel(c.to)}`).join(" · ") : "Servono almeno due mesi con due corse nello stesso luogo."}>
-          {best ? (best.pct > 2 ? `A parità di luogo stai migliorando: ${CTX_LABEL[best.ctx]} +${dec(best.pct, 1)}%.` : best.pct < -2 ? "A parità di luogo l'efficienza è in calo." : "A parità di luogo l'efficienza è stabile.") : "Ancora pochi dati per un confronto a parità di luogo."}
-        </Verdict>
-      </div>
+      <Hero back={{ href: "/gara", label: "Progressi" }} eyebrow="Forma · sto migliorando davvero?"
+        level={best ? (best.pct > 2 ? "verde" : worse.length === changes.length ? "giallo" : "verde") : "na"}
+        title={best ? (best.pct > 2 ? "Stai migliorando" : best.pct < -2 ? "Efficienza in calo" : "Efficienza stabile") : "Ancora pochi dati"}
+        sub={best ? "Confronto a parità di luogo, in metri percorsi per battito." : "Servono almeno due mesi con due corse nello stesso luogo."}
+        stats={changes.slice(0, 3).map((c) => ({ label: CTX_LABEL[c.ctx], value: dec(Math.abs(c.pct), 1), unit: "%", note: `${c.pct >= 0 ? "in più" : "in meno"}, da ${mLabel(c.from)} a ${mLabel(c.to)}`, state: (c.pct >= -2 ? "ok" : "warn") as "ok" | "warn" }))} />
 
       <div className="grid g2">
         <Card title="Efficienza per luogo" icon="trend" aside={<Info title="Efficienza per luogo"><p>Metri percorsi per ogni battito del cuore, nelle corse da 4 km in su: più è alto, meno ti costa lo stesso passo. Un punto per mese, solo con almeno 2 corse in quel luogo.</p><p>Le linee non vanno confrontate tra loro: caldo umido, quota e tapis roulant spostano il valore del 10–20% a parità di forma. Conta l&apos;andamento di ciascuna.</p><p>Sul tapis roulant la distanza è stimata dall&apos;orologio: valori indicativi.</p></Info>}>
           {effS.length ? (<>
-            <TimeChart label="Metri per battito, per mese e per luogo" from={months[0] + "-01"} to={today} today={false} fmt={(v) => dec(v, 2)} unit="m" height={170} maxGapDays={70} series={toSeries(effS)} />
+            <TimeChart marks={evs} label="Metri per battito, per mese e per luogo" from={months[0] + "-01"} to={today} today={false} fmt={(v) => dec(v, 2)} unit="m" height={170} maxGapDays={70} series={toSeries(effS)} />
             <Legend items={effS.map((s) => ({ label: CTX_LABEL[s.ctx], color: CTX_COLOR[s.ctx], line: true }))} />
           </>) : <Empty inline icon="trend" title="Nessuna corsa con il battito negli ultimi 12 mesi" />}
         </Card>
 
         <Card title="Battito a parità di passo" icon="heart" aside={<Info title="Battito a parità di passo"><p>Battito medio delle corse fatte tra 4:50 e 5:30 al km, per mese e per luogo. Se scende a parità di luogo, lo stesso passo ti costa meno.</p><p>Una corsa con ripetute dentro questa fascia alza la media: è un indicatore di tendenza.</p></Info>}>
           {paceS.length ? (<>
-            <TimeChart label="Battito medio tra 4:50 e 5:30 al km" from={months[0] + "-01"} to={today} today={false} fmt={(v) => int(v)} unit="bpm" height={170} maxGapDays={70} series={toSeries(paceS)} />
+            <TimeChart marks={evs} label="Battito medio tra 4:50 e 5:30 al km" from={months[0] + "-01"} to={today} today={false} fmt={(v) => int(v)} unit="bpm" height={170} maxGapDays={70} series={toSeries(paceS)} />
             <Legend items={paceS.map((s) => ({ label: CTX_LABEL[s.ctx], color: CTX_COLOR[s.ctx], line: true }))} />
           </>) : <Empty inline icon="heart" title="Nessuna corsa in questa fascia di passo" />}
         </Card>

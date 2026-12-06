@@ -52,9 +52,11 @@ function dateTicks(t0: number, t1: number, n = 3) {
 export type Series = { name: string; pts: { d: string; v: number | null }[]; kind?: "line" | "area" | "dots" | "bars"; color: string; width?: number; dash?: boolean; gapDays?: number; tip?: boolean };
 
 /** Serie temporali su asse del tempo reale, con fascia di riferimento, linea di riferimento e punto di oggi. */
-export function TimeChart({ series, from, to, band, refLine, fmt, unit = "", height = 130, label, maxGapDays = 2.5, today = true, domain, zoomHref, invert = false, step }: {
+export type Mark = { day: string; label: string };
+export function TimeChart({ series, from, to, band, refLine, fmt, unit = "", height = 130, label, maxGapDays = 2.5, today = true, domain, zoomHref, invert = false, step, marks }: {
   series: Series[]; from: string; to: string; band?: { lo: number; hi: number } | null; refLine?: { v: number; dash?: boolean } | null;
   fmt: (v: number) => string; unit?: string; height?: number; label: string; maxGapDays?: number; today?: boolean; domain?: [number, number]; zoomHref?: string;
+  /** eventi personali (es. una pausa): linea verticale numerata, con l'elenco sotto il grafico */ marks?: Mark[];
   /** asse rovesciato: valori bassi in alto (passo, tempi: più in alto = più veloce) */ invert?: boolean;
   /** tacche a multipli di step (es. 300 s = 5 minuti), raddoppiato finché ne restano al massimo 4 */ step?: number;
 }) {
@@ -103,7 +105,15 @@ export function TimeChart({ series, from, to, band, refLine, fmt, unit = "", hei
     x: (dms(d) - t0) / (t1 - t0 || 1), d,
     lines: [day(d, { weekday: "short", day: "numeric", month: "short" }), ...series.filter((s) => s.tip !== false).map((s) => { const p = s.pts.find((q) => q.d === d); return p && isNum(p.v) ? `${series.filter((x) => x.tip !== false).length > 1 ? s.name + " " : ""}${fmt(p.v)}${unit ? " " + unit : ""}` : null; }).filter((x): x is string => !!x)],
   }));
-  return <Frame height={height} yTicks={ticks} xTicks={dateTicks(t0, t1)} tips={tips} label={label} zoomHref={zoomHref}>{els}</Frame>;
+  const mk = (marks ?? []).filter((m) => dms(m.day) > t0 && dms(m.day) < t1).sort((a, b) => a.day.localeCompare(b.day));
+  mk.forEach((m, i) => els.push(<path key={`mk${i}`} d={`M${f1(X(m.day))} 0V${H}`} stroke="var(--swim)" strokeDasharray="2 3" vectorEffect="non-scaling-stroke" />));
+  const overlay = mk.length ? <div className="mklab" aria-hidden="true">{mk.map((m, i) => <span key={m.day + i} style={{ left: `${(X(m.day) / W) * 100}%` }}>{i + 1}</span>)}</div> : null;
+  return (
+    <>
+      <Frame height={height} yTicks={ticks} xTicks={dateTicks(t0, t1)} tips={tips} label={label} zoomHref={zoomHref} overlay={overlay}>{els}</Frame>
+      {mk.length > 0 && <ol className="mklist">{mk.map((m, i) => <li key={m.day + i}><b>{i + 1}</b>{day(m.day, { day: "numeric", month: "short", year: "2-digit" })}: {m.label}</li>)}</ol>}
+    </>
+  );
 }
 
 /** Barre per categoria (settimane), impilate per disciplina, con linea opzionale (media mobile). */

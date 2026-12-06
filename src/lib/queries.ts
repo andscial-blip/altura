@@ -1,5 +1,5 @@
 import "server-only";
-import { q, one } from "@/lib/db";
+import { q, one, getSetting } from "@/lib/db";
 import { cached } from "@/lib/cache";
 
 export type DailyPoint = { day: string; value: number; source: string; quality: string | null };
@@ -365,3 +365,9 @@ export const checkinsReady = cached("checkinsReady", checkinsReady_, 300);
 export const zoneRows = cached("zoneRows", zoneRows_);
 export const mountainCurve = cached("mountainCurve", mountainCurve_, 3600);
 export const mountainActs = cached("mountainActs", mountainActs_);
+
+/** Eventi personali da segnare sui grafici (es. una pausa, un cambio di abitudini): li inserisce il proprietario in Impostazioni. */
+export async function events(): Promise<{ day: string; label: string }[]> {
+  const v = await getSetting<{ day: string; label: string }[]>("events");
+  return Array.isArray(v) ? v.filter((e) => /^\d{4}-\d{2}-\d{2}$/.test(e.day) && e.label).sort((a, b) => a.day.localeCompare(b.day)) : [];
+}
