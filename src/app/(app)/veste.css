@@ -83,3 +83,7 @@
 .veste .chart svg.c { overflow: visible; }
 .veste .chart svg.c { animation: none; clip-path: none; }
 .veste .stack-l > .band-dark + .v3.dentro { margin-top: -22px; }
+.veste .card-h { flex-wrap: wrap; } .veste .card-h h2 { flex: 1 1 auto; }
+.veste table .mono, .veste .note .mono, .veste small.mono { font-stretch: 100%; font-weight: 600; }
+.veste ul.plain { list-style: none; padding: 0; margin: 8px 0 0; display: block; background: none; } .veste ul.plain li { padding: 12px 0; border-bottom: 1px solid var(--line); } .veste ul.plain li:last-child { border-bottom: 0; }
+.veste .stack-l > .band-dark + * { margin-top: -6px; }

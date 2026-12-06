@@ -68,12 +68,12 @@ export default async function Page() {
 
   return (
     <div className="stack-l">
-      <Head back={{ href: "/v3/piano", label: "Piano" }} title="Dodici settimane di volume"
+      <Head back={{ href: "/v3/piano", label: "Piano" }} title="Dodici settimane di attività"
         sub={wc ? `La settimana scorsa ${dec(wc.cur, 0)} km di corsa, ${Math.abs(wc.pct) < 1 ? "in linea con" : `il ${int(Math.abs(wc.pct))}% ${wc.pct >= 0 ? "sopra" : "sotto"}`} la media delle quattro prima. Più giù le scarpe e i percorsi che ripeti.` : "Ore di attività per settimana, le scarpe e i percorsi che ripeti."} />
 
       <div className="card foldlist">
         <details className="card more" open>
-          <summary>Volume, ultime 12 settimane <Icon name="next" size={16} /></summary>
+          <summary>Ore di attività, ultime 12 settimane <Icon name="next" size={16} /></summary>
         <StackBars cats={weeks} stacks={stacks} fmt={(v) => dec(v, 1)} unit="h" height={140} label="Ore di attività per settimana e per tipo" catLabel={(w) => day(w, { day: "numeric", month: "short" })} highlight={11} />
         <Legend items={stacks.map((s) => ({ label: s.name, color: s.color }))} />
                 <p className="note" style={{ marginTop: 6 }}>Ore di attività per settimana, divise per tipo. La montagna conta a tempo, non nei km di corsa.</p>

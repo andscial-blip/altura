@@ -23,7 +23,7 @@ export function Segnali({ days, sleep, hrv, band, rhr, rhrAvg, labels }: { days:
   return (
     <svg className="gradoni" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Ultimi ${n} giorni: sonno ${ls ? hm(ls.v) : "senza dati"}, variabilità ${lh ? Math.round(lh.v) + " ms" : "senza dati"}, battito a riposo ${lr ? Math.round(lr.v) + " bpm" : "senza dati"}`}>
       <Head y={T1} t="Sonno" v={ls ? hm(ls.v) : null} />
-      {sleep.map((v, i) => v === null ? <rect key={i} x={cx(i) - bw / 2} y={T1 + SH - 3} width={bw} height="3" rx="1.500" fill="var(--filo)" /> : <rect key={i} x={cx(i) - bw / 2} y={ys(v)} width={bw} height={Math.max(3, T1 + SH - ys(v))} rx={Math.min(5, bw / 2)} fill={v < 6 ? "var(--sole)" : "#5DB3A1"} fillOpacity={v < 6 ? 1 : 0.8} />)}
+      {sleep.map((v, i) => v === null ? <rect key={i} x={cx(i) - bw / 2} y={T1 + SH - 3} width={bw} height="3" rx="1.500" fill="var(--filo)" /> : <rect key={i} x={cx(i) - bw / 2} y={ys(v)} width={bw} height={Math.max(3, T1 + SH - ys(v))} rx={Math.min(5, bw / 2)} fill={v < 6 ? "var(--inchiostro)" : "#5DB3A1"} fillOpacity={v < 6 ? 1 : 0.8} />)}
       <line x1="0" x2={W} y1={ys(7)} y2={ys(7)} stroke="var(--inchiostro)" strokeWidth="1.500" strokeDasharray="1.5 5" strokeLinecap="round" />
 
       <Head y={T2} t="Variabilità notturna" v={lh ? `${Math.round(lh.v)} ms` : null} />

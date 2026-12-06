@@ -29,7 +29,7 @@
 .v3 .campo.notte { background: var(--inchiostro); color: var(--foglio); }
 .v3 .campo h2 { font-size: 16px; font-weight: 650; letter-spacing: 0; }
 .v3 .gradoni { display: block; width: 100%; height: auto; margin-top: 8px; }
-.v3 .et { font-size: 12.5px; fill: var(--testo); font-family: var(--font-v3), sans-serif; } .v3 .et.f { fill: var(--inchiostro); font-weight: 700; font-stretch: 76%; font-size: 14px; }
+.v3 .et { font-size: 12.5px; fill: var(--testo); font-family: var(--font-v3), sans-serif; } .v3 .et.f { fill: var(--inchiostro); font-weight: 650; font-stretch: 100%; font-size: 12.5px; }
 .v3 .et.n { font-size: 15px; font-weight: 700; font-stretch: 76%; fill: var(--inchiostro); }
 .v3 .bottone { display: grid; place-items: center; width: 100%; height: 52px; border-radius: 26px; border: 0; background: var(--inchiostro); color: var(--foglio); font: inherit; font-weight: 650; font-size: 17px; margin-top: 16px; cursor: pointer; }
 .v3 .poi { text-align: center; margin-top: 12px; font-size: 15px; color: var(--testo); }
@@ -133,3 +133,9 @@
 .v3 .avviso { background: none; box-shadow: inset 0 0 0 1.5px var(--filo); }
 .v3 .sez > .riga:last-child { padding-bottom: 4px; } .v3 .sez > .riga:first-of-type { padding-top: 12px; }
 .v3 .riga .v.att::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 5px; background: var(--sole); margin-right: 8px; vertical-align: 0.12em; } .v3 .norma a { text-decoration: underline; text-underline-offset: 2px; }
+/* quarto giro: meno contenitori, a capo puliti */
+.v3 .segnale { background: none; border-radius: 0; padding: 14px 0; margin-top: 6px; border-bottom: 1px solid var(--filo); }
+.v3 .segnale .v::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 5px; background: var(--sole); margin-right: 8px; vertical-align: 0.14em; }
+.v3 .avviso { grid-template-columns: 1fr; gap: 6px; } .v3 .avviso b { justify-self: start; }
+.v3 .riga .t.una { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v3 .norma + .riga { margin-top: 4px; }

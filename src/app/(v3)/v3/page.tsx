@@ -37,7 +37,7 @@ export default async function Oggi() {
   const level = r.level === "verde" && cut ? "giallo" : r.level;
 
   const name = todays ? shortTitle(todays.type, todayKm, todays.title) : null;
-  const headline = !todays ? (doneToday.length ? "Fatto per oggi." : r.level === "rosso" ? "Oggi riposo." : "Giorno di riposo.")
+  const headline = !todays ? (doneToday.length ? `${km1(doneToday.reduce((x, a) => x + a.dist, 0) / 1000)} km fatti oggi.` : r.level === "rosso" ? "Oggi riposo." : "Giorno di riposo.")
     : r.level === "rosso" ? "Oggi recupera."
     : chosen && todayKm && chosen < todayKm ? `${name}. Oggi ne fai ${km1(chosen)}.`
     : cut && !chosen ? `${name}. Fermati a ${km1(cut)}.`
@@ -47,7 +47,7 @@ export default async function Oggi() {
   const why: string[] = [];
   if (todays && cut && avg4 && la.pct !== null) why.push(`Con la seduta intera la settimana arriva a ${dec(weekDone + weekPlan, 1)} km, il ${int(la.pct)}% sopra la tua media di ${int(avg4)}.${sleepWarn ? " E stanotte hai dormito poco." : ""}`);
   else if (r.level === "rosso") why.push(`${r.title} ${r.advice}`);
-  else if (doneToday.length) why.push(`${doneToday.map((a) => `${dec(a.dist / 1000, 1)} km in ${hm(a.time)}`).join(" e ")}. ${r.title}`);
+  else if (doneToday.length) why.push(`${weekPlan > 0 ? `La settimana è a ${dec(weekDone, 1)} km, ne restano ${km1(weekPlan)}` : `La settimana chiude a ${dec(weekDone, 1)} km`}${avg4 && weekPlan === 0 ? `, ${Math.abs(weekDone / avg4 - 1) < 0.02 ? "in linea con la" : `il ${int(Math.abs((weekDone / avg4 - 1) * 100))}% ${weekDone >= avg4 ? "sopra" : "sotto"} la`} tua media` : ""}.`);
   else why.push(r.title);
 
   const steps = ((todays?.structure as { steps?: Step[] } | null)?.steps ?? []) as Step[];
@@ -67,7 +67,7 @@ export default async function Oggi() {
         <p className={`stato ${level}`}>{STATO[level]}</p>
         <h1>{headline}</h1>
         <p className="perche">{why.join(" ")}</p>
-        {staleG && <Link href="/impostazioni" className="avviso"><span>Garmin è fermo{staleG.since ? ` dal ${staleG.since}` : ""}: il recupero qui sotto è su dati vecchi.</span><b>Sincronizza</b></Link>}
+        {staleG && <Link href="/impostazioni" className="avviso"><span>Garmin è fermo{staleG.since ? ` dal ${staleG.since}` : ""}: sonno, variabilità e battito qui sotto non sono di stanotte.</span><b>Sincronizza</b></Link>}
       </div>
 
       {todays && bs.length > 0 && (
@@ -76,7 +76,7 @@ export default async function Oggi() {
           <Gradoni blocks={bs} />
           {cut && !chosen && todayKm ? (
             <form action={chooseKm} className="centro">
-              <p className="poi prima">Con {km1(cut)} km la settimana chiude a {dec(weekDone + weekPlan - todayKm + cut, 1)}.</p>
+              <p className="poi prima">Con {km1(cut)} km la settimana chiude a {dec(weekDone + weekPlan - todayKm + cut, 1)}{avg4 && weekDone + weekPlan - todayKm + cut > avg4 * 1.3 + 0.05 ? ": ancora sopra la media, ma un lungo non si accorcia oltre un quarto." : "."}</p>
               <button className="bottone" name="km" value={cut}>Faccio {km1(cut)} km</button>
               <button className="secondo" name="km" value={todayKm}>Tengo i {km1(todayKm)}</button>
               <p className="fine">Altura annota la scelta. Su Runna e sull&apos;orologio restano {km1(todayKm)} km: a {km1(cut)} ti fermi tu.</p>
@@ -94,8 +94,8 @@ export default async function Oggi() {
           <h2>L&apos;uscita di oggi</h2>
           {doneToday.map((a) => (
             <Link key={a.id} href={`/attivita/${a.id}`} className="fatto">
-              <div><p style={{ fontWeight: 650 }}>{a.name ?? "Corsa"}</p><p className="d">{hm(a.time)}{a.hr ? `, ${int(a.hr)} bpm medi` : ""}</p></div>
-              <p className="v num">{dec(a.dist / 1000, 1)}<span className="u">km</span></p>
+              <div><p style={{ fontWeight: 650 }}>{(a.name ?? "Corsa").replace(/(\d)km\b/g, "$1 km")}</p><p className="d">{doneToday.length > 1 ? `${dec(a.dist / 1000, 1)} km, ` : ""}{a.hr ? `${int(a.hr)} bpm medi` : "Battito non registrato"}{a.dist > 0 && a.time > 0 ? `, ${Math.floor(a.time / (a.dist / 1000) / 60)}:${String(Math.round(a.time / (a.dist / 1000)) % 60).padStart(2, "0")} al km` : ""}</p></div>
+              <p className="v num">{hm(a.time)}</p>
             </Link>
           ))}
         </section>
@@ -103,12 +103,12 @@ export default async function Oggi() {
 
       <section className="sez">
         <h2>{staleG ? "Come stavi" : "Come stai"}</h2>
-        {staleG && <p className="d">Ultimi dati arrivati{staleG.since ? `, del ${staleG.since}` : ""}: non sono di stanotte.</p>}
         {warn.map((s) => (
           <div key={s.key} className="segnale"><div><p className="t">{s.label}</p><p className="d">{s.text.replace(/^./, (c) => c.toUpperCase())}</p></div>{s.value && <p className="v num">{s.value}</p>}</div>
         ))}
         {ok.length > 0 && <p className="norma">{ok.map((s, i) => <span key={s.key}>{i > 0 ? (i === ok.length - 1 ? " e " : ", ") : ""}{i === 0 ? s.label : s.label.toLowerCase()} <b>{s.value}</b></span>)}: nella norma.</p>}
         {warn.length === 0 && ok.length === 0 && <p className="norma">I dati di stanotte non sono ancora arrivati.</p>}
+        <Link href="/corpo" className="riga"><div><p className="t">Recupero in dettaglio</p><p className="d">Gli ultimi quattordici giorni e tutte le misure</p></div><span /><Fr /></Link>
       </section>
 
       {body.checkinAvailable && (
@@ -121,8 +121,8 @@ export default async function Oggi() {
 
       {g && (
         <section className="sez unita">
-          <Link href="/gara" className="riga">
-            <div><p className="t">{g.name.replace(/ half marathon| mezza maratona/i, "")} tra {daysBetween(today, g.date)} giorni</p><p className="d">{fc ? `Oggi vali circa ${dur(Math.round(fc.s / 10) * 10)}` : "Serve un test per stimare il tempo"}</p></div><span /><Fr />
+          <Link href="/v3/progressi" className="riga">
+            <div style={{ minWidth: 0 }}><p className="t una">{g.name.replace(/ half marathon| mezza maratona/i, "")}</p><p className="d">{day(g.date, { weekday: "long", day: "numeric", month: "long" })}</p></div><p className="v num">{daysBetween(today, g.date)}<span className="u">giorni</span></p><Fr />
           </Link>
         </section>
       )}

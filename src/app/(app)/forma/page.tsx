@@ -5,6 +5,7 @@ import { addDays, monday } from "@/lib/dates";
 import { day as fday, dec, int, todayLocal } from "@/lib/fmt";
 import { StackBars, TimeChart } from "@/components/charts";
 import { Card, Empty, Hero, Info, Legend } from "@/components/Head";
+import { Luoghi } from "@/components/v3/Luoghi";
 import { CONTEXT_LABEL, type Context } from "@/lib/readiness";
 
 export const dynamic = "force-dynamic";
@@ -67,17 +68,20 @@ export default async function Page() {
       <Hero icon="trend" back={{ href: "/v3/progressi", label: "Progressi" }} eyebrow="Forma · sto migliorando davvero?"
         level={best ? (best.pct > 2 ? "verde" : worse.length === changes.length ? "giallo" : "verde") : "na"}
         title={best ? (best.pct > 2 ? "Stai migliorando" : best.pct < -2 ? "Efficienza in calo" : "Efficienza stabile") : "Ancora pochi dati"}
-        sub={best ? "Confronto a parità di luogo, in metri percorsi per battito." : "Servono almeno due mesi con due corse nello stesso luogo."}
-        stats={changes.slice(0, 3).map((c) => ({ label: CTX_LABEL[c.ctx], value: dec(Math.abs(c.pct), 1), unit: "%", note: `${c.pct >= 0 ? "in più" : "in meno"}, da ${mLabel(c.from)} a ${mLabel(c.to)}`, state: (c.pct >= -2 ? "ok" : "warn") as "ok" | "warn" }))} />
+        sub={best ? "Confronto a parità di luogo, in metri percorsi per battito." : "Servono almeno due mesi con due corse nello stesso luogo."} />
+
+      <div className="v3 dentro">
+        {effS.length ? (
+          <section className="campo" aria-label="Efficienza per luogo, mese per mese">
+            <h2>Metri per battito, luogo per luogo</h2>
+            <Luoghi months={months} rows={effS.map((x) => ({ label: CTX_LABEL[x.ctx], pts: x.pts.map((q) => ({ m: q.m, v: q.v })), pct: changes.find((c) => c.ctx === x.ctx)?.pct ?? null }))}
+              labels={{ first: fday(months[0] + "-15", { month: "long" }), last: fday(months[months.length - 1] + "-15", { month: "long" }) }} />
+            <p className="nota">Più metri per ogni battito, meno ti costa lo stesso passo. Ogni luogo ha la sua scala: caldo, quota e tapis roulant spostano il valore, quindi conta l&apos;andamento di ciascuno. Un punto per mese con almeno due corse.</p>
+          </section>
+        ) : <p className="pad perche">Nessuna corsa con il battito negli ultimi 12 mesi.</p>}
+      </div>
 
       <div className="grid g2">
-        <Card title="Efficienza per luogo" icon="trend" aside={<Info title="Efficienza per luogo"><p>Metri percorsi per ogni battito del cuore, nelle corse da 4 km in su: più è alto, meno ti costa lo stesso passo. Un punto per mese, solo con almeno 2 corse in quel luogo.</p><p>Le linee non vanno confrontate tra loro: caldo umido, quota e tapis roulant spostano il valore del 10–20% a parità di forma. Conta l&apos;andamento di ciascuna.</p><p>Sul tapis roulant la distanza è stimata dall&apos;orologio: valori indicativi.</p></Info>}>
-          {effS.length ? (<>
-            <TimeChart marks={evs} label="Metri per battito, per mese e per luogo" from={months[0] + "-01"} to={today} today={false} fmt={(v) => dec(v, 2)} unit="m" height={170} maxGapDays={70} series={toSeries(effS)} />
-            <Legend items={effS.map((s) => ({ label: CTX_LABEL[s.ctx], color: CTX_COLOR[s.ctx], line: true }))} />
-          </>) : <Empty inline icon="trend" title="Nessuna corsa con il battito negli ultimi 12 mesi" />}
-        </Card>
-
         <Card title="Battito a parità di passo" icon="heart" aside={<Info title="Battito a parità di passo"><p>Battito medio delle corse fatte tra 4:50 e 5:30 al km, per mese e per luogo. Se scende a parità di luogo, lo stesso passo ti costa meno.</p><p>Una corsa con ripetute dentro questa fascia alza la media: è un indicatore di tendenza.</p></Info>}>
           {paceS.length ? (<>
             <TimeChart marks={evs} label="Battito medio tra 4:50 e 5:30 al km" from={months[0] + "-01"} to={today} today={false} fmt={(v) => int(v)} unit="bpm" height={170} maxGapDays={70} series={toSeries(paceS)} />
@@ -86,7 +90,7 @@ export default async function Page() {
         </Card>
 
         <Card title="Carico settimanale" icon="load" aside={<Info title="Carico settimanale"><p>Chilometri di corsa per settimana e media delle 4 settimane precedenti (la linea). Restare entro il +30% sulla media riduce il rischio di sovraccarico.</p><p>Il carico di Garmin non è mostrato quando mancano attività sincronizzate da Garmin.</p></Info>}>
-          <p style={{ fontWeight: 600 }}>{last?.avg4 ? `Settimana scorsa ${dec(last.km, 0)} km, ${last.km >= last.avg4 ? "+" : "−"}${int(Math.abs((last.km / last.avg4 - 1) * 100))}% sulla media delle 4 prima. Questa: ${dec(cur.km, 0)} km finora.` : `Questa settimana ${dec(cur.km, 0)} km finora.`}</p>
+          <p style={{ fontWeight: 600 }}>{last?.avg4 ? `Settimana scorsa ${dec(last.km, 1)} km, ${Math.abs(last.km / last.avg4 - 1) < 0.01 ? "in linea con la" : `${last.km >= last.avg4 ? "+" : "−"}${int(Math.abs((last.km / last.avg4 - 1) * 100))}% sulla`} ${"media"} delle 4 prima. Questa: ${dec(cur.km, 1)} km finora.` : `Questa settimana ${dec(cur.km, 1)} km finora.`}</p>
           <div style={{ marginTop: 10 }}>
             <StackBars cats={weeks} stacks={[{ name: "Corsa", color: "var(--run)", values: wl.map((w) => w.km) }]} line={{ name: "Media 4 settimane prima", values: wl.map((w) => w.avg4) }} fmt={(v) => dec(v, 0)} unit="km" height={150} label="Chilometri di corsa per settimana, ultime 16 settimane" catLabel={(w) => fday(w, { day: "numeric", month: "short" })} highlight={15} />
           </div>

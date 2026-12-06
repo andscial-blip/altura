@@ -66,7 +66,7 @@ export default async function Page() {
   const lwKm = lw.reduce((x, a) => x + a.dist, 0) / 1000, lwDone = lwPlan.filter((p) => p.state === "completato" || p.completed_activity).length;
   const rhrW = avgOf("resting_hr", w0, w1);
   const tiles: { l: string; v: string; u?: string }[] = [
-    { l: "Km di corsa", v: dec(lwKm, 1) }, { l: "Corse", v: String(lw.length) }, { l: "Piano", v: lwPlan.length ? `${lwDone}/${lwPlan.length}` : "–" },
+    { l: "Km di corsa", v: dec(lwKm, 1) }, { l: "Corse", v: String(lw.length) }, { l: "Piano", v: lwPlan.length ? `${lwDone} su ${lwPlan.length}` : "–" },
     { l: "Tempo facile", v: lwZones ? int(lwZones.easy * 100) : "–", u: lwZones ? "%" : undefined }, { l: "Battito a riposo", v: rhrW === null ? "–" : int(rhrW), u: rhrW === null ? undefined : "bpm" }, { l: "Sonno medio", v: sl === null ? "–" : hm(sl) },
   ];
 

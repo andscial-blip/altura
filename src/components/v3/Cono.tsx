@@ -12,7 +12,7 @@ export function Cono({ series, today, race, now, lo, hi, target, fromLabel, race
   const pts = [...series.filter((p) => p.d < today), { d: today, v: now }];
   const vals = [...pts.map((p) => p.v), lo, hi, ...(target ? [target] : [])];
   const span = Math.max(Math.max(...vals) - Math.min(...vals), 120), min = Math.min(...vals) - span * 0.22, max = Math.max(...vals) + span * 0.22;
-  const t1 = T(race), t0 = Math.min(T(pts[0].d), T(today) - Math.max(30 * 864e5, (t1 - T(today)) * 1.3));
+  const t1 = T(race), t0 = pts.length > 1 ? Math.min(T(pts[0].d), T(today) - (t1 - T(today)) * 1.3) : T(today) - (t1 - T(today)) * 0.06;
   const X = (d: string) => L + ((R - L) * (T(d) - t0)) / (t1 - t0), Y = (s: number) => Tp + ((B - Tp) * (s - min)) / (max - min);
   const step = [60, 120, 180, 300, 600, 900].find((s) => (max - min) / s <= 4) ?? 1200;
   const ticks: number[] = []; for (let v = Math.ceil(min / step) * step; v <= max; v += step) ticks.push(v);
@@ -27,7 +27,7 @@ export function Cono({ series, today, race, now, lo, hi, target, fromLabel, race
       <text className="et f" x={R - 8} y={Y(lo) - 7} textAnchor="end">{hms(lo)}</text><text className="et f" x={R - 8} y={Y(hi) + 16} textAnchor="end">{hms(hi)}</text>
       {pts.length > 1 && <path d={pts.map((p, i) => `${i ? "L" : "M"}${X(p.d).toFixed(1)} ${Y(p.v).toFixed(1)}`).join("")} fill="none" stroke="var(--abete)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />}
       {target && <><line x1={L} x2={R} y1={Y(target)} y2={Y(target)} stroke="var(--inchiostro)" strokeWidth="2" strokeDasharray="1.5 6" strokeLinecap="round" />
-        <text className="et f" x={wide ? L + 4 : R - 28} y={target > now ? Y(target) + 17 : Y(target) - 8} textAnchor={wide ? "start" : "end"}>Obiettivo {exact(target)}</text></>}
+        <text className="et f" x={wide ? L + 4 : xn + 14} y={target > now ? Y(target) + 17 : Y(target) - 8} textAnchor="start">Obiettivo {exact(target)}</text></>}
       <line x1={R} x2={R} y1="8" y2={B} stroke="var(--inchiostro)" strokeWidth="2" strokeLinecap="round" />
       <path d={`M${R} 8h-20l5 6.500-5 6.500h20z`} fill="#F2CF4A" stroke="var(--inchiostro)" strokeWidth="1.5" strokeLinejoin="round" />
       <circle cx={xn} cy={yn} r="6.5" fill="#FCFDFA" stroke="var(--inchiostro)" strokeWidth="2.5" />

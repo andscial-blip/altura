@@ -102,7 +102,7 @@ export default async function Piano() {
         )}
         <Link href="/coach" className="riga"><div><p className="t">La settimana scorsa</p><p className="d">Chilometri, sedute fatte, recupero</p></div><span /><Fr /></Link>
         <Link href="/attivita" className="riga"><div><p className="t">Tutte le attività</p><p className="d">Elenco, ricerca e mappa</p></div><span /><Fr /></Link>
-        <Link href="/allenamento" className="riga"><div><p className="t">Dodici settimane di volume</p><p className="d">Con le scarpe e i percorsi che ripeti</p></div><span /><Fr /></Link>
+        <Link href="/allenamento" className="riga"><div><p className="t">Dodici settimane di attività</p><p className="d">Con le scarpe e i percorsi che ripeti</p></div><span /><Fr /></Link>
       </section>
     </>
   );

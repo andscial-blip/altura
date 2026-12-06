@@ -26,7 +26,7 @@ export default async function Progressi() {
   const why = !g ? "Le gare arrivano da Runna; puoi aggiungerne una negli obiettivi."
     : !fc ? "Serve una gara o un test recente per stimare il tempo."
     : !g.target ? `Mancano ${g.daysLeft} giorni.`
-    : dentro ? `In linea con l'obiettivo di ${dur(g.target)}: la differenza di ${int(Math.abs(fc.gap))} secondi è dentro il margine della stima. Mancano ${g.daysLeft} giorni.`
+    : dentro ? `In linea con l'obiettivo di ${dur(g.target)}: la differenza di ${int(Math.abs(r10(fc.s) - g.target))} secondi è dentro il margine della stima. Mancano ${g.daysLeft} giorni.`
     : fc.gap <= 0 ? `Sei sotto il tuo obiettivo di ${dur(g.target)} anche nel caso peggiore della stima. Mancano ${g.daysLeft} giorni.`
     : `Il tuo obiettivo, ${dur(g.target)}, è ancora fuori anche dal margine migliore della stima. Mancano ${g.daysLeft} giorni.`;
   const trend = !p.trend || !p.trendCtx || p.trendPct === null ? "Metri per battito, a parità di luogo"

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { events } from "@/lib/queries";
+import { events, periodActs, planned } from "@/lib/queries";
+import { weekState } from "@/lib/week";
 import { bodyData } from "@/lib/body-server";
 import { rolling } from "@/lib/stats";
 import { addDays, range } from "@/lib/dates";
@@ -19,6 +20,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ g
   const today = todayLocal();
   const b = await bodyData(today, 70);
   const { r } = b;
+  const [wActs, wPlan] = await Promise.all([periodActs(addDays(today, -35)), planned(today, addDays(today, 7))]);
+  const w = weekState(today, wActs, wPlan), cut = r.level === "rosso" ? null : w.la.cutTo;
+  const km1 = (v: number) => (Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : dec(v, 1));
   const days = range(addDays(today, -59), today);
   const val = (m: string) => { const s = b.ser(m); return days.map((d) => s.find((p) => p.day === d)?.value ?? null); };
 
@@ -36,13 +40,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ g
 
   return (
     <div className="stack-l">
-      <Hero icon="heart" back={{ href: "/v3/progressi", label: "Progressi" }} eyebrow="Recupero · rispetto alla tua norma" level={r.level} title={r.title} sub={r.advice} />
+      <Hero icon="heart" back={{ href: "/v3/progressi", label: "Progressi" }} eyebrow="Recupero · rispetto alla tua norma" level={r.level} title={r.title} sub={cut && w.todayKm ? `Per il recupero la seduta di oggi va bene, senza forzare. È il carico della settimana a consigliare ${km1(cut)} km invece di ${km1(w.todayKm)}: lo trovi in Oggi.` : r.advice} />
       <div className="v3 dentro">
         <section className="campo" aria-label="Sonno, variabilità e battito negli ultimi 14 giorni">
           <h2>Gli ultimi quattordici giorni</h2>
           <Segnali days={days.slice(-14)} sleep={sl.slice(-14)} hrv={hrv.slice(-14)} band={lo && hi ? { lo: lo.value, hi: hi.value } : null} rhr={rhr.slice(-14)} rhrAvg={rhr30[rhr30.length - 1] ?? null}
-            labels={{ first: day(days[days.length - 14], { day: "numeric", month: "short" }), last: "oggi" }} />
-          <p className="nota">Tratteggio: le 7 ore di sonno e la tua media del battito sui 30 giorni. Fascia chiara: la tua variabilità abituale. In giallo le notti sotto le 6 ore.</p>
+            labels={{ first: day(days[days.length - 14], { day: "numeric", month: "short" }), last: day(today, { day: "numeric", month: "short" }) }} />
+          <p className="nota">Tratteggio: le 7 ore di sonno e la tua media del battito sui 30 giorni. Fascia chiara: la tua variabilità abituale. In blu scuro le notti sotto le 6 ore.</p>
         </section>
         <section className="sez">
           <h2>I quattro segnali</h2>
