@@ -1,12 +1,15 @@
 /**
- * Marchio Altura: una A che è anche una vetta, con il traverso giallo ("il tuo limite, oggi").
- * tone "ink": tratto blu notte per i fondi chiari; tone "aqua": tratto chiaro per i fondi scuri.
+ * Marchio Altura, "la cima è una A": la vetta innevata sta sopra la linea gialla dell'orizzonte, che fa da traverso alla A.
+ * tone "ink": blu notte per i fondi chiari; tone "aqua": chiaro per i fondi scuri.
  */
 export function Mark({ size = 28, tone = "ink", animate = false }: { size?: number; tone?: "ink" | "aqua"; lanes?: string; animate?: boolean }) {
+  const fg = tone === "ink" ? "#14273D" : "#FCFDFA", sec = tone === "ink" ? "#5DB3A1" : "#8CCFC0";
   return (
-    <svg className="mk" width={size} height={size} viewBox="0 0 30 30" aria-hidden="true">
-      <path className={animate ? "lane" : undefined} d="M5 25 L15 6 L25 25" fill="none" stroke={tone === "ink" ? "#14273D" : "#FCFDFA"} strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
-      <path className={animate ? "dot" : undefined} d="M10.500 17.500h9" stroke="#F2CF4A" strokeWidth="3.6" strokeLinecap="round" />
+    <svg className="mk" width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
+      <path className={animate ? "body" : undefined} d="M50 15 L64.500 42.500 H35.500Z" fill={sec} stroke={sec} strokeWidth="6" strokeLinejoin="round" />
+      <rect className={animate ? "dot" : undefined} x="3" y="50" width="94" height="9" rx="4.500" fill="#F2CF4A" />
+      <path className={animate ? "body" : undefined} d="M25 67.500 H46.500 L35.500 85 H15.500Z" fill={fg} stroke={fg} strokeWidth="6" strokeLinejoin="round" />
+      <path className={animate ? "body" : undefined} d="M75 67.500 H53.500 L64.500 85 H84.500Z" fill={fg} stroke={fg} strokeWidth="6" strokeLinejoin="round" />
     </svg>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Mark } from "@/components/Mark";
 
 const ITEMS: { href: string; label: string; under?: string[]; d: React.ReactNode }[] = [
   { href: "/v3", label: "Oggi", under: [], d: <path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 6v3M5.5 9.500l1.800 1.800M18.500 9.500l-1.800 1.800" /> },
@@ -30,7 +31,7 @@ export function V3Top() {
   return (
     <header className="v3-top">
       <Link href="/v3" className="brand" aria-label="Altura, vai a Oggi">
-        <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M5 25 L15 6 L25 25" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" /><path d="M10.500 17.500h9" stroke="#F2CF4A" strokeWidth="3.6" strokeLinecap="round" /></svg>
+<Mark size={30} tone="ink" />
         Altura
       </Link>
       <Link href="/impostazioni" className="ico" aria-label="Impostazioni"><svg className="v3-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2" /><circle cx="8" cy="17" r="2" /></svg></Link>
