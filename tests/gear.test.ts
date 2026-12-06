@@ -37,8 +37,16 @@ describe("consiglio sul carico", () => {
     // un taglio di un solo chilometro non vale un avviso sulla seduta
     expect(loadAdvice({ doneKm: 47, plannedKm: 16, avg4: 48, todayKm: 16 }).cutTo).toBeNull();
   });
-  it("non scende mai sotto i tre quarti della seduta", () => {
+  it("una corsa facile non scende mai sotto il 70%", () => {
     expect(loadAdvice({ doneKm: 70, plannedKm: 16, avg4: 48, todayKm: 16 }).cutTo).toBe(12);
+  });
+  it("il lungo resta intero, salvo picco oltre il +10% della corsa più lunga del mese", () => {
+    const k = loadAdvice({ doneKm: 51.5, plannedKm: 16, avg4: 48, todayKm: 16, todayType: "lungo", peakPct: -32 });
+    expect(k).toMatchObject({ heavy: true, cutTo: null, keep: true });
+    expect(k.text).toBe("Il lungo resta intero: accorcia i facili dei prossimi giorni.");
+    // 20 km dopo un mese con 15 al massimo (+33%): si scende al +10%, cioè 16,5 → 17, mai sotto i tre quarti
+    expect(loadAdvice({ doneKm: 45, plannedKm: 20, avg4: 48, todayKm: 20, todayType: "lungo", peakPct: (20 / 15 - 1) * 100 }).cutTo).toBe(17);
+    expect(loadAdvice({ doneKm: 51.5, plannedKm: 12, avg4: 44, todayKm: 12, todayType: "qualita" })).toMatchObject({ cutTo: null, keep: true });
   });
   it("senza seduta lunga oggi consiglia di accorciare i facili", () => {
     expect(loadAdvice({ doneKm: 60, plannedKm: 10, avg4: 48, todayKm: 5 }).text).toBe("Accorcia una o due uscite facili.");

@@ -20,7 +20,8 @@ export default async function Page() {
   const q = (p: number) => effs.length ? effs[Math.floor((effs.length - 1) * p)] : 0;
   const lo = q(1 / 3), hi = q(2 / 3);
   // con meno di sei uscite i terzili non dicono nulla: soglie fisse in km-sforzo
-  const level = (e: number) => (effs.length < 6 ? (e > 30 ? "dura" : e < 15 ? "facile" : "media") : e >= hi ? "dura" : e <= lo ? "facile" : "media");
+  // la difficoltà è relativa alle tue uscite: sotto le sei non c'è abbastanza storia per dirla
+  const level = (e: number) => (effs.length < 6 ? null : e >= hi ? "dura" : e <= lo ? "facile" : "media");
   const last = withEffort[0];
   const year = withEffort.filter((a) => a.day > addDays(today, -365));
   const vams = withEffort.filter((a) => a.vam).slice(0, 12);
@@ -32,7 +33,7 @@ export default async function Page() {
     <div className="stack-l">
       {last ? (
         <Hero level="na" back={{ href: "/v3/progressi", label: "Progressi" }} eyebrow={`Montagna, ${last.name ?? SPORT[last.sport]}, ${day(last.day, { day: "numeric", month: "long" })}`}
-          title={`${dec(last.eff, 0)} km-sforzo, uscita ${level(last.eff)}`}
+          title={`${dec(last.eff, 0)} km-sforzo${level(last.eff) ? `, uscita ${level(last.eff)}` : ""}`}
           sub={`${year.length === 1 ? "È l'unica uscita" : `${year.length} uscite`} negli ultimi 12 mesi${bestVam ? `, miglior velocità di salita recente ${int(bestVam)} metri l'ora` : ""}. Il km-sforzo somma ai chilometri un chilometro ogni 100 metri di dislivello.`} />
       ) : <Head title="Nessuna uscita in montagna" back={{ href: "/v3/progressi", label: "Progressi" }} sub="Escursioni, camminate e trail arrivano da Garmin e Strava." />}
 
@@ -61,7 +62,7 @@ export default async function Page() {
             rows={withEffort.slice(0, 30).map((a) => ({ key: a.id, cells: {
               n: { t: a.name ?? SPORT[a.sport] ?? "Uscita", href: `/attivita/${a.id}`, sub: `${SPORT[a.sport] ?? a.sport}${a.place ? ` · ${a.place}` : ""} · ${km(a.dist)} km · ${hm(a.time)}` },
               d: { t: day(a.day, { day: "numeric", month: "short", year: "2-digit" }), v: a.day },
-              e: { t: dec(a.eff, 0), v: a.eff, sub: level(a.eff) },
+              e: { t: dec(a.eff, 0), v: a.eff, sub: level(a.eff) ?? "" },
               g: { t: `${int(a.gain)} m`, v: a.gain },
               v: { t: a.vam ? `${int(a.vam)} m/h` : "–", v: a.vam },
             } }))} />

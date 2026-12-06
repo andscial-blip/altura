@@ -58,7 +58,7 @@ export default async function Page() {
   const prev4 = runWeeks.slice(-5, -1);
   const avg4 = prev4.filter((x) => x > 0).length >= 3 ? prev4.reduce((a, b) => a + b, 0) / 4 : null;
   const todayPlan = week.find((p) => p.day === today && p.state === "programmato" && !doneWeek.some((a) => a.day === today && RUN.includes(a.sport)));
-  const la = loadAdvice({ doneKm: runKm, plannedKm: todoKm, avg4, todayKm: todayPlan?.km ? Number(todayPlan.km) : null });
+  const la = loadAdvice({ doneKm: runKm, plannedKm: todoKm, avg4, todayKm: todayPlan?.km ? Number(todayPlan.km) : null, todayType: todayPlan?.type ?? null });
   const loadPct = la.pct, heavy = la.heavy;
   const issues = [heavy ? "carico" : null, all4 && !all4.ok ? "intensità" : null, pk?.warn ? "lungo" : null, missed.length ? "sedute saltate" : null].filter(Boolean);
   const level = issues.length === 0 ? "verde" : "giallo";

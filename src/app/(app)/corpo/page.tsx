@@ -44,12 +44,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ g
     <div className="stack-l">
       <Hero icon="heart" back={{ href: "/v3/progressi", label: "Progressi" }} eyebrow={staleG ? `Recupero, con i dati${staleG.since ? ` del ${staleG.since}` : " vecchi"}: Garmin è fermo` : "Recupero, rispetto alla tua norma"} level={r.level} title={r.title} sub={cut && w.todayKm ? `Per il recupero la seduta di oggi va bene, senza forzare. È il carico della settimana a consigliare ${km1(cut)} km invece di ${km1(w.todayKm)}: lo trovi in Oggi.` : r.advice} />
       <div className="v3 dentro">
+        <div className="colonne"><div className="ca">
         <section className="campo" aria-label="Sonno, variabilità e battito negli ultimi 14 giorni">
           <h2>Gli ultimi quattordici giorni</h2>
           <Segnali days={days.slice(-14)} sleep={sl.slice(-14)} hrv={hrv.slice(-14)} band={lo && hi ? { lo: lo.value, hi: hi.value } : null} rhr={rhr.slice(-14)} rhrAvg={rhr30[rhr30.length - 1] ?? null}
             labels={{ first: day(days[days.length - 14], { day: "numeric", month: "short" }), last: day(today, { day: "numeric", month: "short" }) }} />
           <p className="nota">Tratteggio: le 7 ore di sonno e la tua media del battito sui 30 giorni. Fascia chiara: la tua variabilità abituale. In blu scuro le notti sotto le 6 ore.</p>
         </section>
+        </div><div className="cb">
         <section className="sez">
           <h2>I quattro segnali</h2>
           {r.signals.map((x) => (
@@ -58,13 +60,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ g
           {r.softened && <p className="norma">Con il contesto di oggi ({r.context.map((c) => CONTEXT_LABEL[c].toLowerCase()).join(", ")}) battito e variabilità cambiano anche senza fatica: il giudizio ne tiene conto.</p>}
           <p className="norma">La domanda del mattino e il peso si inseriscono in <Link href="/v3">Oggi</Link> o nel <Link href="/v3/diario">Diario</Link>.</p>
         </section>
+        </div></div>
       </div>
 
       <div className="grid g2">
         <Card title="Peso" icon="steps" aside={<Info title="Peso"><p>Una pesata alla settimana, sempre il lunedì al mattino a digiuno: le oscillazioni di tutti i giorni (acqua, glicogeno) confondono.</p><p>Obiettivo sostenibile: 0,3–0,5 kg a settimana; più veloce si perde qualità negli allenamenti.</p></Info>}>
           {weights.length ? (<>
             <p style={{ fontWeight: 600 }}>{`${dec(weights[weights.length - 1].value, 1)} kg il ${day(weights[weights.length - 1].day, { day: "numeric", month: "short" })}`}{weights.length > 1 ? ` · ${weights[weights.length - 1].value - weights[0].value >= 0 ? "+" : ""}${dec(weights[weights.length - 1].value - weights[0].value, 1)} kg dal ${day(weights[0].day, { day: "numeric", month: "short" })}` : ""}</p>
-            {weights.length > 1 && <TimeChart marks={evs} label="Peso" from={weights[0].day} to={today} fmt={(v) => dec(v, 1)} unit="kg" height={110}
+            {weights.length >= 5 && <TimeChart marks={evs} label="Peso" from={weights[0].day} to={today} fmt={(v) => dec(v, 1)} unit="kg" height={110}
               series={[{ name: "Peso", color: "var(--ink)", kind: "line", pts: weights.map((w) => ({ d: w.day, v: w.value })) }]} />}
           </>) : <p className="note">Nessuna pesata ancora: inseriscila nella domanda del mattino, una volta a settimana.</p>}
         </Card>

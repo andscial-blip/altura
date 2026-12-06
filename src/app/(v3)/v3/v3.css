@@ -186,14 +186,30 @@
   .v3 .pad { max-width: 720px; }
   .v3 h1 { font-size: 52px; }
   .v3 .colonne { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: 56px; align-items: start; margin-top: 8px; }
-  .v3 .colonne:has(> .ca:empty) { grid-template-columns: minmax(0, 680px); }
   .v3 .ca, .v3 .cb { display: block; min-width: 0; }
-  .v3 .ca:empty { display: none; }
-  .v3 .cb > :first-child, .v3 .ca > :first-child { margin-top: 20px; }
+  .v3 .cb > :first-child { margin-top: 8px; }
   .veste.shell { padding-left: 232px; } .veste main.page { padding-top: 40px; padding-bottom: 64px; }
 }
-@media (min-width: 1024px) { .v3 .pad .avviso { max-width: 558px; } }
-@media (min-width: 1024px) { .veste .v3.dentro { padding: 0; --m: 20px; } .veste .v3.dentro h1 { font-size: 44px; } }
+@media (min-width: 1024px) { .veste .v3.dentro { padding: 0; --m: 0px; margin: 0; } .veste .v3.dentro h1 { font-size: 52px; } }
 
 /* bordi dei controlli leggibili (contrasto non testuale 3:1) */
 .v3 .campo.nuda textarea { border: 1.5px solid #7C928A; }
+
+/* schermi larghi, seconda passata: stessa gabbia ovunque, testi dei grafici a misura, riscontro al mouse */
+@media (min-width: 1024px) {
+  .veste main.page { max-width: 1176px; margin: 0 auto; padding-left: 48px; padding-right: 48px; }
+  .veste .v3 section.campo:has(> svg.gradoni) { max-width: none; }
+  .v3 .colonne .et { font-size: 9px; } .v3 .colonne .et.f { font-size: 9px; } .v3 .colonne .et.n { font-size: 11px; }
+  .v3 .cb .tessere { margin-top: 14px; }
+}
+@media (hover: hover) {
+  .v3 a.riga:hover .t, .v3 a.tessera:hover .t { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+  .v3 a.tessera:hover { background: var(--acqua); }
+  .v3 .bottone:hover { opacity: .88; } .v3 .secondo:hover, .v3 .scala button:hover:not([aria-pressed="true"]) { background: var(--acqua-2); }
+  .v3-nav a:hover { color: var(--nav-on, #14273D); } .v3 .giorni a.g:hover { background: var(--acqua-2); border-radius: 14px; }
+}
+/* segnali di attenzione leggibili: contorno inchiostro, non solo giallo */
+.v3 .riga .v.att::before { box-shadow: 0 0 0 1.5px var(--inchiostro); }
+.v3 .avviso { box-shadow: inset 0 0 0 1.5px var(--inchiostro); border-left: 0; position: relative; padding-left: 34px; }
+.v3 .avviso::before { content: ""; position: absolute; left: 14px; top: 17px; width: 10px; height: 10px; border-radius: 5px; background: var(--sole); box-shadow: 0 0 0 1.5px var(--inchiostro); }
+.v3 .giorni .g i { margin-top: 6px; }

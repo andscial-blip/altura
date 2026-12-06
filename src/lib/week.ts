@@ -1,8 +1,8 @@
-import { loadAdvice } from "@/lib/training";
+import { loadAdvice, peak } from "@/lib/training";
 import { addDays, monday } from "@/lib/dates";
 
 type Act = { day: string; sport: string; dist: number };
-type Plan = { day: string; state: string; km: string | null };
+type Plan = { day: string; state: string; km: string | null; type?: string | null };
 export const RUN = ["run", "trail_run", "treadmill"];
 
 /**
@@ -19,6 +19,7 @@ export function weekState<A extends Act, P extends Plan>(today: string, acts: A[
   const todo = plan.filter((p) => p.state === "programmato" && p.day >= today && p.day <= addDays(mon, 6) && !(p.day === today && doneToday.length)).reduce((x, p) => x + Number(p.km ?? 0), 0);
   const prev4 = [4, 3, 2, 1].map((k) => kmIn(addDays(mon, -7 * k), addDays(mon, -7 * (k - 1))));
   const avg4 = prev4.filter((x) => x > 0).length >= 3 ? prev4.reduce((a, b) => a + b, 0) / 4 : null;
-  const la = loadAdvice({ doneKm: done, plannedKm: todo, avg4, todayKm });
-  return { mon, doneToday, todays, todayKm, done, todo, avg4, la };
+  const pk = todayKm ? peak(acts.filter((a) => RUN.includes(a.sport)).map((a) => ({ day: a.day, dist: a.dist })), today, todayKm * 1000) : null;
+  const la = loadAdvice({ doneKm: done, plannedKm: todo, avg4, todayKm, todayType: todays?.type ?? null, peakPct: pk?.pct ?? null });
+  return { mon, doneToday, todays, todayKm, done, todo, avg4, la, pk };
 }

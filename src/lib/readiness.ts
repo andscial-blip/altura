@@ -77,6 +77,9 @@ export function readiness(i: {
   // solo il viaggio spiega i segnali senza essere fatica: caldo e alcol sono stress veri e lasciano il rosso
   const mitig = i.context.includes("viaggio");
   let level: Level = known === 0 ? "na" : warn === 0 ? "verde" : warn === 1 ? "giallo" : "rosso";
+  // verde solo con almeno due segnali noti, di cui uno misurato (variabilità, battito o sonno): la sola risposta del mattino non basta
+  const measured = signals.filter((x) => x.state !== "na" && x.key !== "feel").length;
+  if (level === "verde" && (known < 2 || measured === 0)) level = "na";
   let softened = false;
   if (level === "rosso" && mitig && !sick) { level = "giallo"; softened = true; }
   if (sick) level = "rosso";
@@ -88,8 +91,8 @@ export function readiness(i: {
     title = "Febbre: oggi niente allenamento.";
     advice = "Riposo finché la febbre non passa. In Madagascar, con la febbre fai un test per la malaria.";
   } else if (level === "rosso") {
-    title = sick ? "Ti senti malato: oggi riposo o corsa molto facile." : "Più segnali di fatica: oggi corsa facile o riposo.";
-    advice = ses ? `${ses} può aspettare: se corri, tienilo facile e breve.` : "Giornata di recupero.";
+    title = sick ? "Ti senti malato: oggi riposo." : "Più segnali di fatica: oggi corsa facile o riposo.";
+    advice = sick ? (ses ? `${ses} può aspettare: niente corsa finché non stai bene.` : "Niente corsa finché non stai bene.") : ses ? `${ses} può aspettare: se corri, tienilo facile e breve.` : "Giornata di recupero.";
   } else if (level === "giallo") {
     const which = signals.find((x) => x.state === "warn");
     title = softened ? "Segnali di fatica, ma c'è il contesto: prudenza." : `Un segnale da tenere d'occhio: ${which?.label.toLowerCase()}.`;
@@ -98,8 +101,8 @@ export function readiness(i: {
     title = "Recupero nella norma.";
     advice = ses ? `Via libera: ${ses} come previsto.` : "Nessuna seduta in programma: giornata libera.";
   } else {
-    title = "Dati del recupero non ancora arrivati.";
-    advice = ses ? `In programma ${ses}. Rispondi a «come ti senti» per avere un giudizio.` : "Rispondi a «come ti senti» per avere un giudizio.";
+    title = known ? "Giudizio parziale: mancano i dati dell'orologio." : "Dati del recupero non ancora arrivati.";
+    advice = known ? (ses ? `In programma ${ses}: regolati sulle sensazioni.` : "Regolati sulle sensazioni.") : ses ? `In programma ${ses}. Rispondi a «come ti senti» per avere un giudizio.` : "Rispondi a «come ti senti» per avere un giudizio.";
   }
   // seduta di oggi già fatta: il consiglio riguarda il recupero, non la seduta
   if (i.session?.done && !i.context.includes("febbre")) advice = `Seduta di oggi fatta (${ses}): ora recupero.`;

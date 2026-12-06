@@ -52,13 +52,13 @@ export default async function Piano() {
   return (
     <>
       <V3Top />
+      <div className="colonne"><div className="ca">
       <div className="pad">
         <p className="data">{curWeek ? `Settimana ${curWeek}, ` : ""}{curWeek ? "dal" : "Dal"} {day(mon, { day: "numeric", month: mon.slice(5, 7) === sun.slice(5, 7) ? undefined : "long" })} al {day(sun, { day: "numeric", month: "long" })}</p>
         <h1>{headline}</h1>
         {why.length > 0 && <p className="perche">{why.join(" ")}</p>}
       </div>
 
-      <div className="colonne"><div className="ca">
       <ol className="marcia">
         {giorni.map(({ d, p, a }) => {
           const oggi = d === today, lab = oggi ? `Oggi, ${day(d, { weekday: "long", day: "numeric" })}` : cap(day(d, { weekday: "long", day: "numeric" }));

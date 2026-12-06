@@ -52,11 +52,11 @@ export async function progressData(today: string) {
   const fcBy = Object.fromEntries(DISTS.filter((d) => d.m >= 5000).map((d) => [d.key, forecast(list, d.m, today)])) as Partial<Record<DistKey, ReturnType<typeof forecast>>>;
   const fcGoal = goal ? forecast(list, goal.distM, today) : null;
   // tendenza della forma: una sola misura in tutta l'app, la stessa della pagina Forma. Metri per battito a parità di luogo
-  // (il caldo della costa non si confronta con l'Italia), primo contro ultimo mese con almeno due corse; vale il luogo andato meglio.
+  // (il caldo della costa non si confronta con l'Italia), primo contro ultimo mese con almeno tre corse confrontabili; vale il luogo all'aperto con più corse.
   const months: string[] = [];
   for (let i = 11; i >= 0; i--) { const x = new Date(today.slice(0, 7) + "-15T12:00:00Z"); x.setUTCMonth(x.getUTCMonth() - i); months.push(x.toISOString().slice(0, 7)); }
   const changes = ctxChange(monthlyEfficiency(ctxRows, months).filter((x) => x.pts.some((q) => q.v !== null)));
-  const bestCtx = [...changes].sort((x, y) => y.n - x.n)[0] ?? null;   // il luogo con più corse, non quello andato meglio
+  const bestCtx = [...changes].sort((x, y) => Number(x.ctx === "tapis") - Number(y.ctx === "tapis") || y.n - x.n)[0] ?? null;   // il luogo con più corse, non quello andato meglio
   const trendPct = bestCtx ? bestCtx.pct : null;
   const trend = trendPct === null ? null : trendPct > 3 ? "su" : trendPct < -3 ? "giu" : "stabile";
   const trendCtx = bestCtx ? { label: CTX_LABEL[bestCtx.ctx], from: bestCtx.from, to: bestCtx.to } : null;

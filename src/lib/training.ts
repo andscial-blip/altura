@@ -44,19 +44,25 @@ export function weekChange(weeksKm: number[]) {
 
 /**
  * Carico della settimana: un solo calcolo per Oggi, Coach e Allenamento, così dicono la stessa cosa.
- * Pesante oltre il +30% dei km previsti sulla media delle 4 settimane precedenti. Se oggi c'è una seduta da almeno 8 km,
- * il consiglio è accorciarla quanto basta a rientrare, mai sotto i tre quarti e solo se il taglio è di almeno 2 km;
- * altrimenti accorciare le uscite facili.
+ * Pesante oltre il +30% dei km previsti sulla media delle 4 settimane precedenti. Si accorciano prima i facili:
+ * la corsa facile di oggi (da 6 km in su) scende quanto basta a rientrare, mai sotto il 70% e solo se il taglio è di almeno 2 km.
+ * Il lungo si accorcia solo se è un picco (oltre il +10% della corsa più lunga dei 30 giorni prima); le sedute di qualità non si toccano.
  */
-export function loadAdvice(i: { doneKm: number; plannedKm: number; avg4: number | null; todayKm: number | null }) {
-  if (!i.avg4 || i.avg4 <= 0) return { pct: null as number | null, heavy: false, cutTo: null as number | null, text: null as string | null };
+export function loadAdvice(i: { doneKm: number; plannedKm: number; avg4: number | null; todayKm: number | null; todayType?: string | null; peakPct?: number | null }) {
+  const none = { pct: null as number | null, heavy: false, cutTo: null as number | null, keep: false, text: null as string | null };
+  if (!i.avg4 || i.avg4 <= 0) return none;
   const tot = i.doneKm + i.plannedKm, pct = (tot / i.avg4 - 1) * 100, heavy = pct > 30;
-  let cutTo: number | null = null;
-  if (heavy && i.todayKm && i.todayKm >= 8) {
-    const c = Math.max(Math.ceil(i.todayKm * 0.75), Math.round(i.todayKm - (tot - i.avg4 * 1.3)));
-    // un taglio sotto i 2 km non cambia nulla: meglio nessun avviso che un consiglio irrilevante
-    if (i.todayKm - c >= 2) cutTo = c;
-  }
-  const text = !heavy ? null : cutTo ? `Oggi fermati a ${cutTo} km invece di ${Math.round(i.todayKm!)}.` : "Accorcia una o due uscite facili.";
-  return { pct, heavy, cutTo, text };
+  if (!heavy) return { ...none, pct };
+  const km = i.todayKm ?? 0, excess = tot - i.avg4 * 1.3, type = i.todayType ?? "facile";
+  let cutTo: number | null = null, keep = false;
+  // un taglio sotto i 2 km non cambia nulla: meglio nessun avviso che un consiglio irrilevante
+  const cut = (floor: number, target: number) => { const c = Math.max(Math.ceil(km * floor), Math.round(target)); return km - c >= 2 ? c : null; };
+  if (type === "lungo") {
+    // il lungo è la seduta chiave: si tocca solo se è un picco (oltre il +10% della corsa più lunga del mese), e fino a quel limite
+    if (i.peakPct != null && i.peakPct > 10) cutTo = cut(0.75, (km / (1 + i.peakPct / 100)) * 1.1);
+    keep = cutTo === null && km > 0;
+  } else if (["qualita", "test", "gara"].includes(type)) keep = km > 0;
+  else if (km >= 6) cutTo = cut(0.7, km - excess);
+  const text = cutTo ? `Oggi fermati a ${cutTo} km invece di ${Math.round(km)}.` : keep && type === "lungo" ? "Il lungo resta intero: accorcia i facili dei prossimi giorni." : "Accorcia una o due uscite facili.";
+  return { pct, heavy, cutTo, keep, text };
 }

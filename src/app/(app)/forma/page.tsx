@@ -29,7 +29,7 @@ export default async function Page() {
   const paceS = hrAtPace(rows, months, 290, 330).filter((s) => s.pts.some((p) => p.v !== null));            // 4:50–5:30 al km
   const mLabel = (m: string) => fday(m + "-15", { month: "short" });
   const toSeries = (s: { ctx: Ctx; pts: { m: string; v: number | null }[] }[]) => s.map((x) => ({ name: CTX_LABEL[x.ctx], color: CTX_COLOR[x.ctx], kind: "line" as const, gapDays: 70, pts: x.pts.map((p) => ({ d: p.m + "-15", v: p.v })) }));
-  const best = [...changes].sort((a, b) => b.n - a.n)[0] ?? null;   // il luogo con più corse, non quello andato meglio
+  const best = [...changes].sort((a, b) => Number(a.ctx === "tapis") - Number(b.ctx === "tapis") || b.n - a.n)[0] ?? null;   // il luogo con più corse, non quello andato meglio
   const worse = changes.filter((c) => c.pct < -3);
 
   // confronto tra periodi: ultimi 30 giorni, i 30 prima, gli stessi 30 di un anno fa

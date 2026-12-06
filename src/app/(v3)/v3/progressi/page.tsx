@@ -36,13 +36,13 @@ export default async function Progressi() {
   return (
     <>
       <V3Top />
+      <div className="colonne"><div className="ca">
       <div className="pad">
         <p className="data">{g ? `${corto(g.name)}, ${day(g.date, { day: "numeric", month: "long" })}` : "Progressi"}</p>
         <h1>{headline}</h1>
         <p className="perche">{why}</p>
       </div>
 
-      <div className="colonne"><div className="ca">
       {g && fc && (
         <section className="campo">
           <h2>La stima, {serie.length ? `da ${day(serie[0].d, { month: "long" })} ` : "da oggi "}alla gara</h2>

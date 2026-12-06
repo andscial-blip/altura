@@ -31,11 +31,12 @@ export default async function Oggi() {
   const staleG = syncAlerts(health).find((a) => a.source === "garmin") ?? null;
 
   // carico della settimana: stessa regola e stessa funzione del resto dell'app
-  const { doneToday, todays, todayKm, done: weekDone, todo: weekPlan, avg4, la } = weekState(today, acts, plan);
+  const { doneToday, todays, todayKm, done: weekDone, todo: weekPlan, avg4, la, pk: wpk } = weekState(today, acts, plan);
   const cut = r.level === "rosso" ? null : la.cutTo;                      // con giudizio rosso il consiglio è recuperare, non accorciare
   const chosen = choice && choice.day === today && choice.km ? choice.km : null;
   const doKm = chosen ?? cut ?? todayKm;
-  const level = r.level === "verde" && cut ? "giallo" : r.level;
+  const kept = r.level !== "rosso" && la.heavy && la.keep && !!todays;   // settimana pesante, ma la seduta chiave resta intera
+  const level = r.level === "verde" && (cut || kept) ? "giallo" : r.level;
 
   const name = todays ? shortTitle(todays.type, todayKm, todays.title) : null;
   const headline = !todays ? (doneToday.length ? `${km1(doneToday.reduce((x, a) => x + a.dist, 0) / 1000)} km fatti oggi.` : r.level === "rosso" ? "Oggi riposo." : "Giorno di riposo.")
@@ -47,6 +48,7 @@ export default async function Oggi() {
   const sleepWarn = !staleG && r.signals.find((s) => s.key === "sleep")?.state === "warn";   // con Garmin fermo il sonno non è di stanotte: non entra nel motivo
   const why: string[] = [];
   if (todays && cut && avg4 && la.pct !== null) why.push(`Con la seduta intera la settimana arriva a ${dec(weekDone + weekPlan, 1)} km, il ${int(la.pct)}% sopra la tua media di ${int(avg4)}.${sleepWarn ? " E stanotte hai dormito poco." : ""}`);
+  else if (kept && avg4 && la.pct !== null) why.push(`Con questa seduta la settimana arriva a ${dec(weekDone + weekPlan, 1)} km, il ${int(la.pct)}% sopra la tua media di ${int(avg4)}. ${todays!.type === "lungo" ? `Il lungo resta intero: è la seduta chiave e ${wpk && wpk.pct > 0 ? "supera di poco" : "non supera"} la tua corsa più lunga del mese` : "La seduta di qualità resta com'è"}; accorcia i facili dei prossimi giorni.`);
   else if (r.level === "rosso") why.push(`${r.title} ${r.advice}`);
   else if (doneToday.length) why.push(`${weekPlan > 0 ? `La settimana è a ${dec(weekDone, 1)} km, ne restano ${km1(weekPlan)}` : `La settimana chiude a ${dec(weekDone, 1)} km`}${avg4 && weekPlan === 0 ? `, ${Math.abs(weekDone / avg4 - 1) < 0.02 ? "in linea con la" : `il ${int(Math.abs((weekDone / avg4 - 1) * 100))}% ${weekDone >= avg4 ? "sopra" : "sotto"} la`} tua media` : ""}.`);
   else why.push(r.title);
@@ -66,6 +68,7 @@ export default async function Oggi() {
     <>
       <V3Top />
       <V3Sync />
+      <div className="colonne"><div className="ca">
       <div className="pad">
         <p className="data">{day(today, { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (c) => c.toUpperCase())}</p>
         <p className={`stato ${level}`}>{STATO[level]}</p>
@@ -74,7 +77,6 @@ export default async function Oggi() {
         {staleG && <Link href="/impostazioni" className="avviso"><span>Garmin è fermo{staleG.since ? ` dal ${staleG.since}` : ""}: sonno, variabilità e battito qui sotto non sono di stanotte.</span><b>Controlla il collegamento</b></Link>}
       </div>
 
-      <div className="colonne"><div className="ca">
       {todays && bs.length > 0 && (
         <section className="campo" aria-label="La seduta di oggi">
           <h2>La seduta di oggi{todays.duration_min_s && !cut ? `, ${hm(todays.duration_min_s)}–${hm(todays.duration_max_s)}` : ""}</h2>

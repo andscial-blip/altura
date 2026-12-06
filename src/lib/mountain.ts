@@ -104,8 +104,8 @@ export function estimateRoute(pts: GpxPt[], curve: CurvePoint[]) {
       if (dz > 0) gain += dz; else loss -= dz;
       const ele = pts[i].ele ?? a0.ele;
       if (ele !== null && (maxEle === null || ele > maxEle)) maxEle = ele;
-      // quota: sopra i 2.500 m il passo rallenta di circa il 10% ogni 1.000 m (stima prudente per chi non è acclimatato)
-      seg.push({ len: acc, g: acc ? (dz / acc) * 100 : 0, alt: 1 + 0.1 * Math.max(0, ((ele ?? 0) - 2500) / 1000) });
+      // quota: la potenza aerobica cala di circa il 7% ogni 1.000 m sopra i 1.500 m; il passo rallenta di altrettanto (stima per chi non è acclimatato)
+      seg.push({ len: acc, g: acc ? (dz / acc) * 100 : 0, alt: 1 + 0.07 * Math.max(0, ((ele ?? 0) - 1500) / 1000) });
       acc = 0; a0 = pts[i];
     }
   }

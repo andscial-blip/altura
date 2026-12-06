@@ -55,17 +55,18 @@ export function coach(i: CoachInput): Answer[] {
 
   // 4. tendenza
   if (i.trend) out.push({ key: "tendenza", q: "Sto migliorando?", level: i.trend.dir === "giu" ? "giallo" : "verde",
-    a: i.trend.dir === "su" ? `Sì: nelle ultime 4 settimane fai il ${n1(Math.abs(i.trend.pct))}% di metri in più per battito rispetto alle 12 precedenti.` : i.trend.dir === "giu" ? `In calo del ${n1(Math.abs(i.trend.pct))}% (metri per battito, ultime 4 settimane contro le 12 precedenti). Caldo, quota e stanchezza pesano: guarda il confronto a parità di luogo.` : "Stabile: metri per battito in linea con le 12 settimane precedenti.",
+    a: i.trend.dir === "su" ? `Sì: a parità di luogo fai il ${n1(Math.abs(i.trend.pct))}% di metri in più per battito rispetto al primo mese con dati.` : i.trend.dir === "giu" ? `In calo del ${n1(Math.abs(i.trend.pct))}% (metri per battito a parità di luogo, ultimo mese contro il primo con dati). Caldo e stanchezza pesano: guarda la pagina Forma.` : "Stabile: metri per battito in linea con il primo mese con dati, a parità di luogo.",
     why: ["Solo corse all'aperto con GPS da 4 km in su; i tapis roulant sono esclusi.", "È una tendenza, non una misura della forma: non tiene conto di temperatura e quota."], href: { url: "/gara", label: "Progressi" } });
   else out.push({ key: "tendenza", q: "Sto migliorando?", level: "na", a: "Poche corse all'aperto nelle ultime settimane per calcolare la tendenza.", why: ["I tapis roulant sono esclusi: la distanza è stimata dall'orologio."] });
 
   // 5. obiettivo
   if (i.goal && i.goal.estimate && i.goal.target) {
     const gap = i.goal.estimate - i.goal.target;
-    const level: Level = gap <= 0 ? "verde" : gap / i.goal.target <= 0.03 ? "giallo" : "rosso";
+    const sure = i.goal.hi !== null && i.goal.hi <= i.goal.target && i.goal.confidence !== "bassa";   // tutta la forbice sotto l'obiettivo, riferimento recente
+    const level: Level = gap <= 0 ? (sure ? "verde" : "giallo") : gap / i.goal.target <= 0.03 ? "giallo" : "rosso";
     const old = (i.goal.anchorAgeDays ?? 0) > 150;
     out.push({ key: "obiettivo", q: `Arrivo all'obiettivo di ${i.goal.name}?`, level,
-      a: gap <= 0 ? `Sì: la stima è ${hms(i.goal.estimate)}, sotto l'obiettivo di ${hms(i.goal.target)}.` : `Mancano ${n0(gap / 60) === "0" ? `${n0(gap)} secondi` : `${Math.floor(gap / 60)}:${String(Math.round(gap % 60)).padStart(2, "0")}`}: stima ${hms(i.goal.estimate)}, obiettivo ${hms(i.goal.target)}, ${i.goal.days} giorni alla gara.`,
+      a: gap <= 0 ? (sure ? `Sì: la stima è ${hms(i.goal.estimate)}, sotto l'obiettivo di ${hms(i.goal.target)} anche nel caso peggiore.` : `Forse: la stima è ${hms(i.goal.estimate)}, sotto l'obiettivo di ${hms(i.goal.target)}, ma ${i.goal.confidence === "bassa" ? "il riferimento è vecchio" : "l'obiettivo è dentro il margine"}. Serve un test recente.`) : `Mancano ${n0(gap / 60) === "0" ? `${n0(gap)} secondi` : `${Math.floor(gap / 60)}:${String(Math.round(gap % 60)).padStart(2, "0")}`}: stima ${hms(i.goal.estimate)}, obiettivo ${hms(i.goal.target)}, ${i.goal.days} giorni alla gara.`,
       why: [`Forbice ${i.goal.lo ? hms(i.goal.lo) : "–"}–${i.goal.hi ? hms(i.goal.hi) : "–"}, affidabilità ${i.goal.confidence ?? "–"}.`,
         ...(old ? [`La stima si basa su una gara di ${Math.round((i.goal.anchorAgeDays ?? 0) / 30)} mesi fa: un test recente la renderebbe attendibile.`] : []),
         ...(i.test ? [`Prossimo test: ${i.test.name}, tra ${i.test.days} giorni.`] : [])], href: { url: "/gara", label: "Stima e obiettivo" } });

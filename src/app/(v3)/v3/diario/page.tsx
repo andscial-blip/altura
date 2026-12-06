@@ -53,7 +53,7 @@ export default async function Diario({ searchParams }: { searchParams: Promise<{
 
   const corpo = [
     sleep !== null && { t: "Sonno", d: sleep < 6 * 3600 ? "Meno di 6 ore" : "Notte regolare", v: hm(sleep), u: "" },
-    hrv !== null && { t: "Variabilità notturna", d: lo !== null ? (hrv < lo ? "Sotto la tua fascia" : "Nella tua fascia") : "Media della notte", v: int(hrv), u: "ms" },
+    hrv !== null && { t: "Variabilità notturna", d: lo !== null ? (hrv < lo ? "Ultima notte, sotto la tua fascia" : "Ultima notte, nella tua fascia") : "Media della notte", v: int(hrv), u: "ms" },
     rhr !== null && { t: "Battito a riposo", d: rhrAvg ? `Media di 30 giorni ${int(rhrAvg)}` : "Al risveglio", v: int(rhr), u: "bpm" },
     stress !== null && { t: "Stress medio", d: "Scala Garmin da 0 a 100", v: int(stress), u: "" },
     steps !== null && { t: "Passi", d: "Nella giornata", v: int(steps), u: "" },
@@ -62,13 +62,13 @@ export default async function Diario({ searchParams }: { searchParams: Promise<{
   return (
     <>
       <V3Top />
+      <div className="colonne"><div className="ca">
       <div className="pad">
         <p className="data">{cap(fday(d, { weekday: "long", day: "numeric", month: "long" }))}{d === today ? ", oggi" : d === addDays(today, -1) ? ", ieri" : ""}</p>
         <h1>{headline}</h1>
         {why && <p className="perche">{why}</p>}
       </div>
 
-      <div className="colonne"><div className="ca">
       <nav className="giorni" aria-label="Giorni della settimana">
         <Link href={`/v3/diario?g=${addDays(mon, -1)}`} className="fz" aria-label="Settimana precedente"><Ar back /></Link>
         {days.map((x) => {
@@ -111,7 +111,7 @@ export default async function Diario({ searchParams }: { searchParams: Promise<{
           <form action={saveCheckin} className="senti dentro">
             <div className="scala" role="group" aria-label="Come ti senti, da 1 a pezzi a 5 in forma">{[1, 2, 3, 4, 5].map((n) => <button key={n} name="feel" value={n} aria-pressed={ck?.feel === n} aria-label={`${n} su 5${n === 1 ? ", a pezzi" : n === 5 ? ", in forma" : ""}`} className="num">{n}</button>)}</div>
             <div className="scala-l"><span>a pezzi</span><span>in forma</span></div>
-            <p className="d">{ck?.feel ? `Hai risposto ${ck.feel} su 5. Tocca un altro numero per cambiare.` : "Tocca un numero per rispondere."}</p>
+            <p className="d">{ck?.feel ? `Hai risposto ${ck.feel} su 5. Scegli un altro numero per cambiare.` : "Scegli un numero per rispondere."}</p>
           </form>
         ) : ck?.feel ? <p className="norma">Alla domanda del mattino hai risposto <b>{ck.feel} su 5</b>, {FEEL[ck.feel]}{ck.context.length ? `. Contesto: ${ck.context.map((c) => CONTEXT_LABEL[c as Context]?.toLowerCase() ?? c).join(", ")}` : ""}.</p> : null}
         {corpo.map((b) => (

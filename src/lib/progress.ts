@@ -104,7 +104,7 @@ export function goalStatus(estimateS: number | null, targetS: number | null, dis
 
 /**
  * Stima di gara unica (parere dell'allenatore): ancorata alla gara o al test fatto a fondo più recente degli ultimi 12 mesi,
- * convertita con Riegel. La forbice parte da ±1% e si allarga di 0,5% per ogni mese oltre i primi due (massimo ±5%):
+ * convertita con Riegel. La forbice parte da ±1,5% e si allarga di 0,75 punti per ogni mese oltre il primo (massimo ±6%):
  * più il riferimento è vecchio, meno sappiamo della forma di oggi. Affidabilità: alta entro 8 settimane, media entro 6 mesi.
  * Gli allenamenti non spostano il tempo (non sono sforzi massimali): danno solo la freccia di tendenza.
  */

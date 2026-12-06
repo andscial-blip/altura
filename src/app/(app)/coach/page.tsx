@@ -34,7 +34,7 @@ export default async function Page() {
   const iz = intensity(zones);
   const g = prog.goal, fc = prog.goalFc;
   const todayPlan = plan.find((p) => p.day === today && p.state === "programmato" && !doneToday);
-  const la = loadAdvice({ doneKm: kmIn(mon, addDays(mon, 7)), plannedKm: todo.reduce((s, p) => s + Number(p.km ?? 0), 0), avg4, todayKm: todayPlan?.km ? Number(todayPlan.km) : null });
+  const la = loadAdvice({ doneKm: kmIn(mon, addDays(mon, 7)), plannedKm: todo.reduce((s, p) => s + Number(p.km ?? 0), 0), avg4, todayKm: todayPlan?.km ? Number(todayPlan.km) : null, todayType: todayPlan?.type ?? null });
   const answers = coach({
     readiness: body.r, staleSources: syncAlerts(health).map((a) => a.label),
     week: { doneKm: kmIn(mon, addDays(mon, 7)), plannedKm: todo.reduce((s, p) => s + Number(p.km ?? 0), 0), avg4, lastFull: null, advice: la.text },
