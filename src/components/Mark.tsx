@@ -1,12 +1,12 @@
 /**
- * Marchio Altura, "la cima è una A": un solo triangolo tagliato in tre fasce. In alto la vetta innevata, al centro la linea
+ * Marchio Altura, "la cima è una A": un solo triangolo tagliato in tre fasce. In alto la vetta, al centro la linea
  * gialla dell'orizzonte che fa da traverso, sotto i due piedi della A. Tutti i bordi esterni stanno sulle due falde del triangolo.
  * tone "ink": blu notte per i fondi chiari; tone "aqua": chiaro per i fondi scuri.
  */
-const CAP = "M50.00 17.37 L61.65 40.00 L38.35 40.00Z", BAR = "M33.21 50.00 L66.79 50.00 L69.88 56.00 L30.12 56.00Z", LEG_L = "M24.97 66.00 L37.47 66.00 L30.78 79.00 L18.28 79.00Z", LEG_R = "M62.53 66.00 L75.03 66.00 L81.72 79.00 L69.22 79.00Z";
+const CAP = "M50.00 17.37 L60.10 37.00 L39.90 37.00Z", BAR = "M35.01 46.50 L64.99 46.50 L69.88 56.00 L30.12 56.00Z", LEG_L = "M25.23 65.50 L38.73 65.50 L31.78 79.00 L18.28 79.00Z", LEG_R = "M61.27 65.50 L74.77 65.50 L81.72 79.00 L68.22 79.00Z";
 
 export function Mark({ size = 28, tone = "ink", animate = false }: { size?: number; tone?: "ink" | "aqua"; lanes?: string; animate?: boolean }) {
-  const fg = tone === "ink" ? "#14273D" : "#FCFDFA", sec = tone === "ink" ? "#5DB3A1" : "#8CCFC0", p = { strokeWidth: 4, strokeLinejoin: "round" as const };
+  const fg = tone === "ink" ? "#14273D" : "#FCFDFA", sec = fg, p = { strokeWidth: 4, strokeLinejoin: "round" as const };
   return (
     <svg className="mk" width={size} height={size} viewBox="8 8 84 84" aria-hidden="true">
       <path className={animate ? "body" : undefined} d={CAP} fill={sec} stroke={sec} {...p} />

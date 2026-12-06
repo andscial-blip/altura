@@ -74,7 +74,7 @@ export default async function Diario({ searchParams }: { searchParams: Promise<{
       </nav>
       <p className="leg-g"><i aria-hidden="true" />giorno con un&apos;uscita</p>
 
-      <section className="campo" aria-label="La tua nota">
+      <section className="campo nuda" aria-label="La tua nota">
         <form action={saveNote} className="nota-f" autoComplete="off">
           <input type="hidden" name="day" value={d} />
           <div className="testa"><h2><label htmlFor="note">La tua nota</label></h2><AutoSave /></div>

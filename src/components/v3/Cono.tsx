@@ -20,11 +20,10 @@ export function Cono({ series, today, race, now, lo, hi, target, fromLabel, race
   // etichette dei tempi lungo l'asse: si saltano quelle troppo vicine alla linea dell'obiettivo
   return (
     <svg className="cono" viewBox={`0 0 ${W} 200`} role="img" aria-label={`Stima del tempo di gara: oggi ${hms(now)}, margine tra ${hms(lo)} e ${hms(hi)}${target ? `, obiettivo ${hms(target)}` : ""}`}>
-      {ticks.map((v) => <g key={v}><line x1={L} x2={R - 66} y1={Y(v)} y2={Y(v)} stroke="var(--inchiostro)" strokeOpacity=".14" /><text className="et" x="0" y={Y(v) + 4}>{hmm(v)}</text></g>)}
-      <defs><linearGradient id="ventaglio" x1="0" x2="1"><stop offset="0" stopColor="#5DB3A1" stopOpacity=".15" /><stop offset="1" stopColor="#5DB3A1" stopOpacity=".7" /></linearGradient></defs>
+      {ticks.map((v) => <g key={v}><line x1={L} x2={R} y1={Y(v)} y2={Y(v)} stroke="var(--inchiostro)" strokeOpacity=".14" /><text className="et" x="0" y={Y(v) + 4}>{hmm(v)}</text></g>)}
       <text className="et" x="0" y="14">più veloce in alto</text>
-      <path d={`M${xn} ${yn}L${R} ${Y(lo)}L${R} ${Y(hi)}Z`} fill="url(#ventaglio)" />
-      <text className="et f" x={R - 8} y={Y(lo) - 7} textAnchor="end">{hms(lo)}</text><text className="et f" x={R - 8} y={Y(hi) + 16} textAnchor="end">{hms(hi)}</text>
+      <path d={`M${xn} ${yn}L${R} ${Y(lo)}L${R} ${Y(hi)}Z`} fill="#5DB3A1" fillOpacity=".38" />
+      <text className="et f alone" x={R - 8} y={Y(lo) - 7} textAnchor="end">{hms(lo)}</text><text className="et f alone" x={R - 8} y={Y(hi) + 16} textAnchor="end">{hms(hi)}</text>
       {pts.length > 1 && <path d={pts.map((p, i) => `${i ? "L" : "M"}${X(p.d).toFixed(1)} ${Y(p.v).toFixed(1)}`).join("")} fill="none" stroke="var(--abete)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />}
       {target && <><line x1={L} x2={R} y1={Y(target)} y2={Y(target)} stroke="var(--inchiostro)" strokeWidth="2" strokeDasharray="1.5 6" strokeLinecap="round" />
         {wide && <text className="et f" x={L + 4} y={target > now ? Y(target) + 17 : Y(target) - 8}>Obiettivo {exact(target)}</text>}</>}
