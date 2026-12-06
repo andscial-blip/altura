@@ -1024,3 +1024,6 @@ form[data-auto] .save-btn { display: none; }
 /* Marchio con la linea che sale: all'avvio la linea gialla si stende da sinistra verso destra */
 .splash .mk .dot { transform-box: fill-box; transform-origin: 0% 100%; transform: scaleX(0); animation: orizzonte .55s cubic-bezier(.2,.7,.2,1) .5s forwards; }
 @media (prefers-reduced-motion: reduce) { .splash .mk .dot { animation: none; transform: none; } }
+/* marchio in blu notte e verde acqua: in tema scuro segno chiaro e linea acqua */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .v3-top .mk path[fill="#5DB3A1"] { fill: #8CCFC0; stroke: #8CCFC0; } }
+:root[data-theme="dark"] .v3-top .mk path[fill="#5DB3A1"] { fill: #8CCFC0; stroke: #8CCFC0; }
