@@ -9,6 +9,8 @@ const SCALES: { key: string; label: string; lo: string; hi: string }[] = [
 const FOOD = [{ v: 1, t: "Poco o male" }, { v: 2, t: "Normale" }, { v: 3, t: "Bene" }];
 
 /** Diario esteso: pochi tocchi, tutto facoltativo. Niente calorie: serve a leggere il rapporto tra abitudini, allenamento e recupero. */
+import { AutoSave } from "@/components/AutoSave";
+
 export function DayExtra({ day, extra }: { day: string; extra: Extra }) {
   return (
     <form action={saveExtra} className="dayextra" autoComplete="off">
@@ -32,7 +34,8 @@ export function DayExtra({ day, extra }: { day: string; extra: Extra }) {
         <label htmlFor="water">Acqua <span className="note">(litri, circa)</span></label>
         <input id="water" name="water" type="text" inputMode="decimal" pattern="[0-9]([.,][0-9])?" placeholder="2,0" defaultValue={typeof extra.water === "number" ? String(extra.water).replace(".", ",") : ""} />
       </div>
-      <button type="submit" className="btn sm">Salva</button>
+      <AutoSave />
+      <button type="submit" className="btn sm save-btn">Salva</button>
     </form>
   );
 }

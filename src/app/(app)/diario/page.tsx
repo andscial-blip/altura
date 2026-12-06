@@ -10,6 +10,7 @@ import { ActCard } from "@/components/Act";
 import { CheckIn } from "@/components/CheckIn";
 import { DayExtra } from "@/components/DayExtra";
 import { Icon } from "@/components/Icon";
+import { AutoSave } from "@/components/AutoSave";
 import { CONTEXT_LABEL, type Context } from "@/lib/readiness";
 import { saveNote } from "../actions";
 
@@ -119,7 +120,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ g
             <input type="hidden" name="day" value={d} />
             <label htmlFor="note" className="sr">Nota del {fday(d, { day: "numeric", month: "long" })}</label>
             <textarea id="note" name="note" rows={4} maxLength={1000} defaultValue={ck?.note ?? ""} placeholder="Sensazioni, dolori, meteo, cosa ha funzionato…" />
-            <button type="submit" className="btn sm">Salva la nota</button>
+            <AutoSave />
+            <button type="submit" className="btn sm save-btn">Salva la nota</button>
           </form>
         </Card>
       </div>

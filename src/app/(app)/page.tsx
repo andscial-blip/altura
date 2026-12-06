@@ -8,7 +8,7 @@ import { peak } from "@/lib/training";
 import { addDays, daysBetween, monday } from "@/lib/dates";
 import { day, dec, dur, hm, int, paceS, SOURCE_LABEL, todayLocal } from "@/lib/fmt";
 import { Card, Empty, Info, Num, TopBar } from "@/components/Head";
-import { WeekBars } from "@/components/WeekBars";
+import { GoalTrail, WeekBars } from "@/components/WeekBars";
 import { ActCard, StructBar } from "@/components/Act";
 import { CheckIn } from "@/components/CheckIn";
 import { SignalRing } from "@/components/SignalRing";
@@ -49,6 +49,8 @@ export default async function Oggi() {
   const weekTot = weekDone + weekPlan;
 
   const g = prog.goal, fc = prog.goalFc;
+  const wkNow = plan.find((p) => p.week && p.day >= today)?.week ?? null, wkTot = Math.max(0, ...plan.map((p) => p.week ?? 0));
+  const planWk = wkNow && wkTot ? { cur: wkNow, tot: wkTot, p: Math.min(1, (wkNow - 1 + ((new Date(today + "T12:00:00Z").getUTCDay() + 6) % 7) / 7) / wkTot) } : null;
   const syncErr = syncs.filter((s) => s.status === "error" && !alerts.some((a) => a.source === s.source));
 
   return (
@@ -177,6 +179,7 @@ export default async function Oggi() {
                   <p className="note">{fc.gap <= 0 ? "In linea con l'obiettivo" : `${dur(fc.gap)} sopra l'obiettivo (${int(fc.perKm)} s/km)`} · forbice {dur(Math.round(fc.lo / 60) * 60)}–{dur(Math.round(fc.hi / 60) * 60)} · affidabilità {fc.confidence}</p>
                 </>
               ) : <p className="note" style={{ marginTop: 10 }}>Nessuna gara o test negli ultimi 12 mesi: la stima arriva con il primo test.</p>}
+              {planWk && <GoalTrail p={planWk.p} left="Inizio" mid={`Settimana ${planWk.cur} di ${planWk.tot}`} right="Gara" />}
               <div className="row between note" style={{ marginTop: 10 }}>
                 <span>{prog.nextTest ? `Prossimo test: ${day(prog.nextTest.date, { day: "numeric", month: "short" })}` : `Ritmo obiettivo ${paceS(g.target ? g.target / (g.distM / 1000) : null)} /km`}</span>
                 <Link href="/gara">Progressi</Link>

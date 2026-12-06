@@ -893,3 +893,31 @@ details.fold > summary .card-h h2 { display: inline-flex; align-items: center; g
 .head.band-dark .htile svg { width: 18px; height: 18px; }
 .head.band-dark .head-id { align-items: center; gap: 12px; }
 .trail .tr-top { fill: var(--sun); stroke: var(--on-night); stroke-width: 1.5; }
+
+/* ---------- sentiero come motivo ricorrente, salvataggio automatico, movimento ---------- */
+.trail, .es-trail { --tr-all: var(--night-3, var(--line)); }
+.goal .trail { max-width: none; }
+.goal .trail .tr-all, .es-trail .tr-all { fill: none; stroke: var(--faint); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 7; }
+.goal .trail .tr-done, .es-trail .tr-done { fill: none; stroke: var(--aqua); stroke-width: 4; stroke-linecap: round; }
+.goal .trail .tr-now, .es-trail .tr-now { fill: var(--ink); stroke: var(--surface); stroke-width: 2.5; }
+.goal .trail .tr-top, .es-trail .tr-top { fill: var(--sun); stroke: var(--ink); stroke-width: 1.5; }
+.goal .trail .tr-l { color: var(--muted); } .goal .trail .tr-l span:nth-child(2) { color: var(--ink); }
+.es-trail { width: 160px; height: 56px; display: block; margin: 0 auto 6px; overflow: visible; }
+form[data-auto] .save-btn { display: none; }
+.autosave { font-size: 0.75rem; color: var(--muted); min-height: 1em; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes riseIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes growUp { from { transform: scaleY(.05); } to { transform: none; } }
+  @keyframes drawIn { from { stroke-dashoffset: var(--len, 400); } to { stroke-dashoffset: 0; } }
+  @keyframes popIn { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+  .band-dark .hero, .band-dark .hero-row, .band-dark .vitals, .todaycard, .dash .card { animation: riseIn .45s ease-out both; }
+  .band-dark .vitals { animation-delay: .08s; } .todaycard { animation-delay: .12s; } .dash .card { animation-delay: .18s; }
+  .wkb .b i.d, .wkb .b i.p { transform-origin: bottom; animation: growUp .55s cubic-bezier(.2, .8, .2, 1) both; }
+  .wkb .c:nth-child(2) .b i { animation-delay: .04s; } .wkb .c:nth-child(3) .b i { animation-delay: .08s; } .wkb .c:nth-child(4) .b i { animation-delay: .12s; }
+  .wkb .c:nth-child(5) .b i { animation-delay: .16s; } .wkb .c:nth-child(6) .b i { animation-delay: .2s; } .wkb .c:nth-child(7) .b i { animation-delay: .24s; }
+  .ring .seg { stroke-dasharray: 80; --len: 80; animation: drawIn .7s ease-out both; }
+  .ring .seg:nth-child(2) { animation-delay: .1s; } .ring .seg:nth-child(3) { animation-delay: .2s; } .ring .seg:nth-child(4) { animation-delay: .3s; }
+  .trail .tr-done, .es-trail .tr-done { stroke-dasharray: 400; --len: 400; animation: drawIn 1s ease-out .15s both; }
+  .trail .tr-now, .es-trail .tr-now { transform-box: fill-box; transform-origin: center; animation: popIn .35s ease-out 1s both; }
+  .trail .tr-top, .es-trail .tr-top { transform-box: fill-box; transform-origin: center; animation: popIn .35s ease-out .1s both; }
+}

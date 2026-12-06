@@ -1,5 +1,6 @@
 import { saveCheckin } from "@/app/(app)/actions";
 import { CONTEXT_LABEL, type Context } from "@/lib/readiness";
+import { AutoSave } from "@/components/AutoSave";
 
 const FEEL = [{ v: 1, t: "Molto stanco" }, { v: 2, t: "Stanco" }, { v: 3, t: "Normale" }, { v: 4, t: "Bene" }, { v: 5, t: "Benissimo" }];
 
@@ -28,7 +29,7 @@ export function CheckIn({ feel, context, available, weight = null, lastWeight = 
         {(Object.keys(CONTEXT_LABEL) as Context[]).map((c) => (
           <label key={c}><input type="checkbox" name="ctx" value={c} defaultChecked={context.includes(c)} /><span>{CONTEXT_LABEL[c]}</span></label>
         ))}
-        {feel && <button type="submit" name="keep" value="1" className="btn sm">Salva il contesto</button>}
+        {feel && <><AutoSave /><button type="submit" name="keep" value="1" className="btn sm save-btn" data-autosubmit>Salva il contesto</button></>}
       </fieldset>
     </form>
     {/* modulo separato: premere Invio nel campo del peso non deve inviare una risposta 1-5 */}
@@ -38,8 +39,9 @@ export function CheckIn({ feel, context, available, weight = null, lastWeight = 
         <label htmlFor="ck-weight">Peso di stamattina <span className="note">(facoltativo, una volta a settimana)</span></label>
         <div className="row" style={{ gap: 8, flexWrap: "nowrap" }}>
           <input id="ck-weight" name="weight" type="text" inputMode="decimal" pattern="[0-9]{2,3}([.,][0-9])?" placeholder={lastWeight ? String(lastWeight.value).replace(".", ",") : "kg"} defaultValue={weight ? String(weight).replace(".", ",") : ""} aria-describedby="ck-weight-h" />
-          <button type="submit" className="btn sm">Salva il peso</button>
+          <button type="submit" className="btn sm save-btn">Salva il peso</button>
         </div>
+        <AutoSave />
         <p className="note" id="ck-weight-h">{lastWeight ? `Ultima pesata: ${String(lastWeight.value).replace(".", ",")} kg.` : "Nessuna pesata ancora."}</p>
       </div>
     </form>

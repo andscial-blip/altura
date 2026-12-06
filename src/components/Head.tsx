@@ -116,7 +116,8 @@ export function Card({ title, icon, aside, children, className = "", id }: { tit
 export function Empty({ icon = "activity", title, text, action, inline = false }: { icon?: string; title: string; text?: React.ReactNode; action?: { href: string; label: string }; inline?: boolean }) {
   return (
     <div className={`es${inline ? " inline" : ""}`} role="status">
-      <span className="ic" aria-hidden="true"><Icon name={icon} size={inline ? 18 : 24} /></span>
+      {inline ? <span className="ic" aria-hidden="true"><Icon name={icon} size={18} /></span>
+        : <svg className="es-trail" viewBox="0 0 160 56" aria-hidden="true"><path d="M8 46C56 46 84 14 152 10" className="tr-all" /><path d="M8 46C30 46 48 39 66 30" className="tr-done" /><circle cx="66" cy="30" r="5" className="tr-now" /><circle cx="152" cy="10" r="5" className="tr-top" /></svg>}
       <h3>{title}</h3>
       {text && <p>{text}</p>}
       {action && <Link href={action.href} className="btn sm">{action.label}</Link>}
