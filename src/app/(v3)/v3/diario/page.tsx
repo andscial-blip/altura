@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { activities, checkins, dailyMulti, periodActs, planned } from "@/lib/queries";
+import { activities, checkins, dailyMulti, periodActs, planned, syncHealth } from "@/lib/queries";
+import { syncAlerts } from "@/lib/sync-health";
 import { validDaily } from "@/lib/stats";
 import { addDays, daysBetween, monday } from "@/lib/dates";
 import { day as fday, dec, hm, int, sportLabel, todayLocal } from "@/lib/fmt";
 import { CONTEXT_LABEL, type Context } from "@/lib/readiness";
-import { RUN } from "@/lib/week";
+import { RUN, weekState } from "@/lib/week";
 import { V3Top } from "@/components/v3/Nav";
 import { AutoSave } from "@/components/AutoSave";
 import { saveCheckin, saveNote } from "../../../(app)/actions";
@@ -41,8 +42,12 @@ export default async function Diario({ searchParams }: { searchParams: Promise<{
     : A.length ? `${cap(sportLabel(A[0].sport))}, ${hm(totS)}.`
     : d === today ? (pl && pl.state === "programmato" ? "Oggi si corre ancora." : "Oggi nessuna uscita.")
     : pl && pl.state === "programmato" ? "Seduta non fatta." : "Giorno di riposo.";
+  // oggi vale lo stesso consiglio della schermata Oggi: se il carico chiede di accorciare, lo dice anche qui
+  const wk = d === today ? weekState(today, await periodActs(addDays(today, -35)), await planned(today, addDays(today, 7))) : null;
+  const cutKm = wk && wk.todays ? wk.la.cutTo : null;
+  const staleG = d === today ? syncAlerts(await syncHealth()).find((x) => x.source === "garmin") ?? null : null;
   const why = [
-    A.length ? `${hm(totS)} in ${A.length === 1 ? "un'uscita" : `${A.length} uscite`}${pl ? `, in programma: ${sp1(pl.title).replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase())}` : ""}.` : pl ? `In programma: ${sp1(pl.title).replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase())}.` : null,
+    A.length ? `${hm(totS)} in ${A.length === 1 ? "un'uscita" : `${A.length} uscite`}${pl ? `, in programma: ${sp1(pl.title).replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase())}` : ""}.` : pl ? `In programma: ${sp1(pl.title).replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase())}${cutKm ? `; per il carico della settimana Altura ne consiglia ${km1(cutKm)}` : ""}.` : null,
     ck?.feel ? `Ti sentivi ${FEEL[ck.feel]}.`.replace("Ti sentivi", d === today ? "Ti senti" : "Ti sentivi") : null,
   ].filter(Boolean).join(" ");
 
@@ -98,15 +103,17 @@ export default async function Diario({ searchParams }: { searchParams: Promise<{
       )}
 
       <section className="sez">
-        <h2>{d === today ? "Come stai" : "Come stavi"}</h2>
+        <h2>{d === today && !staleG ? "Come stai" : "Come stavi"}</h2>
+        {staleG && <p className="d">Garmin è fermo{staleG.since ? ` dal ${staleG.since}` : ""}: i valori qui sotto sono gli ultimi arrivati.</p>}
         {d === today ? (
           <form action={saveCheckin} className="senti dentro">
             <div className="scala">{[1, 2, 3, 4, 5].map((n) => <button key={n} name="feel" value={n} aria-pressed={ck?.feel === n} aria-label={`${n} su 5`} className="num">{n}</button>)}</div>
-            <div className="scala-l"><span>a pezzi</span><span>{ck?.feel ? `Hai risposto ${ck.feel} su 5: tocca per cambiare` : "tocca un numero"}</span><span>in forma</span></div>
+            <div className="scala-l"><span>a pezzi</span><span>in forma</span></div>
+            <p className="d">{ck?.feel ? `Hai risposto ${ck.feel} su 5. Tocca un altro numero per cambiare.` : "Tocca un numero per rispondere."}</p>
           </form>
         ) : ck?.feel ? <p className="norma">Alla domanda del mattino hai risposto <b>{ck.feel} su 5</b>, {FEEL[ck.feel]}{ck.context.length ? `. Contesto: ${ck.context.map((c) => CONTEXT_LABEL[c as Context]?.toLowerCase() ?? c).join(", ")}` : ""}.</p> : null}
         {corpo.map((b) => (
-          <div key={b.t} className="riga piana"><div><p className="t">{b.t}</p><p className="d">{b.d}</p></div><p className="v num">{b.v}{b.u && <span className="u">{b.u}</span>}</p></div>
+          <div key={b.t} className="riga piana"><div><p className="t">{b.t}</p><p className="d">{b.d}</p></div><p className={`v num${b.t === "Sonno" && sleep !== null && sleep < 6 * 3600 ? " att" : ""}`}>{b.v}{b.u && <span className="u">{b.u}</span>}</p></div>
         ))}
         {corpo.length === 0 && <p className="norma">Nessun dato del corpo per questo giorno: arrivano da Garmin alla prossima sincronizzazione.</p>}
       </section>

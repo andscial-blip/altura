@@ -165,3 +165,7 @@
 .v3 .giorni .g { min-height: 74px; grid-template-rows: auto auto 18px; }
 .v3 .leg-g i { width: 14px; height: 6px; border-radius: 3px; background: #5DB3A1; }
 .v3 .senti.dentro .scala-l span:nth-child(2) { color: var(--inchiostro); font-weight: 600; }
+/* settimo giro */
+.v3 .marcia li.r > div { gap: 4px; } .v3 .leg { gap: 6px 16px; } .v3 .leg li { gap: 5px; }
+.v3 .senti.dentro + .d, .v3 .senti.dentro .d { font-size: 14px; color: var(--testo); margin-top: 8px; }
+.v3 .giorni .g { border-radius: 14px; }

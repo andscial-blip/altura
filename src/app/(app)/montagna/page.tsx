@@ -31,7 +31,7 @@ export default async function Page() {
     <div className="stack-l">
       {last ? (
         <Hero level="na" back={{ href: "/v3/progressi", label: "Progressi" }} eyebrow={`Montagna, ${last.name ?? SPORT[last.sport]}, ${day(last.day, { day: "numeric", month: "long" })}`}
-          title={`${dec(last.eff, 0)} km-sforzo: per te un'uscita ${level(last.eff)}`}
+          title={`${dec(last.eff, 0)} km-sforzo, uscita ${level(last.eff)}`}
           sub={`${year.length === 1 ? "È l'unica uscita" : `${year.length} uscite`} negli ultimi 12 mesi${bestVam ? `, miglior velocità di salita recente ${int(bestVam)} metri l'ora` : ""}. Il km-sforzo somma ai chilometri un chilometro ogni 100 metri di dislivello.`} />
       ) : <Head title="Nessuna uscita in montagna" back={{ href: "/v3/progressi", label: "Progressi" }} sub="Escursioni, camminate e trail arrivano da Garmin e Strava." />}
 
