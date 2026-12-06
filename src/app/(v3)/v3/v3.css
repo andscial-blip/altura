@@ -159,3 +159,9 @@
 .v3 .campo.nuda h2 { font-size: 20px; font-weight: 700; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .v3 .campo.nuda textarea { background: var(--acqua-2); } }
 :root[data-theme="dark"] .v3 .campo.nuda textarea { background: var(--acqua-2); }
+/* Diario: la settimana in piccolo, una barra per giorno */
+.v3 .giorni .g { align-content: end; } .v3 .giorni .g i { width: 14px; height: 4px; border-radius: 3px; background: transparent; align-self: end; }
+.v3 .giorni .g i.on { background: #5DB3A1; } .v3 .giorni .g[aria-current="date"] i.on { background: var(--acqua); }
+.v3 .giorni .g { min-height: 74px; grid-template-rows: auto auto 18px; }
+.v3 .leg-g i { width: 14px; height: 6px; border-radius: 3px; background: #5DB3A1; }
+.v3 .senti.dentro .scala-l span:nth-child(2) { color: var(--inchiostro); font-weight: 600; }
