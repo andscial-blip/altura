@@ -115,3 +115,4 @@
 .veste details.piega > summary::after { content: ""; grid-column: 2; grid-row: 1 / span 2; width: 10px; height: 10px; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(45deg); justify-self: center; transition: transform .15s ease; }
 .veste details.piega[open] > summary::after { transform: rotate(-135deg); }
 .veste details.piega[open] > summary { margin-bottom: 8px; }
+@media (min-width: 1024px) { .veste .v3 section.campo:has(> svg.gradoni) { max-width: 620px; } }
