@@ -47,9 +47,21 @@ async function token(force = false): Promise<string> {
     const c = await getSetting<{ enc: string; exp: number }>("garmin_token");
     if (c && c.exp - Date.now() > 3600_000) { try { return decrypt(c.enc); } catch { /* chiave cambiata: si rigenera */ } }
   }
-  const res = await fetch(BASE + TOKEN_PATH, { method: "POST", headers: { Accept: "*/*", Authorization: `ApiKey ${key}` }, cache: "no-store" });
+  // il servizio token a volte risponde 5xx per qualche minuto: fino a 3 tentativi con attesa crescente
+  let res: Response | null = null;
+  for (let i = 0; i < 3; i++) {
+    try { res = await fetch(BASE + TOKEN_PATH, { method: "POST", headers: { Accept: "*/*", Authorization: `ApiKey ${key}` }, cache: "no-store", signal: AbortSignal.timeout(20_000) }); }
+    catch { res = null; }
+    if (res && res.status < 500) break;
+    if (i < 2) await sleep(2000 * 2 ** i);
+  }
+  if (!res) throw new GarminError("Servizio token Garmin non raggiungibile.", "network");
   if (res.status === 401 || res.status === 403) throw new GarminError("Garmin ha rifiutato la chiave: va rigenerata nell'account Garmin.", "auth");
-  if (!res.ok) throw new GarminError(`Servizio token Garmin non disponibile (${res.status}).`, "server");
+  if (!res.ok) {
+    // per capire la causa si conserva l'inizio della risposta di Garmin, togliendo qualunque cosa somigli a un token o alla chiave
+    const body = (await res.text().catch(() => "")).replace(/eyJ[\w.-]+/g, "[token]").split(key).join("[chiave]").replace(/\s+/g, " ").slice(0, 160);
+    throw new GarminError(`Servizio token Garmin non disponibile (${res.status})${body ? `: ${body}` : ""}.`, "server");
+  }
   const t = (await res.text()).trim();
   const exp = jwtExp(t) || Date.now() + 6 * 3600_000;
   if (!/^eyJ/.test(t)) throw new GarminError("Risposta del servizio token Garmin non valida.", "server");
