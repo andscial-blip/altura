@@ -122,6 +122,7 @@ export function Empty({ icon = "activity", title, text, action, inline = false }
 
 /** Legenda. */
 export function Legend({ items }: { items: { label: string; color: string; line?: boolean; dash?: boolean }[] }) {
+  if (items.length <= 1) return null;   // una sola serie: la dice già il titolo
   return (
     <div className="legend">
       {items.map((i) => <span key={i.label}><i className={i.line ? "ln" : undefined} style={{ background: i.dash ? `repeating-linear-gradient(90deg, ${i.color} 0 4px, transparent 4px 7px)` : i.color }} />{i.label}</span>)}

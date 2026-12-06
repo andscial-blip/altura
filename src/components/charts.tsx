@@ -27,7 +27,7 @@ function Frame({ height, yTicks, xTicks, tips, label, children, after, zoomHref,
       <div className="plot">
         <div className="pl">
           <svg className="c" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{ height }} aria-hidden="true">
-            <g aria-hidden="true">{yTicks.map((t) => <path key={t.v} d={`M0 ${f1(t.y)}H${W}`} stroke="var(--line-2)" vectorEffect="non-scaling-stroke" />)}</g>
+            <g aria-hidden="true">{yTicks.map((t) => <path key={t.v} d={`M0 ${f1(t.y)}H${W}`} stroke="var(--ink)" strokeOpacity=".1" vectorEffect="non-scaling-stroke" />)}</g>
             {children}
           </svg>
           {overlay}
@@ -73,6 +73,7 @@ export function TimeChart({ series, from, to, band, refLine, fmt, unit = "", hei
   const span = Math.max(1, (t1 - t0) / 86400000);
   const barW = Math.max(2, Math.min(14, (300 / span) * 0.6));
   const els: React.ReactNode[] = [];
+  const lines = series.filter((s) => !s.kind || s.kind === "line"), soloLine = lines.length === 1 && !band && !series.some((s) => s.kind === "bars") && !lines[0].dash ? lines[0] : null;
   if (band) els.push(<rect key="band" x="0" width={W} y={f1(Math.min(Y(band.hi), Y(band.lo)))} height={f1(Math.abs(Y(band.lo) - Y(band.hi)))} fill="var(--band)" />);
   if (refLine) els.push(<path key="ref" d={`M0 ${f1(Y(refLine.v))}H${W}`} stroke="var(--faint)" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />);
   series.forEach((s, si) => {
@@ -81,11 +82,13 @@ export function TimeChart({ series, from, to, band, refLine, fmt, unit = "", hei
       const wk = new Map<number, number[]>();
       for (const p of pts) { const k = Math.floor((dms(p.d) - t0) / (7 * 86400000)); wk.set(k, [...(wk.get(k) ?? []), p.v]); }
       const wW = Math.max(3, Math.min(16, (300 / (span / 7)) * 0.62));
-      els.push(<path key={si} d={[...wk.entries()].map(([k, v]) => { const x = ((k + 0.5) * 7 * 86400000 / (t1 - t0 || 1)) * W; return `M${f1(Math.min(W, x))} ${f1(Y(Math.max(lo, 0)))}V${f1(Y(v.reduce((a, b) => a + b, 0) / v.length))}`; }).join("")} stroke={s.color} strokeWidth={wW} vectorEffect="non-scaling-stroke" />);
+      const offW = ((wW / 2) / height) * H;
+      els.push(<path key={si} d={[...wk.entries()].map(([k, v]) => { const x = ((k + 0.5) * 7 * 86400000 / (t1 - t0 || 1)) * W; const y0 = Y(Math.max(lo, 0)) - offW, y1 = Math.min(y0, Y(v.reduce((a, b) => a + b, 0) / v.length) + offW); return `M${f1(Math.min(W, x))} ${f1(y0)}V${f1(y1)}`; }).join("")} stroke={s.color} strokeWidth={wW} strokeLinecap="round" vectorEffect="non-scaling-stroke" />);
       return;
     }
     if (s.kind === "bars") {
-      els.push(<path key={si} d={pts.map((p) => `M${f1(X(p.d))} ${f1(Y(Math.max(lo, 0)))}V${f1(Y(p.v))}`).join("")} stroke={s.color} strokeWidth={barW} vectorEffect="non-scaling-stroke" />);
+      const off = ((barW / 2) / height) * H;
+      els.push(<path key={si} d={pts.map((p) => { const y0 = Y(Math.max(lo, 0)) - off, y1 = Math.min(y0, Y(p.v) + off); return `M${f1(X(p.d))} ${f1(y0)}V${f1(y1)}`; }).join("")} stroke={s.color} strokeWidth={barW} strokeLinecap="round" vectorEffect="non-scaling-stroke" />);
       return;
     }
     if (s.kind === "dots") {
@@ -102,11 +105,15 @@ export function TimeChart({ series, from, to, band, refLine, fmt, unit = "", hei
       const base = f1(Y(Math.max(lo, Math.min(hi, 0 < lo ? lo : 0))));
       els.push(<path key={`a${si}`} d={`${d.replace(/M/g, "L").replace(/^L/, "M")}L${f1(X(pts[pts.length - 1].d))} ${base}L${f1(X(pts[0].d))} ${base}Z`} fill={s.color} opacity=".16" />);
     }
+    if (soloLine && s === soloLine && s.kind !== "area" && pts.length > 1 && !d.slice(1).includes("M")) {
+      const base = f1(invert ? Y(hi) : Y(lo));
+      els.push(<path key={`f${si}`} d={`${d}L${f1(X(pts[pts.length - 1].d))} ${base}L${f1(X(pts[0].d))} ${base}Z`} fill={s.color} opacity=".08" />);
+    }
     els.push(<path key={si} d={d} fill="none" stroke={s.color} strokeWidth={s.width ?? 2} strokeDasharray={s.dash ? "4 3" : undefined} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />);
   });
   const main = series[0].pts.filter((p) => isNum(p.v)) as { d: string; v: number }[];
   const last = main[main.length - 1];
-  if (today && last) els.push(<path key="today" d={`M${f1(X(last.d))} ${f1(Y(last.v))}h0`} stroke="var(--sun)" strokeWidth="9" strokeLinecap="round" vectorEffect="non-scaling-stroke" />);
+  if (today && last) els.push(<path key="today" d={`M${f1(X(last.d))} ${f1(Y(last.v))}h0`} stroke="var(--ink)" strokeWidth="11" strokeLinecap="round" vectorEffect="non-scaling-stroke" />, <path key="today-in" d={`M${f1(X(last.d))} ${f1(Y(last.v))}h0`} stroke="var(--surface)" strokeWidth="6" strokeLinecap="round" vectorEffect="non-scaling-stroke" />);
   const days = [...new Set(series.flatMap((s) => s.pts.filter((p) => isNum(p.v)).map((p) => p.d)))].sort();
   const tips: TipRow[] = days.map((d) => ({
     x: (dms(d) - t0) / (t1 - t0 || 1), d,
@@ -259,7 +266,7 @@ export function Profiles({ x, rows, label }: {
             <div className="note" style={{ fontWeight: 600, color: "var(--ink-2)" }}>{r.name}</div>
             <div className="plot">
               <svg className="c" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{ height: 70 }} aria-hidden="true">
-                {ticks.map((t) => <path key={t.v} d={`M0 ${f1(t.y)}H${W}`} stroke="var(--line-2)" vectorEffect="non-scaling-stroke" />)}
+                {ticks.map((t) => <path key={t.v} d={`M0 ${f1(t.y)}H${W}`} stroke="var(--ink)" strokeOpacity=".1" vectorEffect="non-scaling-stroke" />)}
                 {r.band && <rect x="0" width={W} y={f1(Math.min(Y(r.band.lo), Y(r.band.hi)))} height={f1(Math.abs(Y(r.band.lo) - Y(r.band.hi)))} fill="var(--warn-bg)" />}
                 {r.area && <path d={`${d}L${lastX} ${H}L${first} ${H}Z`} fill={r.color} opacity=".15" />}
                 <path d={d} fill="none" stroke={r.color} strokeWidth="1.6" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
