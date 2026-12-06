@@ -109,9 +109,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ g
               : <p className="note">Nessuna risposta alla domanda del mattino per questo giorno.</p>}
         </Card>
 
-        <Card title="Energia, dolori, alimentazione" icon="battery" aside={<span className="note">facoltativo</span>}>
-          <DayExtra day={d} extra={ck?.extra ?? {}} />
-        </Card>
+        <details className="card fold" open={Object.keys(ck?.extra ?? {}).length > 0}>
+          <summary><span className="card-h" style={{ margin: 0 }}><h2><Icon name="battery" size={18} />Energia, dolori, alimentazione</h2><span className="aside">facoltativo</span></span></summary>
+          <div style={{ marginTop: 14 }}><DayExtra day={d} extra={ck?.extra ?? {}} /></div>
+        </details>
 
         <Card title="La tua nota" icon="chat">
           <form action={saveNote} className="noteform" autoComplete="off">

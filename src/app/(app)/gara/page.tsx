@@ -164,6 +164,7 @@ export default async function Page() {
         <Link href="/obiettivi"><Icon name="target" size={18} /><span>Obiettivi<small>gare e test in calendario</small></span></Link>
         <Link href="/montagna"><Icon name="mountain" size={18} /><span>Montagna<small>salite, tempi dei percorsi</small></span></Link>
         <Link href="/analisi"><Icon name="chart" size={18} /><span>Analisi per disciplina<small>corsa, montagna, bici, nuoto</small></span></Link>
+        <Link href="/salute"><Icon name="hrv" size={18} /><span>Salute<small>tutti i dati giornalieri nel tempo</small></span></Link>
       </nav>
     </div>
   );

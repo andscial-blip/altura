@@ -32,7 +32,7 @@ function Frame({ height, yTicks, xTicks, tips, label, children, after, zoomHref,
           </svg>
           {overlay}
         </div>
-        <div className="yax" style={{ height }} aria-hidden="true">{yTicks.map((t) => <span key={t.v} style={{ top: `${t.y}%` }}>{t.label}</span>)}</div>
+        <div className="yax" style={{ height }} aria-hidden="true">{yTicks.filter((t, i, all) => all.findIndex((o) => o.label === t.label) === i).map((t) => <span key={t.v} style={{ top: `${t.y}%` }}>{t.label}</span>)}</div>
       </div>
       <div className={`xax${xAll ? " all" : ""}`} aria-hidden="true">{xTicks.map((t, i) => <span key={i} className={t.hl ? "hl" : undefined} style={{ left: `${t.x * 100}%` }}>{t.label}</span>)}</div>
       {after}
@@ -77,6 +77,13 @@ export function TimeChart({ series, from, to, band, refLine, fmt, unit = "", hei
   if (refLine) els.push(<path key="ref" d={`M0 ${f1(Y(refLine.v))}H${W}`} stroke="var(--faint)" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />);
   series.forEach((s, si) => {
     const pts = s.pts.filter((p) => isNum(p.v) && dms(p.d) >= t0 - 43200000 && dms(p.d) <= t1 + 43200000) as { d: string; v: number }[];
+    if (s.kind === "bars" && span > 45) {
+      const wk = new Map<number, number[]>();
+      for (const p of pts) { const k = Math.floor((dms(p.d) - t0) / (7 * 86400000)); wk.set(k, [...(wk.get(k) ?? []), p.v]); }
+      const wW = Math.max(3, Math.min(16, (300 / (span / 7)) * 0.62));
+      els.push(<path key={si} d={[...wk.entries()].map(([k, v]) => { const x = ((k + 0.5) * 7 * 86400000 / (t1 - t0 || 1)) * W; return `M${f1(Math.min(W, x))} ${f1(Y(Math.max(lo, 0)))}V${f1(Y(v.reduce((a, b) => a + b, 0) / v.length))}`; }).join("")} stroke={s.color} strokeWidth={wW} vectorEffect="non-scaling-stroke" />);
+      return;
+    }
     if (s.kind === "bars") {
       els.push(<path key={si} d={pts.map((p) => `M${f1(X(p.d))} ${f1(Y(Math.max(lo, 0)))}V${f1(Y(p.v))}`).join("")} stroke={s.color} strokeWidth={barW} vectorEffect="non-scaling-stroke" />);
       return;
@@ -106,7 +113,7 @@ export function TimeChart({ series, from, to, band, refLine, fmt, unit = "", hei
     lines: [day(d, { weekday: "short", day: "numeric", month: "short" }), ...series.filter((s) => s.tip !== false).map((s) => { const p = s.pts.find((q) => q.d === d); return p && isNum(p.v) ? `${series.filter((x) => x.tip !== false).length > 1 ? s.name + " " : ""}${fmt(p.v)}${unit ? " " + unit : ""}` : null; }).filter((x): x is string => !!x)],
   }));
   const mk = (marks ?? []).filter((m) => dms(m.day) > t0 && dms(m.day) < t1).sort((a, b) => a.day.localeCompare(b.day));
-  mk.forEach((m, i) => els.push(<path key={`mk${i}`} d={`M${f1(X(m.day))} 0V${H}`} stroke="var(--swim)" strokeDasharray="2 3" vectorEffect="non-scaling-stroke" />));
+  mk.forEach((m, i) => els.push(<path key={`mk${i}`} d={`M${f1(X(m.day))} 0V${H}`} stroke="var(--ink)" strokeDasharray="2 3" vectorEffect="non-scaling-stroke" />));
   const overlay = mk.length ? <div className="mklab" aria-hidden="true">{mk.map((m, i) => <span key={m.day + i} style={{ left: `${(X(m.day) / W) * 100}%` }}>{i + 1}</span>)}</div> : null;
   return (
     <>
@@ -125,6 +132,7 @@ export function StackBars({ cats, stacks, line, fmt, unit = "", height = 130, la
   const labels = n <= 16;
   const tot = cats.map((_, i) => stacks.reduce((a, s) => a + (s.values[i] ?? 0), 0));
   const hi = Math.max(...tot, ...(line?.values.filter(isNum) ?? []), 1) * (labels ? 1.2 : 1.08);
+  const maxTot = Math.max(...tot), lastIdx = tot.reduce((k, v, i) => (v > 0 ? i : k), -1);
   const Y = yScale(0, hi);
   const bw = W / n, sw = Math.max(3, Math.min(18, (300 / n) * 0.62));
   const ticks = niceTicks(0, hi, 3).filter((v) => v > 0 && v <= hi).map((v) => ({ v, y: Y(v), label: fmt(v) }));
@@ -146,7 +154,7 @@ export function StackBars({ cats, stacks, line, fmt, unit = "", height = 130, la
     : [0, Math.floor((n - 1) / 2), n - 1].map((i) => ({ x: (i + 0.5) / n, label: catLabel(cats[i]) }));
   // valori scritti sopra le barre (leggibili senza asse e senza toccare)
   const vf = valueFmt ?? ((v: number) => (v >= 10000 ? `${(v / 1000).toLocaleString("it-IT", { maximumFractionDigits: 0 })}k` : v >= 1000 ? `${(v / 1000).toLocaleString("it-IT", { maximumFractionDigits: 1 })}k` : fmt(v)));
-  const overlay = labels ? <div className="vlab" aria-hidden="true">{tot.map((v, i) => (v > 0 ? <span key={i} className={i === highlight ? "hl" : undefined} style={{ left: `${((i + 0.5) / n) * 100}%`, top: `${Y(v)}%` }}>{vf(v)}</span> : null))}</div> : null;
+  const overlay = labels ? <div className="vlab" aria-hidden="true">{tot.map((v, i) => (v > 0 && (n <= 7 || i === highlight || i === lastIdx || v === maxTot) ? <span key={i} className={i === highlight ? "hl" : undefined} style={{ left: `${((i + 0.5) / n) * 100}%`, top: `${Y(v)}%` }}>{vf(v)}</span> : null))}</div> : null;
   const tips: TipRow[] = cats.map((c, i) => ({ x: (i + 0.5) / n, lines: [catLabel(c), ...stacks.filter((s) => s.values[i] > 0).map((s) => `${s.name} ${fmt(s.values[i])}${unit ? " " + unit : ""}`), ...(stacks.length > 1 ? [`Totale ${fmt(tot[i])}${unit ? " " + unit : ""}`] : []), ...(line && isNum(line.values[i]) ? [`${line.name} ${fmt(line.values[i] as number)}`] : [])] }));
   return <Frame height={height} yTicks={ticks} xTicks={xt} tips={tips} label={label} overlay={overlay} xAll={!!every}>{els}</Frame>;
 }
