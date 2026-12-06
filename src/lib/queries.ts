@@ -89,6 +89,14 @@ async function lastSyncs_() {
     `select distinct on (source) source, status, started_at, finished_at, counts, message from sport.sync_runs order by source, started_at desc`);
 }
 
+/** Per fonte: ultima riuscita, ultimo tentativo e suo esito, per gli avvisi di sincronizzazione ferma. */
+async function syncHealth_() {
+  return q<{ source: string; last_ok: string | null; last_run: string | null; last_status: string | null; last_message: string | null }>(
+    `select source, max(started_at) filter (where status = 'ok') as last_ok, max(started_at) as last_run,
+            (array_agg(status order by started_at desc))[1] as last_status, (array_agg(message order by started_at desc))[1] as last_message
+       from sport.sync_runs group by source`);
+}
+
 async function weekly_(weeks: number) {
   return q<{ week: string; fam: string; n: number; dist_m: number; time_s: number; gain_m: number; load: number }>(
     `select to_char(date_trunc('week', coalesce(start_local, start_utc at time zone 'Indian/Antananarivo')),'YYYY-MM-DD') as week,
@@ -261,8 +269,8 @@ async function routeRuns_(ids: string[]) {
 
 /** Domanda del mattino e contesto (tabella db/005; se non c'è ancora, nessun dato). */
 async function checkins_(from: string) {
-  return q<{ day: string; feel: number | null; context: string[] }>(
-    "select to_char(day,'YYYY-MM-DD') as day, feel, context from sport.checkins where day >= $1::date order by day", [from])
+  return q<{ day: string; feel: number | null; context: string[]; weight: number | null }>(
+    "select to_char(day,'YYYY-MM-DD') as day, feel, context, weight_kg::float8 as weight from sport.checkins where day >= $1::date order by day", [from])
     .catch((e: unknown) => { if (String((e as { code?: string })?.code) === "42P01") return []; throw e; });
 }
 
@@ -325,6 +333,7 @@ export const activities = cached("activities", activities_);
 export const activity = cached("activity", activity_);
 export const privateZones = cached("privateZones", privateZones_);
 export const lastSyncs = cached("lastSyncs", lastSyncs_, 60);
+export const syncHealth = cached("syncHealth", syncHealth_, 300);
 export const weekly = cached("weekly", weekly_);
 export const planned = cached("planned", planned_);
 export const dailyLoad = cached("dailyLoad", dailyLoad_);

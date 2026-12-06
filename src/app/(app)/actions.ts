@@ -11,6 +11,16 @@ const PRESET: Record<string, number> = { "5": 5000, "10": 10000, "21": 21097.5, 
 /** Domanda del mattino: come ti senti (1-5) e contesto del giorno. Una riga per giorno, aggiornabile. */
 export async function saveCheckin(fd: FormData) {
   const day = todayLocal();
+  if (fd.get("saveWeight") === "1") {
+    // solo il peso: non tocca la risposta né il contesto già salvati
+    const w = Number(String(fd.get("weight") ?? "").replace(",", "."));
+    const weight = Number.isFinite(w) && w >= 30 && w <= 250 ? Math.round(w * 10) / 10 : null;
+    await q(
+      `insert into sport.checkins(day, weight_kg, updated_at) values ($1::date, $2, now())
+       on conflict (day) do update set weight_kg = excluded.weight_kg, updated_at = now()`, [day, weight]);
+    invalidate(); revalidatePath("/"); revalidatePath("/corpo");
+    return;
+  }
   const feelRaw = fd.get("feel");
   const feel = feelRaw ? Math.max(1, Math.min(5, Number(feelRaw))) : null;
   const context = fd.getAll("ctx").map(String).filter((c) => CTX.includes(c));

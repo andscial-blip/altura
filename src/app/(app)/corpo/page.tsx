@@ -2,7 +2,7 @@ import Link from "next/link";
 import { bodyData } from "@/lib/body-server";
 import { rolling } from "@/lib/stats";
 import { addDays, range } from "@/lib/dates";
-import { day, hm, int, todayLocal } from "@/lib/fmt";
+import { day, dec, hm, int, todayLocal } from "@/lib/fmt";
 import { TimeChart } from "@/components/charts";
 import { Card, Head, Info, Legend, Verdict } from "@/components/Head";
 import { CheckIn } from "@/components/CheckIn";
@@ -27,6 +27,7 @@ export default async function Page() {
   const sleepWeek = sl.slice(-7).filter((v): v is number => v !== null);
   const sleepWeekAvg = sleepWeek.length >= 3 ? sleepWeek.reduce((a, v) => a + v, 0) / sleepWeek.length : null;
   const sig = (k: string) => r.signals.find((s) => s.key === k)!;
+  const weights = b.checkins.filter((c) => c.weight).map((c) => ({ day: c.day, value: Number(c.weight) }));
   const recent = b.checkins.filter((c) => c.day > addDays(today, -14) && (c.feel || c.context.length));
 
   return (
@@ -46,7 +47,7 @@ export default async function Page() {
         {r.softened && <p className="note" style={{ marginTop: 8 }}>Con il contesto di oggi ({r.context.map((c) => CONTEXT_LABEL[c].toLowerCase()).join(", ")}) battito e variabilità cambiano anche senza fatica: il rosso diventa giallo.</p>}
       </div>
 
-      {b.checkinAvailable && <div className="card"><CheckIn feel={b.checkin?.feel ?? null} context={(b.checkin?.context ?? []) as Context[]} available /></div>}
+      {b.checkinAvailable && <div className="card"><CheckIn feel={b.checkin?.feel ?? null} context={(b.checkin?.context ?? []) as Context[]} available weight={b.checkin?.weight ?? null} lastWeight={b.lastWeight} /></div>}
 
       <div className="grid g2">
         <Card title="Variabilità notturna" icon="hrv" aside={<Info title="Variabilità (HRV)"><p>Si guarda la media delle ultime 7 notti rispetto alla tua fascia di normalità calcolata da Garmin, non la singola notte: varia molto da un giorno all&apos;altro (Plews 2013).</p><p>Segnale: media sotto la fascia, oppure due notti di fila sotto. Caldo, alcol e viaggi la abbassano anche senza fatica.</p></Info>}>
@@ -68,6 +69,14 @@ export default async function Page() {
           <TimeChart label="Ore di sonno, ultime 60 notti" from={days[0]} to={today} fmt={(v) => (v ? hm(v * 3600) : "–")} step={1} height={120} refLine={{ v: 7, dash: true }}
             series={[{ name: "Notte", color: "var(--swim)", kind: "bars", pts: days.map((d, i) => ({ d, v: sl[i] })) }, { name: "Media 7 notti", color: "var(--ink)", kind: "line", pts: days.map((d, i) => ({ d, v: sl7[i] })) }]} />
           <Legend items={[{ label: "Notte", color: "var(--swim)" }, { label: "Media 7 notti", color: "var(--ink)", line: true }, { label: "7 ore", color: "var(--faint)", dash: true }]} />
+        </Card>
+
+        <Card title="Peso" icon="steps" aside={<Info title="Peso"><p>Una pesata alla settimana, sempre il lunedì al mattino a digiuno: le oscillazioni di tutti i giorni (acqua, glicogeno) confondono.</p><p>Obiettivo sostenibile: 0,3–0,5 kg a settimana; più veloce si perde qualità negli allenamenti.</p></Info>}>
+          {weights.length ? (<>
+            <p style={{ fontWeight: 600 }}>{`${dec(weights[weights.length - 1].value, 1)} kg il ${day(weights[weights.length - 1].day, { day: "numeric", month: "short" })}`}{weights.length > 1 ? ` · ${weights[weights.length - 1].value - weights[0].value >= 0 ? "+" : ""}${dec(weights[weights.length - 1].value - weights[0].value, 1)} kg dal ${day(weights[0].day, { day: "numeric", month: "short" })}` : ""}</p>
+            {weights.length > 1 && <TimeChart label="Peso" from={weights[0].day} to={today} fmt={(v) => dec(v, 1)} unit="kg" height={110}
+              series={[{ name: "Peso", color: "var(--ink)", kind: "line", pts: weights.map((w) => ({ d: w.day, v: w.value })) }]} />}
+          </>) : <p className="note">Nessuna pesata ancora: inseriscila nella domanda del mattino, una volta a settimana.</p>}
         </Card>
 
         <Card title="Movimento e diario" icon="steps">

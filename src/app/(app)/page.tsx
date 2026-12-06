@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { activities, lastSyncs, periodActs, planned } from "@/lib/queries";
+import { activities, lastSyncs, periodActs, planned, syncHealth } from "@/lib/queries";
+import { syncAlerts } from "@/lib/sync-health";
 import { bodyData } from "@/lib/body-server";
 import { progressData } from "@/lib/progress-server";
 import { thumbs } from "@/lib/track";
@@ -23,9 +24,10 @@ const RUN = ["run", "trail_run", "treadmill"];
 export default async function Oggi() {
   const today = todayLocal();
   const mon = monday(today);
-  const [body, plan, recent, syncs, acts, prog] = await Promise.all([
-    bodyData(today), planned(today, addDays(today, 200)), activities({ limit: 1 }), lastSyncs(), periodActs(addDays(today, -35)), progressData(today),
+  const [body, plan, recent, syncs, acts, prog, health] = await Promise.all([
+    bodyData(today), planned(today, addDays(today, 200)), activities({ limit: 1 }), lastSyncs(), periodActs(addDays(today, -35)), progressData(today), syncHealth(),
   ]);
+  const alerts = syncAlerts(health);
   const th = await thumbs(recent.map((a) => a.id));
   const { r } = body;
 
@@ -46,7 +48,7 @@ export default async function Oggi() {
   const weekTot = weekDone + weekPlan;
 
   const g = prog.goal, fc = prog.goalFc;
-  const syncErr = syncs.filter((s) => s.status === "error");
+  const syncErr = syncs.filter((s) => s.status === "error" && !alerts.some((a) => a.source === s.source));
 
   return (
     <div className="stack-l">
@@ -58,6 +60,7 @@ export default async function Oggi() {
         </div>
         <h1 className="sr">Oggi</h1>
         <div style={{ marginTop: 8 }}><Verdict level={r.level} sub={r.advice}>{r.title}</Verdict></div>
+        {alerts.length > 0 && <ul className="status alerts" aria-label="Sincronizzazioni ferme">{alerts.map((a) => <li key={a.source}><i className="warn" aria-hidden="true" /><span>{a.text} <Link href="/impostazioni">Dettagli</Link></span></li>)}</ul>}
         {syncErr.length > 0 && <ul className="status" aria-label="Stato"><li><i className="warn" aria-hidden="true" />{`Errore da ${syncErr.map((s) => SOURCE_LABEL[s.source]).join(", ")}`}</li></ul>}
         <div className="kpis k3" style={{ marginTop: 14 }}>
           <Kpi dark label="Variabilità" icon="hrv" value={hrv7 ? int(hrv7) : "–"} unit="ms" foot={lo && hi ? `media 7 notti · fascia ${int(lo.value)}–${int(hi.value)}` : "media 7 notti"}><Spark values={ser("hrv_night")} /></Kpi>
@@ -83,7 +86,7 @@ export default async function Oggi() {
       <div className="dash">
         <div className="col">
           {body.checkinAvailable && (
-            <Card className="o1"><CheckIn feel={body.checkin?.feel ?? null} context={(body.checkin?.context ?? []) as Context[]} available /></Card>
+            <Card className="o1"><CheckIn feel={body.checkin?.feel ?? null} context={(body.checkin?.context ?? []) as Context[]} available weight={body.checkin?.weight ?? null} lastWeight={body.lastWeight} /></Card>
           )}
 
           <Card title="In programma oggi" icon="calendar" className="o2" aside={<Link href="/allenamento">Allenamento</Link>}>
