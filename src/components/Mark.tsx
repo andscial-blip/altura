@@ -3,12 +3,12 @@
  * È la salita, il progresso, il tuo limite ("Know your edge"). Due soli colori: blu notte (o chiaro sui fondi scuri) e giallo.
  * tone "ink": per i fondi chiari; tone "aqua": per i fondi scuri.
  */
-const UP = "M45.00 12.74 L53.48 30.14 L32.62 38.15Z", BAND = "M27.55 48.56 L70.99 31.88 L70.99 42.17 L21.39 61.20Z", BASE = "M15.77 71.65 L64.77 52.22 L81.80 87.20 L57.60 87.20 L45.00 69.20 L32.40 87.20 L8.20 87.20Z";
+const UP = "M43.19 13.00 L44.81 13.00 L55.12 34.43 L27.84 44.90Z", BAND = "M23.67 53.57 L74.99 33.87 L80.86 46.08 L15.14 71.31Z", BASE = "M11.04 79.49 L66.44 57.61 L80.80 87.20 L56.60 87.20 L44.00 70.20 L31.40 87.20 L7.20 87.20Z";
 
 export function Mark({ size = 28, tone = "ink", animate = false }: { size?: number; tone?: "ink" | "aqua"; lanes?: string; animate?: boolean }) {
-  const fg = tone === "ink" ? "#14273D" : "#FCFDFA", sole = tone === "ink" && size <= 44 ? "#EBC330" : "#F2CF4A", p = { strokeWidth: 2.400, strokeLinejoin: "round" as const };
+  const fg = tone === "ink" ? "#14273D" : "#FCFDFA", sole = tone === "ink" && size <= 44 ? "#EBC330" : "#F2CF4A", p = { strokeWidth: 2, strokeLinejoin: "round" as const };
   return (
-    <svg className="mk" width={size} height={size} viewBox="6 6 88 88" aria-hidden="true">
+    <svg className="mk" width={size} height={size} viewBox="4 5 90 90" aria-hidden="true">
       <path className={animate ? "body" : undefined} d={UP} fill={fg} stroke={fg} {...p} />
       <path className={animate ? "body" : undefined} d={BASE} fill={fg} stroke={fg} strokeWidth={1.600} strokeLinejoin="round" />
       <path className={animate ? "dot" : undefined} d={BAND} fill={sole} stroke={sole} {...p} />
