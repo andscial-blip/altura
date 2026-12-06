@@ -27,6 +27,9 @@ export async function upsertActivity(a: IncomingActivity, c?: PoolClient): Promi
   if (!a.norm.start_utc || !a.norm.sport) throw new Error("attività senza inizio o sport");
   const run = async (cl: PoolClient): Promise<UpsertResult> => {
     let created = false, linked = false;
+    // una sola scrittura per volta: Garmin e Strava si sincronizzano in parallelo, e senza questo blocco due fonti
+    // della stessa uscita non si vedono a vicenda e creano due attività (visto il 6 dicembre 2026)
+    await cl.query("select pg_advisory_xact_lock($1)", [INGEST_LOCK]);
     const ex = await cl.query<{ activity_id: string }>(
       "select activity_id from sport.activity_sources where source = $1 and external_id = $2", [a.source, a.external_id]);
     let id: string | undefined = ex.rows[0]?.activity_id;
@@ -57,6 +60,43 @@ export async function upsertActivity(a: IncomingActivity, c?: PoolClient): Promi
     return { id, created, linked };
   };
   return c ? run(c) : tx(run);
+}
+
+const INGEST_LOCK = 742100;
+
+/**
+ * Rete di sicurezza: unisce le uscite doppie già presenti (stesso inizio entro 3 minuti, stessa famiglia di sport, fonti diverse).
+ * Resta l'attività con la fonte più autorevole; le fonti dell'altra vengono spostate, nessun record originale va perso.
+ */
+export async function mergeDuplicates(): Promise<number> {
+  return tx(async (c) => {
+    await c.query("select pg_advisory_xact_lock($1)", [INGEST_LOCK]);
+    const pairs = await c.query<{ a: string; b: string; a_sport: string; b_sport: string; a_src: SourceId[]; b_src: SourceId[] }>(
+      `select a.id as a, b.id as b, a.sport as a_sport, b.sport as b_sport,
+              array(select source from sport.activity_sources s where s.activity_id = a.id) as a_src,
+              array(select source from sport.activity_sources s where s.activity_id = b.id) as b_src
+         from sport.activities a join sport.activities b
+           on a.id < b.id and b.start_utc between a.start_utc - make_interval(secs => $1) and a.start_utc + make_interval(secs => $1)
+        where a.start_utc > now() - interval '400 days' order by a.start_utc`, [DEDUP_WINDOW_S]);
+    const gone = new Set<string>();
+    let n = 0;
+    for (const p of pairs.rows) {
+      if (gone.has(p.a) || gone.has(p.b) || family(p.a_sport) !== family(p.b_sport)) continue;
+      if (!p.a_src.length || !p.b_src.length || p.a_src.some((x) => p.b_src.includes(x))) continue;   // stessa fonte due volte: sono due uscite vere
+      const top = (xs: SourceId[]) => Math.max(...xs.map((x) => SOURCE_PRIORITY[x] ?? 0));
+      const [keep, dup] = top(p.a_src) >= top(p.b_src) ? [p.a, p.b] : [p.b, p.a];
+      await c.query("update sport.activity_sources set activity_id = $1 where activity_id = $2", [keep, dup]);
+      await c.query("update sport.activity_streams set activity_id = $1 where activity_id = $2 and not exists (select 1 from sport.activity_streams where activity_id = $1)", [keep, dup]);
+      await c.query("update sport.activity_laps set activity_id = $1 where activity_id = $2 and not exists (select 1 from sport.activity_laps where activity_id = $1)", [keep, dup]);
+      await c.query("update sport.planned_workouts set completed_activity = $1 where completed_activity = $2", [keep, dup]);
+      await c.query("update sport.results set activity_id = $1 where activity_id = $2", [keep, dup]);
+      await c.query("update sport.activities k set is_race = k.is_race or d.is_race, hidden = k.hidden and d.hidden from sport.activities d where k.id = $1 and d.id = $2", [keep, dup]);
+      await c.query("delete from sport.activities where id = $1", [dup]);
+      await recompute(c, keep);
+      gone.add(dup); n++;
+    }
+    return n;
+  });
 }
 
 /** Ricalcola i campi di un'attività dalle sue fonti. Scrive solo se qualcosa cambia (il trigger registra la modifica). */

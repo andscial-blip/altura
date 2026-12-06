@@ -30,6 +30,34 @@ run("integrazione con il database", () => {
   });
   afterAll(() => { vi.unstubAllGlobals(); });
 
+  it("Garmin e Strava in parallelo sulla stessa uscita: resta una sola attività (caso del 6 dicembre 2026)", async () => {
+    const { upsertActivity } = await import("@/lib/ingest");
+    const t = "2026-12-06T15:12:55.000Z";
+    const [g, s] = await Promise.all([
+      upsertActivity({ source: "garmin", external_id: "par-g", acquisition: "api", raw: { o: "g" }, norm: { sport: "treadmill", start_utc: t, distance_m: 10005.7, avg_hr: 128, name: "Sett 12 dom Lungo" } }),
+      upsertActivity({ source: "strava", external_id: "par-s", acquisition: "api", raw: { o: "s" }, norm: { sport: "run", start_utc: t, distance_m: 10005.7, avg_hr: 129, name: "10km di lungo" } }),
+    ]);
+    expect(s.id).toBe(g.id);
+    expect((await db.q("select 1 from sport.activities where start_utc = $1", [t])).length).toBe(1);
+  });
+
+  it("un doppione già presente viene unito: restano le fonti, i giri e il collegamento al piano", async () => {
+    const { mergeDuplicates } = await import("@/lib/ingest");
+    const t = "2026-12-05T10:00:00.000Z";
+    const mk = async (sport: string, src: string, ext: string) => {
+      const id = (await db.one<{ id: string }>("insert into sport.activities(sport, start_utc, primary_source) values ($1,$2,$3) returning id", [sport, t, src]))!.id;
+      await db.q("insert into sport.activity_sources(activity_id, source, external_id, raw, norm, acquisition) values ($1,$2,$3,$4::jsonb,$5::jsonb,'api')", [id, src, ext, JSON.stringify({ o: src }), JSON.stringify({ sport, start_utc: t, distance_m: 5000, name: src })]);
+      return id;
+    };
+    const st = await mk("run", "strava", "dup-s"), ga = await mk("treadmill", "garmin", "dup-g");
+    expect(await mergeDuplicates()).toBe(1);
+    const left = await db.q<{ id: string; sport: string; primary_source: string }>("select id, sport, primary_source from sport.activities where start_utc = $1", [t]);
+    expect(left).toEqual([{ id: ga, sport: "treadmill", primary_source: "garmin" }]);
+    expect((await db.q<{ source: string }>("select source from sport.activity_sources where activity_id = $1 order by source", [ga])).map((r) => r.source)).toEqual(["garmin", "strava"]);
+    expect(st).not.toBe(ga);
+    expect(await mergeDuplicates()).toBe(0);   // due uscite vere della stessa fonte non si toccano, e non c'è altro da unire
+  });
+
   it("stessa uscita da Garmin e Strava: una sola attività, campi dalla fonte prioritaria, originali conservati", async () => {
     const { upsertActivity } = await import("@/lib/ingest");
     const g = await upsertActivity({ source: "garmin", external_id: "g1", acquisition: "api", raw: { orig: 1 }, norm: { sport: "run", start_utc: "2026-11-01T05:00:00.000Z", distance_m: 10012, avg_hr: 150, name: null } });

@@ -1,5 +1,6 @@
 import "server-only";
 import { q } from "@/lib/db";
+import { mergeDuplicates } from "@/lib/ingest";
 import { garminConfigured, syncGarmin } from "@/lib/garmin";
 import { runnaConfigured, syncRunna } from "@/lib/runna";
 import { stravaConfigured, stravaConnection, syncStrava } from "@/lib/strava";
@@ -31,6 +32,8 @@ export async function syncAll(opts: { force?: boolean; budgetMs?: number } = {})
       else out.strava = await syncStrava({ budgetMs: opts.budgetMs ?? 45_000 });
     })(),
   ]);
+  // rete di sicurezza contro i doppioni tra fonti
+  try { const merged = await mergeDuplicates(); if (merged) out.unite = merged; } catch { /* non blocca la sincronizzazione */ }
   // le corse interrotte a metà (funzione chiusa dal limite di tempo) non restano "in corso" per sempre
   await q("update sport.sync_runs set status='error', finished_at=now(), message='interrotta' where status='running' and started_at < now() - interval '10 minutes'");
   return out;
