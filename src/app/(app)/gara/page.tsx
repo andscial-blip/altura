@@ -40,7 +40,8 @@ export default async function Page() {
   const wkNow = plan.find((p) => p.week)?.week ?? null, wkTot = Math.max(0, ...plan.map((p) => p.week ?? 0));
   const planWk = wkNow && wkTot ? { cur: wkNow, tot: wkTot, p: Math.min(1, (wkNow - 1 + (new Date(today + "T12:00:00Z").getUTCDay() + 6) % 7 / 7) / wkTot) } : null;
   const level = !fc ? "na" : fc.gap <= 0 ? "verde" : fc.gap / (g?.target ?? 1) <= 0.03 ? "giallo" : "rosso";
-  const trendTxt = trend === "su" ? "In miglioramento: nelle ultime 4 settimane corri più metri per battito." : trend === "giu" ? "In calo: nelle ultime 4 settimane meno metri per battito (anche il caldo pesa)." : trend === "stabile" ? "Forma stabile nelle ultime 4 settimane." : null;
+  const trendTxt = !trend || !prog.trendCtx || prog.trendPct === null ? null
+    : `Efficienza ${trend === "su" ? "in crescita" : trend === "giu" ? "in calo" : "stabile"} a parità di luogo (${prog.trendCtx.label}, ${prog.trendPct >= 0 ? "+" : "−"}${dec(Math.abs(prog.trendPct), 1)}% da ${day(prog.trendCtx.from + "-15", { month: "long" })}).`;
 
   return (
     <div className="stack-l">

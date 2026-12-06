@@ -100,6 +100,8 @@ export default async function Piano() {
         {next.length > 0 && (
           <Link href="/piano" className="riga"><div><p className="t">La settimana prossima</p><p className="d">{cap(conta(next.length))} {next.length === 1 ? "seduta" : "sedute"}{nextLong ? `, lungo di ${km1(Number(nextLong.km))} km` : ""}</p></div>{nextKm > 0 ? <p className="v num">{km1(nextKm)}<span className="u">km</span></p> : <span />}<Fr /></Link>
         )}
+        <Link href="/coach" className="riga"><div><p className="t">La settimana scorsa</p><p className="d">Chilometri, sedute fatte, recupero</p></div><span /><Fr /></Link>
+        <Link href="/attivita" className="riga"><div><p className="t">Tutte le attività</p><p className="d">Elenco, ricerca e mappa</p></div><span /><Fr /></Link>
         <Link href="/allenamento" className="riga"><div><p className="t">Dodici settimane di volume</p><p className="d">Con le scarpe e i percorsi che ripeti</p></div><span /><Fr /></Link>
       </section>
     </>

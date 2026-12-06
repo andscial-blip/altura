@@ -76,3 +76,4 @@
 .veste .signals { gap: 12px; }
 .veste .signals li { grid-template-columns: 22px minmax(0, 1fr); font-size: 15px; row-gap: 0; }
 .veste .signals li .val { grid-column: 2; text-align: left; font-size: 13.5px; color: var(--muted); }
+.veste .misure-h { font-size: 24px; font-weight: 720; font-stretch: 86%; letter-spacing: -0.02em; padding-top: 16px; border-top: 1.5px solid var(--ink); scroll-margin-top: 16px; }

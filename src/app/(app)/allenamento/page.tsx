@@ -8,7 +8,7 @@ import { StackBars } from "@/components/charts";
 import { getSetting } from "@/lib/db";
 import { END_KM, shoeState, type GearStore } from "@/lib/gear";
 import { WeekBars } from "@/components/WeekBars";
-import { Hero, Card, Head, Info, Legend, Verdict } from "@/components/Head";
+import { Head, Legend } from "@/components/Head";
 import { Icon } from "@/components/Icon";
 import { RecurringRoutes } from "@/components/Routes";
 
@@ -68,74 +68,11 @@ export default async function Page() {
 
   return (
     <div className="stack-l">
-      <Hero icon="training" level={level} eyebrow={curWeek && planWeeks ? `Allenamento · settimana ${curWeek} di ${planWeeks}` : "Allenamento"}
-        title={issues.length === 0 ? "Settimana in linea" : heavy ? "Carico in salita" : pk?.warn ? "Attenzione al lungo" : all4 && !all4.ok ? "Troppa intensità" : missed.length === 1 ? "Una seduta saltata" : `${missed.length} sedute saltate`}
-        sub={issues.length === 0
-          ? (wc ? `Settimana scorsa ${dec(wc.cur, 0)} km di corsa, ${wc.pct >= 0 ? "+" : "−"}${int(Math.abs(wc.pct))}% sulla media delle 4 precedenti.` : undefined)
-          : heavy ? `Questa settimana arrivi a ${dec(runKm + todoKm, 1)} km, +${int(loadPct!)}% sulla media delle 4 precedenti (${int(avg4!)} km). ${la.text}`
-          : pk?.warn ? `Il prossimo lungo è +${int(pk.pct)}% sulla corsa più lunga del mese: tienilo facile.` : all4 && !all4.ok ? `${int(all4.easy * 100)}% del tempo a intensità facile, il riferimento è circa 80%: rallenta i facili.` : "Le trovi qui sotto, segnate come non fatte."}
-        stats={[
-          { label: "Fatti", value: dec(runKm, 1), unit: "km" },
-          { label: "In programma", value: dec(todoKm, 1), unit: "km" },
-          { label: "Tempo facile", value: all4 ? int(all4.easy * 100) : "–", unit: all4 ? "%" : undefined, note: all4 ? (all4.ok ? "in linea con 80/20" : "sotto l'80%") : "nessun dato", state: all4 ? (all4.ok ? "ok" : "warn") : "na" },
-        ]}>
-        <WeekBars days={Array.from({ length: 7 }, (_, k) => addDays(mon, k)).map((x) => ({ key: x, letter: day(x, { weekday: "narrow" }), today: x === today,
-          done: doneWeek.filter((a) => a.day === x && RUN.includes(a.sport)).reduce((s, a) => s + a.dist, 0) / 1000,
-          plan: week.filter((p) => p.day === x && p.state === "programmato").reduce((s, p) => s + Number(p.km ?? 0), 0) }))} />
-      </Hero>
-
-      <div className="grid g2">
-        <Card title="Questa settimana" icon="calendar" aside={<Link href="/piano">Calendario</Link>}>
-          <ul className="wklist" aria-label="Piano e uscite, giorno per giorno">
-            {Array.from({ length: 7 }, (_, k) => addDays(mon, k)).map((x) => {
-              const ps = week.filter((p) => p.day === x), as = doneWeek.filter((a) => a.day === x);
-              const runDone = as.some((a) => RUN.includes(a.sport));
-              const done = ps.length > 0 && (ps.every((p) => p.state === "completato" || p.completed_activity) || runDone);
-              const st = ps.length ? (done ? "fatta" : x < today ? "non fatta" : x === today ? "oggi" : "da fare") : as.length ? "extra" : "riposo";
-              return (
-                <li key={x} className={`${st === "riposo" ? "rest" : ""}${x === today ? " today" : ""}`}>
-                  <span className="d"><small>{day(x, { weekday: "short" })}</small><b>{Number(x.slice(8))}</b></span>
-                  <span className="m">
-                    <span className="t">{ps.length ? ps.map((p) => p.title).join(" + ") : as.length ? as.map((a) => a.name ?? "Uscita").join(" + ") : "Riposo"}</span>
-                    {as.length > 0 && <span className="note">{as.map((a, n) => <span key={a.id}>{n > 0 ? " · " : ""}<Link href={`/attivita/${a.id}`}>{dec(a.dist / 1000)} km in {hm(a.time)}</Link></span>)}{ps.length > 0 && as.some((a) => !ps.some((p) => p.completed_activity === a.id) && (a.name ?? "") !== ps[0].title) ? ` · ${as.map((a) => a.name).filter(Boolean).join(", ")}` : ""}</span>}
-                    {!as.length && ps.length > 0 && <span className="note">{ps.map((p) => `${TYPE_LABEL[p.type] ?? p.type}${p.km ? ` · ${dec(p.km)} km` : ""}`).join(" + ")}</span>}
-                  </span>
-                  {st !== "riposo" && <span className={`badge ${st === "fatta" || st === "extra" ? "ok" : st === "non fatta" || st === "oggi" ? "warn" : ""}`}>{st}</span>}
-                </li>
-              );
-            })}
-          </ul>
-          {pk && nextLong && (
-            <p className={pk.warn ? "alert" : "note"} style={{ marginTop: 10 }}>
-              {pk.warn ? <Icon name="load" size={16} /> : null}
-              {`Prossimo lungo: ${nextLong.title}, ${day(nextLong.day, { weekday: "short", day: "numeric" })}. ${pk.warn ? `È ${int(pk.pct)}% più lungo della corsa più lunga degli ultimi 30 giorni (${dec(pk.longest / 1000)} km): oltre il +10% il rischio di infortunio sale, tienilo facile.` : `Entro il +10% rispetto alla corsa più lunga del mese (${dec(pk.longest / 1000)} km).`}`}
-            </p>
-          )}
-        </Card>
-
-        <Card title="Intensità" icon="heart" aside={<Info title="Facile, medio, duro"><p>Tempo nelle zone di battito Garmin, che di base sono calcolate sulla FC massima: facile = zone 1–3 (sotto circa l&apos;80% della massima, dove sta la soglia aerobica della maggior parte degli amatori), medio = zona 4, duro = zona 5.</p><p>Per chi prepara una mezza il riferimento è circa l&apos;80% del tempo facile (Seiler 2010). Il caldo alza il battito a parità di passo: in Madagascar parte del «medio» è dovuto alla temperatura, e la soluzione è rallentare i facili, non ignorarli.</p></Info>}>
-          {all4 ? (
-            <>
-              <p style={{ fontWeight: 600 }}>{int(all4.easy * 100)}% facile nelle ultime 4 settimane: {all4.verdict}.</p>
-              <div className="stack" style={{ marginTop: 12, gap: 8 }}>
-                {perWeek.map(({ w, r }) => (
-                  <div key={w} className="row" style={{ flexWrap: "nowrap", gap: 10 }}>
-                    <span className="note mono" style={{ width: 52, flex: "none" }}>{day(w, { day: "numeric", month: "short" })}</span>
-                    {r ? <div className="ibar" style={{ flex: 1 }} role="img" aria-label={`Settimana del ${day(w, { day: "numeric", month: "short" })}: ${int(r.easy * 100)}% facile, ${int(r.mid * 100)}% medio, ${int(r.hard * 100)}% duro`}>
-                      <i className="e" style={{ width: `${r.easy * 100}%` }} /><i className="m" style={{ width: `${r.mid * 100}%` }} /><i className="h" style={{ width: `${r.hard * 100}%` }} />
-                    </div> : <span className="note" style={{ flex: 1 }}>nessuna corsa con battito</span>}
-                    <span className="note mono" style={{ width: 76, textAlign: "right", flex: "none" }}>{r ? `${int(r.easy * 100)} · ${int(r.mid * 100)} · ${int(r.hard * 100)}` : ""}</span>
-                  </div>
-                ))}
-              </div>
-              <Legend items={[{ label: "Facile %", color: "var(--z2)" }, { label: "Medio %", color: "var(--z3)" }, { label: "Duro", color: "var(--z4)" }]} />
-            </>
-          ) : <p className="muted">Servono corse con il battito registrato da Garmin.</p>}
-        </Card>
-      </div>
+      <Head back={{ href: "/v3/piano", label: "Piano" }} title="Dodici settimane di volume"
+        sub={wc ? `La settimana scorsa ${dec(wc.cur, 0)} km di corsa, ${Math.abs(wc.pct) < 1 ? "in linea con" : `il ${int(Math.abs(wc.pct))}% ${wc.pct >= 0 ? "sopra" : "sotto"}`} la media delle quattro prima. Più giù le scarpe e i percorsi che ripeti.` : "Ore di attività per settimana, le scarpe e i percorsi che ripeti."} />
 
       <div className="card foldlist">
-        <details className="card more">
+        <details className="card more" open>
           <summary>Volume, ultime 12 settimane <Icon name="next" size={16} /></summary>
         <StackBars cats={weeks} stacks={stacks} fmt={(v) => dec(v, 1)} unit="h" height={140} label="Ore di attività per settimana e per tipo" catLabel={(w) => day(w, { day: "numeric", month: "short" })} highlight={11} />
         <Legend items={stacks.map((s) => ({ label: s.name, color: s.color }))} />

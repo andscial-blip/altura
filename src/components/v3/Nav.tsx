@@ -3,8 +3,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const ITEMS: { href: string; label: string; under?: string[]; d: React.ReactNode }[] = [
-  { href: "/v3", label: "Oggi", under: ["/coach", "/chiedi"], d: <path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 6v3M5.5 9.500l1.800 1.800M18.500 9.500l-1.800 1.800" /> },
-  { href: "/v3/piano", label: "Piano", under: ["/allenamento", "/piano", "/attivita", "/mappa"], d: <><path d="M6 18.500L11 12l2 2.500L18 6" /><circle cx="6" cy="18.500" r="1.600" fill="currentColor" /><circle cx="18" cy="6" r="1.600" fill="currentColor" /></> },
+  { href: "/v3", label: "Oggi", under: [], d: <path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 6v3M5.5 9.500l1.800 1.800M18.500 9.500l-1.800 1.800" /> },
+  { href: "/v3/piano", label: "Piano", under: ["/allenamento", "/piano", "/attivita", "/mappa", "/coach", "/chiedi"], d: <><path d="M6 18.500L11 12l2 2.500L18 6" /><circle cx="6" cy="18.500" r="1.600" fill="currentColor" /><circle cx="18" cy="6" r="1.600" fill="currentColor" /></> },
   { href: "/v3/progressi", label: "Progressi", under: ["/gara", "/forma", "/corpo", "/salute", "/montagna", "/analisi", "/obiettivi"], d: <path d="M3 20l6.500-11 3.500 6 2-3 6 8z" /> },
   { href: "/v3/diario", label: "Diario", under: ["/diario"], d: <path d="M7 4h11v16H7zM7 4H5v16h2M10.500 8.500h4.500M10.500 12h4.500" /> },
 ];

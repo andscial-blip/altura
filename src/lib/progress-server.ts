@@ -1,5 +1,6 @@
 import "server-only";
-import { goals, periodActs, results, splitRows } from "@/lib/queries";
+import { goals, results, splitRows, runsCtx } from "@/lib/queries";
+import { ctxChange, CTX_LABEL, monthlyEfficiency } from "@/lib/analysis";
 import { addDays, daysBetween } from "@/lib/dates";
 import { efforts, equivalent, estimates, estimateSeries, forecast, goalStatus, records, distKey, DISTS, type DistKey } from "@/lib/progress";
 
@@ -9,7 +10,7 @@ export const RACE_WINDOW = 365;
 
 /** Tutto quello che serve a Oggi e a Progressi: sforzi, stime di oggi e di 3 mesi fa, record, obiettivo in corso. */
 export async function progressData(today: string) {
-  const [rows, manual, gl, acts] = await Promise.all([splitRows(), results(), goals(true), periodActs(addDays(today, -112))]);
+  const [rows, manual, gl, ctxRows] = await Promise.all([splitRows(), results(), goals(true), runsCtx(addDays(today, -400))]);
   const list = efforts(rows, manual);
   const from = addDays(today, -WINDOW);
   const est = estimates(list, from, today);
@@ -50,21 +51,20 @@ export async function progressData(today: string) {
     // stima unica (ancorata a gare e test) per l'obiettivo e per le distanze classiche
   const fcBy = Object.fromEntries(DISTS.filter((d) => d.m >= 5000).map((d) => [d.key, forecast(list, d.m, today)])) as Partial<Record<DistKey, ReturnType<typeof forecast>>>;
   const fcGoal = goal ? forecast(list, goal.distM, today) : null;
-  // tendenza della forma: metri per battito nelle corse da 4 km in su, ultime 4 settimane contro le 12 precedenti (solo una freccia)
-  const eff = (a: (typeof acts)[number]) => (a.hr && a.time ? a.dist / ((a.time / 60) * a.hr) : null);
-  // solo corse all'aperto con GPS: sul tapis roulant (anche quando l'orologio la registra come corsa) la distanza è stimata
-  // e senza aria, caldo e vento il rapporto non è confrontabile con l'aperto
-  const runs = acts.filter((a) => ["run", "trail_run"].includes(a.sport) && a.gps && a.dist >= 4000 && eff(a));
-  const avg = (xs: number[]) => (xs.length ? xs.reduce((x, y) => x + y, 0) / xs.length : null);
-  const recent = avg(runs.filter((a) => a.day > addDays(today, -28)).map((a) => eff(a)!));
-  const before = avg(runs.filter((a) => a.day <= addDays(today, -28)).map((a) => eff(a)!));
-  const trendPct = recent && before ? (recent / before - 1) * 100 : null;
+  // tendenza della forma: una sola misura in tutta l'app, la stessa della pagina Forma. Metri per battito a parità di luogo
+  // (il caldo della costa non si confronta con l'Italia), primo contro ultimo mese con almeno due corse; vale il luogo andato meglio.
+  const months: string[] = [];
+  for (let i = 11; i >= 0; i--) { const x = new Date(today.slice(0, 7) + "-15T12:00:00Z"); x.setUTCMonth(x.getUTCMonth() - i); months.push(x.toISOString().slice(0, 7)); }
+  const changes = ctxChange(monthlyEfficiency(ctxRows, months).filter((x) => x.pts.some((q) => q.v !== null)));
+  const bestCtx = [...changes].sort((x, y) => y.pct - x.pct)[0] ?? null;
+  const trendPct = bestCtx ? bestCtx.pct : null;
   const trend = trendPct === null ? null : trendPct > 2 ? "su" : trendPct < -2 ? "giu" : "stabile";
+  const trendCtx = bestCtx ? { label: CTX_LABEL[bestCtx.ctx], from: bestCtx.from, to: bestCtx.to } : null;
   const goalFc = goal && fcGoal ? { ...fcGoal, gap: fcGoal.s - (goal.target ?? fcGoal.s), perKm: (fcGoal.s - (goal.target ?? fcGoal.s)) / (goal.distM / 1000) } : null;
   const test5k = goal?.target ? equivalent(goal.target, goal.distM, 5000) : null;
 
   // prossimo test (es. cronometro Runna) prima della gara: è lo sforzo che renderà la stima più affidabile
   const nextTest = gl.filter((g) => g.kind === "test" && g.target_date && g.target_date >= today && (!goal || g.target_date <= goal.date))
     .sort((a, b) => a.target_date!.localeCompare(b.target_date!))[0] ?? null;
-  return { list, est, past, estRace, recAll, rec90, goal, manual, from, DISTS, nextTest: nextTest ? { name: nextTest.name, date: nextTest.target_date! } : null, fcBy, goalFc, trend, trendPct, test5k };
+  return { list, est, past, estRace, recAll, rec90, goal, manual, from, DISTS, nextTest: nextTest ? { name: nextTest.name, date: nextTest.target_date! } : null, fcBy, goalFc, trend, trendPct, trendCtx, test5k };
 }

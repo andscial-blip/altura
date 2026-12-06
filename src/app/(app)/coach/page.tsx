@@ -8,7 +8,7 @@ import { syncAlerts } from "@/lib/sync-health";
 import { intensity, loadAdvice, peak } from "@/lib/training";
 import { addDays, daysBetween, monday } from "@/lib/dates";
 import { day as fday, dec, hm, int, todayLocal } from "@/lib/fmt";
-import { Hero, Info, Num } from "@/components/Head";
+import { Info, Num, Head } from "@/components/Head";
 import { Icon } from "@/components/Icon";
 
 export const dynamic = "force-dynamic";
@@ -72,31 +72,14 @@ export default async function Page() {
 
   return (
     <div className="stack-l">
-      <Hero icon="compass" level={first.level} eyebrow="Coach · il carico di questa settimana" title={firstTitle} sub={first.a}>
-        {first.why.length > 0 && <details className="why" style={{ marginTop: 12 }}><summary>Da cosa dipende <Icon name="down" size={14} /></summary><ul className="plain">{first.why.map((w) => <li key={w}>{w}</li>)}</ul></details>}
-      </Hero>
-      <section className="card qalist" aria-label="Le altre domande">
-        {rest.map((a) => (
-          <details key={a.key} className="qa" data-level={a.level}>
-            <summary>
-              <span className="qi" aria-hidden="true"><Icon name={QICON[a.key] ?? "chat"} size={20} /></span>
-              <span className="qt"><span className="q">{a.q}</span><span className="a">{a.a}</span></span>
-              <Icon name="down" size={16} />
-            </summary>
-            <div className="qd">
-              {a.why.length > 0 && <ul>{a.why.map((w) => <li key={w}>{w}</li>)}</ul>}
-              {a.href && <Link href={a.href.url} className="more">{a.href.label}<Icon name="next" size={16} /></Link>}
-            </div>
-          </details>
-        ))}
-      </section>
+      <Head back={{ href: "/v3/piano", label: "Piano" }} title={lw.length ? `${dec(lwKm, 1)} km in ${lw.length === 1 ? "una corsa" : `${lw.length} corse`}` : "Nessuna corsa la settimana scorsa"}
+        sub={`La settimana scorsa, dal ${fday(w0, { day: "numeric", month: "long" })} al ${fday(w1, { day: "numeric", month: "long" })}.`} />
       <section className="card weeksum" aria-labelledby="ws-h">
         <p className="eyebrow">{fday(w0, { day: "numeric", month: "short" })} – {fday(w1, { day: "numeric", month: "short" })}</p>
-        <h2 id="ws-h" className="q">La settimana scorsa</h2>
+        <h2 id="ws-h" className="q">I numeri</h2>
         <div className="tiles">{tiles.map((t) => <div key={t.l}><span className="l">{t.l}</span><span className="v"><Num v={t.v} unit={t.u} /></span></div>)}</div>
-        <details className="why"><summary>In parole</summary><ul>{summary.map((x) => <li key={x}>{x}</li>)}</ul></details>
+        <ul className="plain">{summary.map((x) => <li key={x}>{x}</li>)}</ul>
       </section>
-      <div className="row between"><p className="note" style={{ flex: 1, minWidth: 0 }}>Regole fisse sui tuoi dati, non un modello di intelligenza artificiale: quando un dato manca lo dice.</p><Info title="Come funziona il coach"><p>Questa prima versione usa regole fisse sui tuoi dati (recupero, carico, intensità, tendenza, obiettivo, piano Runna): non è un modello di intelligenza artificiale e non inventa valori. Quando un dato manca lo dice.</p><p>Non è un parere medico: con febbre, dolore al petto, palpitazioni o svenimenti non allenarti e senti un medico.</p></Info></div>
       <p className="note">Per una domanda libera sui tuoi dati: <Link href="/chiedi">chiedi a Claude</Link>, che legge il database di Altura dal tuo account.</p>
     </div>
   );

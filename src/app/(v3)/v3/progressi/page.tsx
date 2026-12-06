@@ -29,7 +29,8 @@ export default async function Progressi() {
     : dentro ? `In linea con l'obiettivo di ${dur(g.target)}: la differenza di ${int(Math.abs(fc.gap))} secondi è dentro il margine della stima. Mancano ${g.daysLeft} giorni.`
     : fc.gap <= 0 ? `Sei sotto il tuo obiettivo di ${dur(g.target)} anche nel caso peggiore della stima. Mancano ${g.daysLeft} giorni.`
     : `Il tuo obiettivo, ${dur(g.target)}, è ancora fuori anche dal margine migliore della stima. Mancano ${g.daysLeft} giorni.`;
-  const trend = p.trend === "su" ? "In miglioramento da quattro settimane" : p.trend === "giu" ? "In calo da quattro settimane" : p.trend === "stabile" ? "Stabile da quattro settimane" : "Metri per battito nelle corse all'aperto";
+  const trend = !p.trend || !p.trendCtx || p.trendPct === null ? "Metri per battito, a parità di luogo"
+    : `${p.trend === "su" ? "In crescita" : p.trend === "giu" ? "In calo" : "Stabile"} a parità di luogo: ${p.trendPct >= 0 ? "+" : "−"}${dec(Math.abs(p.trendPct), 1)}% da ${day(p.trendCtx.from + "-15", { month: "long" })}`;
 
   return (
     <>
@@ -59,9 +60,8 @@ export default async function Progressi() {
         <h2>Approfondisci</h2>
         {g && <Link href="/gara" className="riga"><div><p className="t">La gara</p><p className="d">{`Tra ${g.daysLeft} giorni: ritmi e tempi sulle altre distanze`}</p></div><span /><Fr /></Link>}
         <Link href="/obiettivi" className="riga"><div><p className="t">Obiettivi</p><p className="d">Gare e test in calendario</p></div><span /><Fr /></Link>
-        <Link href="/forma" className="riga"><div><p className="t">Forma</p><p className="d">{trend}{p.trendPct !== null ? `, ${p.trendPct >= 0 ? "+" : "−"}${dec(Math.abs(p.trendPct), 1)}%` : ""}</p></div><span /><Fr /></Link>
-        <Link href="/corpo" className="riga"><div><p className="t">Recupero</p><p className="d">{rhr?.value ? `Battito a riposo ${rhr.value}, sonno e variabilità` : "Sonno, variabilità e battito a riposo"}</p></div><span /><Fr /></Link>
-        <Link href="/salute" className="riga"><div><p className="t">Salute</p><p className="d">Peso, pressione e le misure di Apple Salute</p></div><span /><Fr /></Link>
+        <Link href="/forma" className="riga"><div><p className="t">Forma</p><p className="d">{trend}</p></div><span /><Fr /></Link>
+        <Link href="/corpo" className="riga"><div><p className="t">Recupero</p><p className="d">{rhr?.value ? `Battito a riposo ${rhr.value}, sonno, variabilità e tutte le misure` : "Sonno, variabilità, battito e tutte le misure"}</p></div><span /><Fr /></Link>
         <Link href="/montagna" className="riga"><div><p className="t">Montagna</p><p className="d">Salite, dislivello e tempi previsti</p></div><span /><Fr /></Link>
         <Link href="/analisi" className="riga"><div><p className="t">Analisi</p><p className="d">Confronti tra periodi e contesti</p></div><span /><Fr /></Link>
       </section>
