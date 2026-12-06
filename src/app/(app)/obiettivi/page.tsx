@@ -45,7 +45,7 @@ export default async function Page() {
   const predict = (m: number) => forecast(prog.list, m, today)?.s ?? null;
   return (
     <div className="stack-l">
-      <Head icon="target" title="Obiettivi" sub="Gare e test arrivano da Runna; volumi e dislivello li aggiungi tu. Il progresso si calcola dai dati." back={{ href: "/gara", label: "Progressi" }} />
+      <Head icon="target" title="Obiettivi" sub="Gare e test arrivano da Runna; volumi e dislivello li aggiungi tu. Il progresso si calcola dai dati." back={{ href: "/v3/progressi", label: "Progressi" }} />
       {goals.length === 0 && <div className="card"><Empty icon="target" title="Nessun obiettivo" text="Gare e test arrivano da Runna da soli; qui sotto puoi aggiungere volumi settimanali o dislivello." /></div>}
       <div className="grid g2">
         {goals.map((g) => {

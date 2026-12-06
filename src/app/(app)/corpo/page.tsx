@@ -33,7 +33,7 @@ export default async function Page() {
 
   return (
     <div className="stack-l">
-      <Hero icon="heart" back={{ href: "/gara", label: "Progressi" }} eyebrow="Recupero · rispetto alla tua norma" level={r.level} title={r.title} sub={r.advice} />
+      <Hero icon="heart" back={{ href: "/v3/progressi", label: "Progressi" }} eyebrow="Recupero · rispetto alla tua norma" level={r.level} title={r.title} sub={r.advice} />
       <div className="card">
         <ul className="signals">
           {r.signals.map((s) => (

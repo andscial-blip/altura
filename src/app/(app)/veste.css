@@ -1,0 +1,29 @@
+/*
+ * Veste nuova per le pagine di dettaglio: stessi contenuti, ma carattere, colori chiari e barra della nuova interfaccia.
+ * In tema scuro restano i colori scuri di prima; qui cambiano solo carattere e forme.
+ */
+:root:has(.veste) { --font: var(--font-v3), system-ui, sans-serif; --display: var(--font-v3), system-ui, sans-serif; --mono: var(--font-v3), system-ui, sans-serif; }
+@media (prefers-color-scheme: light) {
+  :root:has(.veste):not([data-theme="dark"]) { --bg: #F4F6F1; --surface: #FCFDFA; --surface-2: #E9EEE6; --ink: #14273D; --ink-2: #2C4257; --muted: #3F5368; --line: #D5DDD6; --accent: #1F6B5C; --sun: #F2CF4A; --night: #14273D; --run: #2F8573; --aqua: #2F8573; --band: #DDF0EC; --shadow: none; }
+}
+:root[data-theme="light"]:has(.veste) { --bg: #F4F6F1; --surface: #FCFDFA; --surface-2: #E9EEE6; --ink: #14273D; --ink-2: #2C4257; --muted: #3F5368; --line: #D5DDD6; --accent: #1F6B5C; --sun: #F2CF4A; --night: #14273D; --run: #2F8573; --aqua: #2F8573; --band: #DDF0EC; --shadow: none; }
+.veste.shell { display: block; --m: 20px; --inchiostro: var(--ink); --testo: var(--muted); --foglio: var(--surface); --abete: var(--accent); }
+.veste .v3-top { max-width: 1240px; margin: 0 auto; color: var(--ink); }
+.veste main.page { padding: 12px 20px calc(120px + env(safe-area-inset-bottom)); font-size: 16px; }
+@media (max-width: 350px) { .veste main.page { padding-left: 16px; padding-right: 16px; } .veste.shell { --m: 16px; } }
+/* titoli: frase normale, Bricolage stretto e pesante, mai maiuscolo */
+.veste h1, .veste .dayh, .veste .wm, .veste .day-h, .veste .qa .q, .veste .hero-h, .veste .weeksum .q, .veste .goal h2, .veste .todaycard h2, .veste .head.band-dark h1 { text-transform: none; font-stretch: 86%; font-weight: 720; letter-spacing: -0.02em; }
+.veste h2 { letter-spacing: -0.01em; }
+.veste .eyebrow, .veste .wd small, .veste .wkb .l, .veste .wklist .d small, .veste .goalhead .count .nv .u { text-transform: none; letter-spacing: 0; }
+/* numeri in evidenza: cifre strette e tabellari */
+.veste .nv .dg, .veste .ring .rn, .veste .cmp b, .veste .infl .v, .veste .goalhead .count, .veste .goalnums .v, .veste .vitals .v, .veste .ck-done .dot, .veste .weeksum .tiles .v, .veste .wklist .d b, .veste .mono { font-stretch: 76%; font-weight: 700; font-variant-numeric: tabular-nums; }
+.veste .card { border-radius: 22px; box-shadow: none; }
+/* testata: niente fascia colorata né secondo marchio, solo riga, titolo e numeri come nelle schermate nuove */
+.veste .band-dark .topbar { display: none; }
+.veste .band-dark, .veste .head.band-dark { background: none; margin: 0 0 4px; padding: 0 0 8px; border: 0; border-radius: 0; box-shadow: none; }
+.veste .band-dark .hero-h.big, .veste .hero-h { font-size: 34px; line-height: 1.05; }
+.veste .band-dark .eyebrow { color: var(--muted); font-weight: 400; font-size: 14px; }
+.veste .band-dark .hero-s { font-size: 16px; color: var(--muted); }
+.veste .v3-top a { color: var(--ink); }
+.veste .v3-top { padding-left: 20px; padding-right: 20px; }
+.veste a.back { color: var(--ink); }

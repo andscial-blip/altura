@@ -29,7 +29,7 @@ export default async function Page() {
 
   return (
     <div className="stack-l">
-      <Head icon="mountain" title="Montagna" back={{ href: "/gara", label: "Progressi" }} sub="Escursioni, camminate e trail: fatica reale, salite e tempi dei percorsi." />
+      <Head icon="mountain" title="Montagna" back={{ href: "/v3/progressi", label: "Progressi" }} sub="Escursioni, camminate e trail: fatica reale, salite e tempi dei percorsi." />
       {last ? (
         <div className="card"><Verdict level="na" sub={`${year.length} uscite negli ultimi 12 mesi${bestVam ? ` · miglior VAM recente ${int(bestVam)} m/h` : ""}.`}>
           Ultima: {last.name ?? SPORT[last.sport]}, {day(last.day, { day: "numeric", month: "short" })}: {dec(last.eff, 0)} km-sforzo, per te un&apos;uscita {level(last.eff)}.

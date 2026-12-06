@@ -2,11 +2,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const ITEMS: { href: string; label: string; d: React.ReactNode }[] = [
-  { href: "/v3", label: "Oggi", d: <path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 6v3M5.5 9.500l1.800 1.800M18.500 9.500l-1.800 1.800" /> },
-  { href: "/v3/piano", label: "Piano", d: <><path d="M6 18.500L11 12l2 2.500L18 6" /><circle cx="6" cy="18.500" r="1.600" fill="currentColor" /><circle cx="18" cy="6" r="1.600" fill="currentColor" /></> },
-  { href: "/v3/progressi", label: "Progressi", d: <path d="M3 20l6.500-11 3.500 6 2-3 6 8z" /> },
-  { href: "/v3/diario", label: "Diario", d: <path d="M7 4h11v16H7zM7 4H5v16h2M10.500 8.500h4.500M10.500 12h4.500" /> },
+const ITEMS: { href: string; label: string; under?: string[]; d: React.ReactNode }[] = [
+  { href: "/v3", label: "Oggi", under: ["/coach", "/chiedi"], d: <path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 6v3M5.5 9.500l1.800 1.800M18.500 9.500l-1.800 1.800" /> },
+  { href: "/v3/piano", label: "Piano", under: ["/allenamento", "/piano", "/attivita", "/mappa"], d: <><path d="M6 18.500L11 12l2 2.500L18 6" /><circle cx="6" cy="18.500" r="1.600" fill="currentColor" /><circle cx="18" cy="6" r="1.600" fill="currentColor" /></> },
+  { href: "/v3/progressi", label: "Progressi", under: ["/gara", "/forma", "/corpo", "/salute", "/montagna", "/analisi", "/obiettivi"], d: <path d="M3 20l6.500-11 3.500 6 2-3 6 8z" /> },
+  { href: "/v3/diario", label: "Diario", under: ["/diario"], d: <path d="M7 4h11v16H7zM7 4H5v16h2M10.500 8.500h4.500M10.500 12h4.500" /> },
 ];
 
 /** Barra in basso su telefono, in alto accanto al marchio su schermi larghi. */
@@ -15,7 +15,7 @@ export function V3Nav() {
   return (
     <nav className="v3-nav" aria-label="Sezioni">
       {ITEMS.map((i) => {
-        const on = i.href === "/v3" ? path === "/v3" : path.startsWith(i.href);
+        const on = (i.href === "/v3" ? path === "/v3" : path.startsWith(i.href)) || (i.under ?? []).some((u) => path === u || path.startsWith(u + "/"));
         return (
           <Link key={i.href} href={i.href} aria-current={on ? "page" : undefined} prefetch>
             <span className="b"><svg className="v3-i" viewBox="0 0 24 24" aria-hidden="true">{i.d}</svg></span>{i.label}

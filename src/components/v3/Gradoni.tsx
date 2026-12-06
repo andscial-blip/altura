@@ -32,7 +32,7 @@ export function Gradoni({ blocks }: { blocks: Block[] }) {
     return (
       <g key={i}>
         <rect x={x0} y={B - h} width={w} height={h} rx="8" fill={fill[b.level]} />
-        <text className="et n" x={inside ? (w >= 120 ? x0 + 14 : x0 + w / 2) : x0 + w / 2} y={inside ? B - h / 2 + 5 : B - h - 8} textAnchor={inside && w >= 120 ? "start" : "middle"} style={inside && dark ? { fill: "#FCFDFA" } : undefined}>{b.label}</text>
+        <text className="et n" x={inside ? (w >= 120 ? x0 + 14 : x0 + w / 2) : x0 + w / 2} y={inside ? B - h / 2 + 5 : B - h - 8} textAnchor={inside && w >= 120 ? "start" : "middle"} style={inside ? { fill: dark ? "#FCFDFA" : "#14273D" } : undefined}>{b.label}</text>
         {w >= 34 && <text className="et f" x={x0 + w / 2} y={B + 20} textAnchor="middle">{kmTxt(b.km)} km</text>}
       </g>
     );

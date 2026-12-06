@@ -54,16 +54,16 @@
 .v3 .riga .t { font-weight: 600; font-size: 17px; text-wrap: balance; } .v3 .riga .d { font-size: 14px; color: var(--testo); margin: 0; }
 .v3 .riga .v { font-size: 24px; white-space: nowrap; text-align: right; }
 .v3 .fr { width: 18px; height: 18px; fill: none; stroke: var(--testo); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.v3-nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 560px; background: var(--foglio, #FCFDFA); border-top: 1px solid #D5DDD6; display: grid; grid-template-columns: repeat(4, 1fr); padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); z-index: 5; }
-.v3-nav a { display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 12.5px; color: #3F5368; min-height: 52px; }
+.v3-nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 560px; background: var(--nav-bg, #FCFDFA); border-top: 1px solid var(--nav-line, #D5DDD6); display: grid; grid-template-columns: repeat(4, 1fr); padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); z-index: 5; }
+.v3-nav a { display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 12.5px; color: var(--nav-fg, #3F5368); min-height: 52px; }
 .v3-nav a .b { width: 56px; height: 30px; border-radius: 15px; display: grid; place-items: center; }
-.v3-nav a[aria-current="page"] { color: #14273D; font-weight: 700; } .v3-nav a[aria-current="page"] .b { background: #BFE3DC; }
+.v3-nav a[aria-current="page"] { color: var(--nav-on, #14273D); font-weight: 700; } .v3-nav a[aria-current="page"] .b { background: var(--nav-pill, #BFE3DC); }
 @media (max-width: 350px) { .v3 h1 { font-size: 31px; } .v3 { --m: 16px; } .v3 .scala { gap: 6px; } }
 /* Piano: la settimana come linea di marcia */
 .v3 .marcia { list-style: none; margin: 28px var(--m) 0; }
-.v3 .marcia li { display: grid; grid-template-columns: 20px 1fr auto; column-gap: 16px; align-items: center; padding: 0 0 20px; position: relative; }
+.v3 .marcia li { display: grid; grid-template-columns: 20px 1fr auto; column-gap: 14px; align-items: center; padding: 0 12px 20px; position: relative; }
 .v3 .marcia li:last-child { padding-bottom: 0; }
-.v3 .marcia li:not(:last-child)::after { content: ""; position: absolute; left: 9px; top: 26px; bottom: -2px; width: 2px; background: var(--inchiostro); border-radius: 1px; }
+.v3 .marcia li:not(:last-child)::after { content: ""; position: absolute; left: 21px; top: 26px; bottom: -2px; width: 2px; background: var(--inchiostro); border-radius: 1px; }
 .v3 .marcia .p { width: 20px; height: 20px; border-radius: 10px; border: 2px solid var(--inchiostro); background: var(--carta); position: relative; align-self: start; margin-top: 4px; }
 .v3 .marcia li.f .p { background: var(--abete); border-color: var(--abete); }
 .v3 .marcia li.f .p::after { content: ""; position: absolute; left: 5px; top: 2px; width: 5px; height: 9px; border: solid var(--foglio); border-width: 0 2px 2px 0; transform: rotate(40deg); }
@@ -75,7 +75,7 @@
 .v3 .marcia .k { font-size: 24px; line-height: 1.2; text-align: right; white-space: nowrap; }
 .v3 .marcia li.x .k { color: var(--testo); font-weight: 500; }
 .v3 .marcia a { display: block; }
-.v3 .marcia li.o { background: var(--sole-2); margin: 0 -8px 20px; padding: 14px 8px; border-radius: 18px; }
+.v3 .marcia li.o { background: var(--sole-2); margin: 0 0 20px; padding: 14px 12px; border-radius: 18px; }
 .v3 .marcia li.o:last-child { margin-bottom: 0; }
 .v3 .marcia li.o::after { display: none; }
 .v3 .marcia li.o:not(.f) .p { background: var(--sole); }
@@ -110,3 +110,18 @@
 .v3 .secondo { width: 100%; height: 48px; border-radius: 24px; border: 1.5px solid var(--inchiostro); background: transparent; color: var(--inchiostro); font: inherit; font-weight: 650; font-size: 16px; margin-top: 12px; cursor: pointer; }
 .v3 .fine { font-size: 13.5px; color: var(--testo); text-align: center; margin-top: 12px; text-wrap: balance; }
 .v3 .riga .v .u { font-size: 0.55em; }
+/* tema scuro: stessi ruoli dei colori, su fondo notte */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):has(.v3) body { background: #0E1926; }
+  :root:not([data-theme="light"]) .v3 { --carta: #0E1926; --foglio: #1B2D40; --inchiostro: #E9EEF3; --testo: #A9B4C2; --abete: #8CCFC0; --acqua: #2C5F5A; --acqua-2: #17343A; --lilla: #4A4480; --lilla-2: #262848; --sole: #F2CF4A; --sole-2: #3A3520; --filo: #33475C; }
+  :root:not([data-theme="light"]) { --nav-bg: #132132; --nav-line: #2A3D52; --nav-fg: #A9B4C2; --nav-on: #E9EEF3; --nav-pill: #2C5F5A; }
+  :root:not([data-theme="light"]) .v3 .stato, :root:not([data-theme="light"]) .v3 .marcia li.o:not(.f) .p { color: #14273D; }
+  :root:not([data-theme="light"]) .v3 .campo.notte { background: #1B2D40; color: #E9EEF3; }
+  :root:not([data-theme="light"]) .v3 .giorni .g[aria-current="date"] small { color: #3F5368; }
+}
+:root[data-theme="dark"]:has(.v3) body { background: #0E1926; }
+:root[data-theme="dark"] .v3 { --carta: #0E1926; --foglio: #1B2D40; --inchiostro: #E9EEF3; --testo: #A9B4C2; --abete: #8CCFC0; --acqua: #2C5F5A; --acqua-2: #17343A; --lilla: #4A4480; --lilla-2: #262848; --sole: #F2CF4A; --sole-2: #3A3520; --filo: #33475C; }
+:root[data-theme="dark"] { --nav-bg: #132132; --nav-line: #2A3D52; --nav-fg: #A9B4C2; --nav-on: #E9EEF3; --nav-pill: #2C5F5A; }
+:root[data-theme="dark"] .v3 .stato { color: #14273D; }
+:root[data-theme="dark"] .v3 .campo.notte { background: #1B2D40; color: #E9EEF3; }
+:root[data-theme="dark"] .v3 .giorni .g[aria-current="date"] small { color: #3F5368; }
