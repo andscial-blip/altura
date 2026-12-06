@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { pushConfigured, sendAll } from "@/lib/push";
 
+export const preferredRegion = "dub1";
+
 export const dynamic = "force-dynamic";
 /** Invia una notifica di prova a tutti i dispositivi abbonati. Richiede la sessione (vedi proxy). */
 export async function POST() {

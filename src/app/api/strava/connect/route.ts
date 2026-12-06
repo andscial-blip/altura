@@ -3,6 +3,8 @@ import { randomBytes } from "node:crypto";
 import { sign } from "@/lib/session";
 import { authorizeUrl, stravaConfigured } from "@/lib/strava";
 
+export const preferredRegion = "dub1";
+
 export const dynamic = "force-dynamic";
 
 /** Avvia l'autorizzazione Strava (serve la sessione: controllata dal proxy). */

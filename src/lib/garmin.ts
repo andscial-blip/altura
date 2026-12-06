@@ -62,7 +62,7 @@ const RELAY_EVERY_MS = 10 * 60_000;
  */
 export async function relayExchange(): Promise<RelayResult> {
   const last = await getSetting<RelayResult>("garmin_relay");
-  if (last && Date.now() - last.at < RELAY_EVERY_MS) return last;
+  if (last && last.region === (process.env.VERCEL_REGION ?? "locale") && Date.now() - last.at < RELAY_EVERY_MS) return last;
   if (!cleanKey()) return { ok: false, status: 0, region: process.env.VERCEL_REGION ?? "locale", at: Date.now() };
   const r = await exchange();
   const out = { ok: r.status === 200, status: r.status, region: process.env.VERCEL_REGION ?? "locale", at: Date.now() };

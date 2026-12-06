@@ -4,6 +4,8 @@ import { q } from "@/lib/db";
 import { CHALLENGE_COOKIE, sign } from "@/lib/session";
 import { rp } from "@/lib/webauthn";
 
+export const preferredRegion = "dub1";
+
 export async function POST(req: NextRequest) {
   const { rpID } = rp(req);
   const creds = await q<{ id: string; transports: string[] | null }>("select id, transports from sport.passkeys");

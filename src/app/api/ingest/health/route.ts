@@ -6,6 +6,8 @@ import { sha256 } from "@/lib/session";
 import { HealthPayload, SeriesPayload, flatToSeries, fromSeries, samplesToDaily, workoutNorm } from "@/lib/apple";
 import { finishRun, sanitize, startRun, upsertActivity, upsertDaily } from "@/lib/ingest";
 
+export const preferredRegion = "dub1";
+
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 const MAX_BYTES = 4 * 1024 * 1024;

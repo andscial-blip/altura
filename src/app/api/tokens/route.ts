@@ -3,6 +3,8 @@ import { randomBytes } from "node:crypto";
 import { q } from "@/lib/db";
 import { sha256 } from "@/lib/session";
 
+export const preferredRegion = "dub1";
+
 export const dynamic = "force-dynamic";
 
 export async function GET() {

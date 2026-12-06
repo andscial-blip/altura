@@ -2,6 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { syncAll } from "@/lib/sync";
 import { invalidate } from "@/lib/cache";
 
+export const preferredRegion = "dub1";
+
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 

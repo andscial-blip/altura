@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { one } from "@/lib/db";
 
+export const preferredRegion = "dub1";
+
 export const dynamic = "force-dynamic";
 
 /** Stato tecnico pubblico: nessun dato personale, nessun valore di configurazione (solo se è presente). */

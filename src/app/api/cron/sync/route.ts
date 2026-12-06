@@ -4,6 +4,8 @@ import { syncAll } from "@/lib/sync";
 import { invalidate } from "@/lib/cache";
 import { sendDaily } from "@/lib/push";
 
+export const preferredRegion = "dub1";
+
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
