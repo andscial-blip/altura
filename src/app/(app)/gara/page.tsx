@@ -49,9 +49,9 @@ export default async function Page() {
         <div className="pad">
           <Link href="/v3/progressi" className="indietro"><svg className="v3-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6l-6 6 6 6" /></svg>Progressi</Link>
           <p className="data">{g ? `${g.name.replace(/ half marathon| mezza maratona/i, "")}, ${day(g.date, { day: "numeric", month: "long", year: "numeric" })}` : "La gara"}</p>
-          <h1>{!g ? "Nessuna gara in programma." : g.target ? `Per ${dur(g.target)} servono ${paceS(g.target / (g.distM / 1000))} al km.` : fc ? `Oggi vali circa ${dur(Math.round(fc.s / 10) * 10)}.` : "Serve un test."}</h1>
+          <h1>{!g ? "Nessuna gara in programma." : g.target ? `Per ${dur(g.target)} servono ${paceS(g.target / (g.distM / 1000))} al km.` : fc ? `${fc.ageDays > 84 ? `A ${day(fc.anchor.day, { month: "long" })} valevi` : "Oggi vali circa"} ${dur(Math.round(fc.s / 10) * 10)}.` : "Serve un test."}</h1>
           <p className="perche">{!g ? "Le gare arrivano da Runna; puoi aggiungerne una negli obiettivi."
-            : fc ? (g.target ? `Oggi vali circa ${dur(Math.round(fc.s / 10) * 10)}, cioè ${paceS(fc.s / (g.distM / 1000))} al km: ${Math.abs(fc.perKm) < 1.5 ? "in pratica lo stesso ritmo" : `${int(Math.abs(fc.perKm))} secondi al km ${fc.perKm > 0 ? "da trovare" : "di margine"}`}.` : `Mancano ${g.daysLeft} giorni.`)
+            : fc ? (g.target ? `${fc.ageDays > 84 ? `A ${day(fc.anchor.day, { month: "long" })} valevi` : "Oggi vali circa"} ${dur(Math.round(fc.s / 10) * 10)}, cioè ${paceS(fc.s / (g.distM / 1000))} al km: ${Math.abs(fc.perKm) < 1.5 ? "in pratica lo stesso ritmo" : `${int(Math.abs(fc.perKm))} secondi al km ${fc.perKm > 0 ? "da trovare" : "di margine"}`}.` : `Mancano ${g.daysLeft} giorni.`)
             : "Serve una gara o un test recente per stimare il tempo."}</p>
         </div>
         {g && (

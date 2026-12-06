@@ -58,6 +58,7 @@ export default async function Piano() {
         {why.length > 0 && <p className="perche">{why.join(" ")}</p>}
       </div>
 
+      <div className="colonne"><div className="ca">
       <ol className="marcia">
         {giorni.map(({ d, p, a }) => {
           const oggi = d === today, lab = oggi ? `Oggi, ${day(d, { weekday: "long", day: "numeric" })}` : cap(day(d, { weekday: "long", day: "numeric" }));
@@ -85,10 +86,11 @@ export default async function Piano() {
         })}
       </ol>
 
+      </div><div className="cb">
       {z && (
         <section className="sez">
-          <h2>{z.easy >= 0.75 ? "I facili li corri facili" : z.ok ? "I facili sono un po' veloci" : "Troppo tempo sopra il facile"}</h2>
-          <p className="d">Nelle ultime quattro settimane il {int(z.easy * 100)}% del tempo a battito facile{z.easy >= 0.75 ? ": la proporzione giusta." : ". Il riferimento è circa 80%: rallenta le corse facili."}</p>
+          <h2>{z.easy >= 0.8 ? "I facili li corri facili" : z.ok ? "I facili sono un po' veloci" : "Troppo tempo sopra il facile"}</h2>
+          <p className="d">Nelle ultime quattro settimane il {int(z.easy * 100)}% del tempo a battito facile{z.easy >= 0.8 ? ", in linea con il riferimento dell'80%." : ". Il riferimento è circa 80%: rallenta le corse facili."} La zona 3 conta per metà.</p>
           <div className="ritmo" role="img" aria-label={`Facile ${int(z.easy * 100)}%, medio ${int(z.mid * 100)}%, forte ${int(z.hard * 100)}%`}>
             {z.easy > 0.005 && <i style={{ flex: z.easy, background: "#5DB3A1" }} />}{z.mid > 0.005 && <i style={{ flex: z.mid, background: "var(--abete)" }} />}{z.hard > 0.005 && <i style={{ flex: z.hard, background: "var(--inchiostro)" }} />}
           </div>
@@ -102,6 +104,7 @@ export default async function Piano() {
         )}
         <Link href="/attivita" className="riga"><div><p className="t">Storico</p><p className="d">Tutte le uscite, la settimana scorsa, dodici settimane, mappa</p></div><span /><Fr /></Link>
       </section>
+      </div></div>
     </>
   );
 }

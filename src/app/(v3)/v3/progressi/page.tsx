@@ -23,11 +23,11 @@ export default async function Progressi() {
   const hist = g ? ends.map((d) => { const f = forecast(p.list, g.distM, d); return f ? { d, v: Math.round(f.s) } : null; }).filter((x): x is { d: string; v: number } => x !== null) : [];
   const serie = fc && new Set([...hist.map((x) => x.v), Math.round(fc.s)]).size >= 2 ? hist : [];
   const dentro = fc && g?.target ? g.target >= fc.lo && g.target <= fc.hi : false;
-  const headline = !g ? "Nessuna gara in programma." : fc ? `Oggi vali circa ${dur(r10(fc.s))}.` : "Manca un tempo di riferimento.";
+  const headline = !g ? "Nessuna gara in programma." : fc ? (fc.ageDays > 84 ? `A ${day(fc.anchor.day, { month: "long" })} valevi ${dur(r10(fc.s))}.` : `Oggi vali circa ${dur(r10(fc.s))}.`) : "Manca un tempo di riferimento.";
   const why = !g ? "Le gare arrivano da Runna; puoi aggiungerne una negli obiettivi."
     : !fc ? "Serve una gara o un test recente per stimare il tempo."
     : !g.target ? `Mancano ${g.daysLeft} giorni.`
-    : dentro ? `In linea con l'obiettivo di ${dur(g.target)}: la differenza di ${int(Math.abs(r10(fc.s) - g.target))} secondi è dentro il margine della stima. Mancano ${g.daysLeft} giorni.`
+    : dentro ? `Da allora non c'è un tempo più recente. `.repeat(fc.ageDays > 84 ? 1 : 0) + `In linea con l'obiettivo di ${dur(g.target)}: la differenza di ${int(Math.abs(r10(fc.s) - g.target))} secondi è dentro il margine della stima. Mancano ${g.daysLeft} giorni.`
     : fc.gap <= 0 ? `Sei sotto il tuo obiettivo di ${dur(g.target)} anche nel caso peggiore della stima. Mancano ${g.daysLeft} giorni.`
     : `Il tuo obiettivo, ${dur(g.target)}, è ancora fuori anche dal margine migliore della stima. Mancano ${g.daysLeft} giorni.`;
   const trend = !p.trend || !p.trendCtx || p.trendPct === null ? "Metri per battito, a parità di luogo"
@@ -42,11 +42,12 @@ export default async function Progressi() {
         <p className="perche">{why}</p>
       </div>
 
+      <div className="colonne"><div className="ca">
       {g && fc && (
         <section className="campo">
           <h2>La stima, {serie.length ? `da ${day(serie[0].d, { month: "long" })} ` : "da oggi "}alla gara</h2>
           <Cono series={serie} today={today} race={g.date} now={fc.s} lo={fc.lo} hi={fc.hi} target={g.target} fromLabel={serie.length ? day(serie[0].d, { month: "long" }) : ""} raceLabel={day(g.date, { day: "numeric", month: "long" })} />
-          <p className="nota">Il ventaglio è il margine della stima, non una previsione di miglioramento{g.target ? `; la linea a puntini è l'obiettivo, ${dur(g.target)}` : ""}. Si basa su {fc.anchor.name ?? "l'ultimo tempo di riferimento"} di {fc.ageDays} giorni fa.</p>
+          <p className="nota">La fascia è il margine della stima, non una previsione di miglioramento{g.target ? `; la linea a puntini è l'obiettivo, ${dur(g.target)}` : ""}. Si basa su {fc.anchor.name ?? "l'ultimo tempo di riferimento"} di {fc.ageDays} giorni fa{fc.ageDays > 84 ? ": è vecchio, una gara o un test recente restringono il margine" : ""}.</p>
         </section>
       )}
 
@@ -57,6 +58,7 @@ export default async function Progressi() {
         </section>
       )}
 
+      </div><div className="cb">
       <section className="sez">
         <h2>Approfondisci</h2>
         <div className="tessere">
@@ -68,6 +70,7 @@ export default async function Progressi() {
         <Link href="/montagna" className="riga"><div><p className="t">Montagna</p><p className="d">Salite, dislivello e tempi previsti</p></div><span /><Fr /></Link>
         <Link href="/analisi" className="riga"><div><p className="t">Analisi</p><p className="d">Confronti tra periodi e contesti</p></div><span /><Fr /></Link>
       </section>
+      </div></div>
     </>
   );
 }

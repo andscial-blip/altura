@@ -98,10 +98,10 @@ export default async function Page() {
         </Card>
 
         <Card title="Periodi a confronto" icon="calendar">
-          <div className="cmp" role="table" aria-label="Confronto tra periodi">
-            <div role="row" className="cmp-h"><span role="columnheader" /><span role="columnheader">{P[0].k}</span><span role="columnheader">{P[1].k}</span><span role="columnheader">{P[2].k}</span></div>
+          <div className={yearAgoEmpty ? "cmp due" : "cmp"} role="table" aria-label="Confronto tra periodi">
+            <div role="row" className="cmp-h"><span role="columnheader" /><span role="columnheader">{P[0].k}</span><span role="columnheader">{P[1].k}</span>{!yearAgoEmpty && <span role="columnheader">{P[2].k}</span>}</div>
             {cmpRows.map((r) => (
-              <div role="row" key={r.l}><span role="rowheader">{r.l}</span><b role="cell">{r.f(P[0].p)}</b><span role="cell">{r.f(P[1].p)}</span><span role="cell">{yearAgoEmpty ? "–" : r.f(P[2].p)}</span></div>
+              <div role="row" key={r.l}><span role="rowheader">{r.l}</span><b role="cell">{r.f(P[0].p)}</b><span role="cell">{r.f(P[1].p)}</span>{!yearAgoEmpty && <span role="cell">{r.f(P[2].p)}</span>}</div>
             ))}
           </div>
           {yearAgoEmpty && <p className="note" style={{ marginTop: 8 }}>Un anno fa non ci sono dati registrati in Altura.</p>}

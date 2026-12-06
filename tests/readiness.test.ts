@@ -29,10 +29,12 @@ describe("semaforo del recupero", () => {
     expect(r.signals[1].state).toBe("ok");
     expect(r.signals[1].text).toContain("d'occhio");
   });
-  it("due segnali: rosso; con il caldo diventa giallo", () => {
+  it("due segnali: rosso; solo il viaggio lo abbassa a giallo, il caldo no", () => {
     const i = { ...base, hrv: days(10, (k) => (k >= 8 ? 25 : 50)), rhr: days(35, () => 55), sleep: days(5, () => 5 * 3600), feel: 4 };
     expect(readiness({ ...i, context: [] }).level).toBe("rosso");
-    const h = readiness({ ...i, context: ["caldo"] });
+    expect(readiness({ ...i, context: ["caldo"] }).level).toBe("rosso");
+    expect(readiness({ ...i, context: ["alcol"] }).level).toBe("rosso");
+    const h = readiness({ ...i, context: ["viaggio"] });
     expect(h.level).toBe("giallo");
     expect(h.softened).toBe(true);
   });
@@ -60,26 +62,26 @@ describe("stima di gara unica", () => {
     expect(f.anchor.id).toBe("sanremo");
     expect(f.anchor.key).toBe("hm");
     expect(Math.round(f.s)).toBe(5787);
-    expect(f.confidence).toBe("media");
-    expect(f.pct).toBeGreaterThan(2);
-    expect(f.pct).toBeLessThan(2.6);
+    expect(f.confidence).toBe("bassa");   // riferimento più vecchio di 12 settimane
+    expect(f.pct).toBeGreaterThan(3);
+    expect(f.pct).toBeLessThanOrEqual(6);
     expect(f.lo).toBeLessThan(f.s);
   });
   it("niente gare: nessuna stima (gli allenamenti non bastano)", () => {
     expect(forecast(efforts([row("a", "2026-10-08", 1424, null, null, false)], []), 21097.5, T)).toBeNull();
   });
   it("5 km equivalente all'obiettivo", () => {
-    expect(Math.round(equivalent(5697, 21097.5, 5000))).toBe(Math.round(5697 * (5000 / 21097.5) ** 1.06));
+    expect(Math.round(equivalent(5697, 21097.5, 5000))).toBe(Math.round(5697 * (5000 / 21097.5) ** 1.08));   // verso il corto, esponente più severo
   });
 });
 
 describe("allenamento", () => {
   it("intensità 80/20", () => {
     const r = intensity([{ day: T, z: [600, 3000, 300, 300, 0] }])!;
-    expect(Math.round(r.easy * 100)).toBe(93);   // Z1–Z3 = facile
+    expect(Math.round(r.easy * 100)).toBe(89);   // Z1, Z2 e metà della Z3
     expect(r.ok).toBe(true);
     const hot = intensity([{ day: T, z: [0, 70, 350, 240, 60] }])!;   // le ultime 4 settimane reali: molto Z4
-    expect(Math.round(hot.easy * 100)).toBe(58);
+    expect(Math.round(hot.easy * 100)).toBe(34);
     expect(hot.ok).toBe(false);
     expect(intensity([{ day: T, z: [100, 100, 100, 0, 0] }])).toBeNull();
   });

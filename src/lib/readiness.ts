@@ -4,8 +4,8 @@
  * - battito a riposo: almeno +5 bpm sulla media dei 30 giorni per 2 giorni, oppure +5 insieme all'HRV bassa;
  * - sonno: ultima notte sotto le 6 ore (la durata, non le fasi né il punteggio);
  * - come ti senti: 1 o 2 su 5 vale quanto un segnale misurato (Saw 2016).
- * 0 segnali verde, 1 giallo, 2 o più rosso. Il contesto (caldo, viaggio, alcol) abbassa il rosso a giallo:
- * quei fattori alzano il battito e abbassano l'HRV senza vera fatica. Febbre: sempre rosso, niente allenamento.
+ * 0 segnali verde, 1 giallo, 2 o più rosso. Solo il viaggio abbassa il rosso a giallo: sposta battito e HRV senza vera fatica.
+ * Caldo e alcol sono stress reali e non attenuano nulla. Febbre: sempre rosso, niente allenamento.
  * Funzione pura, testata in tests/readiness.test.ts.
  */
 export type DayVal = { day: string; value: number };
@@ -74,7 +74,8 @@ export function readiness(i: {
   const warn = signals.filter((x) => x.state === "warn").length;
   const known = signals.filter((x) => x.state !== "na").length;
   const sick = i.context.includes("febbre") || i.context.includes("malattia");
-  const mitig = i.context.some((c) => c === "caldo" || c === "viaggio" || c === "alcol");
+  // solo il viaggio spiega i segnali senza essere fatica: caldo e alcol sono stress veri e lasciano il rosso
+  const mitig = i.context.includes("viaggio");
   let level: Level = known === 0 ? "na" : warn === 0 ? "verde" : warn === 1 ? "giallo" : "rosso";
   let softened = false;
   if (level === "rosso" && mitig && !sick) { level = "giallo"; softened = true; }

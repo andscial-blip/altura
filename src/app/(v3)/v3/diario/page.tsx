@@ -68,12 +68,13 @@ export default async function Diario({ searchParams }: { searchParams: Promise<{
         {why && <p className="perche">{why}</p>}
       </div>
 
+      <div className="colonne"><div className="ca">
       <nav className="giorni" aria-label="Giorni della settimana">
         <Link href={`/v3/diario?g=${addDays(mon, -1)}`} className="fz" aria-label="Settimana precedente"><Ar back /></Link>
         {days.map((x) => {
           const kmDay = weekActs.filter((a) => a.day === x).reduce((t, a) => t + a.dist, 0) / 1000, has = weekActs.some((a) => a.day === x);
           const label = `${fday(x, { weekday: "long", day: "numeric", month: "long" })}${has ? `, ${kmDay >= 0.5 ? `${dec(kmDay, 1)} km` : "con attività"}` : ""}`;
-          const inner = <><small aria-hidden="true">{fday(x, { weekday: "narrow" })}</small><b className="num" aria-hidden="true">{Number(x.slice(8))}</b><i className={has ? "on" : undefined} style={has ? { height: `${Math.round(4 + 12 * Math.min(1, kmDay / maxKm))}px` } : undefined} aria-hidden="true" /></>;
+          const inner = <><small aria-hidden="true">{fday(x, { weekday: "narrow" })}</small><b className="num" aria-hidden="true">{Number(x.slice(8))}</b><i className={has ? "on" : undefined} style={has ? { height: `${Math.round(4 + 20 * Math.min(1, kmDay / maxKm))}px` } : undefined} aria-hidden="true" /></>;
           return x > today ? <span key={x} className="g fut" aria-label={label}>{inner}</span>
             : <Link key={x} href={`/v3/diario?g=${x}`} className="g" aria-current={x === d ? "date" : undefined} aria-label={label} scroll={false}>{inner}</Link>;
         })}
@@ -102,12 +103,13 @@ export default async function Diario({ searchParams }: { searchParams: Promise<{
         </section>
       )}
 
+      </div><div className="cb">
       <section className="sez">
         <h2>{d === today && !staleG ? "Come stai" : "Come stavi"}</h2>
         {staleG && <p className="d">Garmin è fermo{staleG.since ? ` dal ${staleG.since}` : ""}: i valori qui sotto sono gli ultimi arrivati.</p>}
         {d === today ? (
           <form action={saveCheckin} className="senti dentro">
-            <div className="scala">{[1, 2, 3, 4, 5].map((n) => <button key={n} name="feel" value={n} aria-pressed={ck?.feel === n} aria-label={`${n} su 5`} className="num">{n}</button>)}</div>
+            <div className="scala" role="group" aria-label="Come ti senti, da 1 a pezzi a 5 in forma">{[1, 2, 3, 4, 5].map((n) => <button key={n} name="feel" value={n} aria-pressed={ck?.feel === n} aria-label={`${n} su 5${n === 1 ? ", a pezzi" : n === 5 ? ", in forma" : ""}`} className="num">{n}</button>)}</div>
             <div className="scala-l"><span>a pezzi</span><span>in forma</span></div>
             <p className="d">{ck?.feel ? `Hai risposto ${ck.feel} su 5. Tocca un altro numero per cambiare.` : "Tocca un numero per rispondere."}</p>
           </form>
@@ -121,6 +123,7 @@ export default async function Diario({ searchParams }: { searchParams: Promise<{
       <section className="sez unita">
         <Link href={`/diario?g=${d}`} className="riga"><div><p className="t">Peso, energia, dolori, alimentazione</p><p className="d">La scheda completa del giorno</p></div><span /><Fr /></Link>
       </section>
+      </div></div>
     </>
   );
 }

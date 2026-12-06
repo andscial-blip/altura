@@ -15,9 +15,10 @@ export function intensity(rows: ZoneRow[]) {
   for (const r of rows) r.z.forEach((v, k) => { t[k] += Number(v) || 0; });
   const tot = t.reduce((a, b) => a + b, 0);
   if (tot < 600) return null;
-  const easy = (t[0] + t[1] + t[2]) / tot, mid = t[3] / tot, hard = t[4] / tot;
-  const verdict = easy >= 0.75 ? "in linea con l'80/20" : easy >= 0.65 ? "un po' più intenso del riferimento" : "molto tempo sopra la soglia aerobica";
-  return { easy, mid, hard, tot, ok: easy >= 0.65, verdict };
+  // la zona 3 Garmin sta a cavallo della soglia aerobica: conta per metà facile e per metà media
+  const easy = (t[0] + t[1] + t[2] / 2) / tot, mid = (t[2] / 2 + t[3]) / tot, hard = t[4] / tot;
+  const verdict = easy >= 0.8 ? "in linea con l'80/20" : easy >= 0.7 ? "un po' più intenso del riferimento" : "molto tempo sopra la soglia aerobica";
+  return { easy, mid, hard, tot, ok: easy >= 0.7, verdict };
 }
 
 export type Run = { day: string; dist: number };

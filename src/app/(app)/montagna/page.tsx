@@ -19,7 +19,8 @@ export default async function Page() {
   const effs = withEffort.map((a) => a.eff).sort((a, b) => a - b);
   const q = (p: number) => effs.length ? effs[Math.floor((effs.length - 1) * p)] : 0;
   const lo = q(1 / 3), hi = q(2 / 3);
-  const level = (e: number) => (e >= hi ? "dura" : e <= lo ? "facile" : "media");
+  // con meno di sei uscite i terzili non dicono nulla: soglie fisse in km-sforzo
+  const level = (e: number) => (effs.length < 6 ? (e > 30 ? "dura" : e < 15 ? "facile" : "media") : e >= hi ? "dura" : e <= lo ? "facile" : "media");
   const last = withEffort[0];
   const year = withEffort.filter((a) => a.day > addDays(today, -365));
   const vams = withEffort.filter((a) => a.vam).slice(0, 12);

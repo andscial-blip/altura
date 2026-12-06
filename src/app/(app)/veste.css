@@ -103,3 +103,15 @@
 /* Storico: filtri richiudibili */
 .veste details.filtri > summary { list-style: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1.5px solid var(--ink); font-weight: 600; font-size: 15px; cursor: pointer; }
 .veste details.filtri > summary::-webkit-details-marker { display: none; } .veste details.filtri[open] > summary { margin-bottom: 14px; background: var(--ink); color: var(--bg); }
+
+/* bordi dei controlli leggibili, tabella a due periodi, misure richiudibili */
+.veste input.in, .veste select.in, .veste select, .veste textarea, .veste .tabs a { border: 1.5px solid #7C928A; }
+.veste .tabs a[aria-current="true"] { border-color: var(--night); }
+.veste .cmp.due > div { grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr)); }
+.veste details.piega { border-top: 1.5px solid var(--ink); }
+.veste details.piega > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr 24px; align-items: center; min-height: 64px; padding: 14px 0; font-weight: 700; font-size: 20px; letter-spacing: -0.01em; }
+.veste details.piega > summary::-webkit-details-marker { display: none; }
+.veste details.piega > summary small { grid-column: 1; display: block; font-weight: 400; font-size: 15px; color: var(--muted); letter-spacing: 0; margin-top: 2px; }
+.veste details.piega > summary::after { content: ""; grid-column: 2; grid-row: 1 / span 2; width: 10px; height: 10px; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(45deg); justify-self: center; transition: transform .15s ease; }
+.veste details.piega[open] > summary::after { transform: rotate(-135deg); }
+.veste details.piega[open] > summary { margin-bottom: 8px; }

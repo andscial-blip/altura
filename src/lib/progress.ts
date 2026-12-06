@@ -121,12 +121,14 @@ export function forecast(list: Effort[], targetM: number, today: string, windowD
   const s = riegel(anchor.s, anchor.m, targetM);
   const ageDays = Math.round((Date.parse(today + "T12:00:00Z") - Date.parse(anchor.day + "T12:00:00Z")) / 86400000);
   const months = ageDays / 30.4;
-  const pct = Math.min(5, 1 + 0.5 * Math.max(0, months - 2));
-  const confidence = ageDays <= 56 ? "alta" : ageDays <= 183 ? "media" : "bassa";
+  // il margine cresce con l'età del riferimento: ±1,5% entro un mese, poi +0,75 punti al mese fino a ±6%; oltre 12 settimane l'affidabilità è bassa
+  const pct = Math.min(6, 1.5 + 0.75 * Math.max(0, months - 1));
+  const confidence = ageDays <= 56 ? "alta" : ageDays <= 84 ? "media" : "bassa";
   return { s, lo: s * (1 - pct / 100), hi: s * (1 + pct / 100), pct, confidence, anchor, ageDays };
 }
 
 /** Tempo su una distanza di prova che corrisponde all'obiettivo (es. il 5 km che conferma 1:34:57). */
 export function equivalent(targetS: number, targetM: number, testM: number): number {
-  return riegel(targetS, targetM, testM);
+  // verso una distanza più corta si usa un esponente più severo (1,08): chi regge 21 km a un ritmo deve valere di più sui 5
+  return riegel(targetS, targetM, testM, testM < targetM ? 1.08 : 1.06);
 }

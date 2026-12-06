@@ -4,7 +4,8 @@ import { syncAlerts } from "@/lib/sync-health";
 import { bodyData } from "@/lib/body-server";
 import { progressData } from "@/lib/progress-server";
 import { getSetting } from "@/lib/db";
-import { weekState } from "@/lib/week";
+import { RUN, weekState } from "@/lib/week";
+import { peak } from "@/lib/training";
 import { applyCut, blocks, shortTitle, type Step } from "@/lib/workout";
 import { addDays, daysBetween } from "@/lib/dates";
 import { day, dec, dur, hm, int, todayLocal } from "@/lib/fmt";
@@ -49,6 +50,9 @@ export default async function Oggi() {
   else if (r.level === "rosso") why.push(`${r.title} ${r.advice}`);
   else if (doneToday.length) why.push(`${weekPlan > 0 ? `La settimana è a ${dec(weekDone, 1)} km, ne restano ${km1(weekPlan)}` : `La settimana chiude a ${dec(weekDone, 1)} km`}${avg4 && weekPlan === 0 ? `, ${Math.abs(weekDone / avg4 - 1) < 0.02 ? "in linea con la" : `il ${int(Math.abs((weekDone / avg4 - 1) * 100))}% ${weekDone >= avg4 ? "sopra" : "sotto"} la`} tua media` : ""}.`);
   else why.push(r.title);
+  // picco: la seduta di oggi contro la corsa più lunga dei 30 giorni prima
+  const pk = todays && doKm && r.level !== "rosso" ? peak(acts.filter((a) => RUN.includes(a.sport)).map((a) => ({ day: a.day, dist: a.dist })), today, doKm * 1000) : null;
+  if (pk?.warn) why.push(`È il ${int(pk.pct)}% oltre la tua corsa più lunga dell'ultimo mese (${km1(pk.longest / 1000)} km): parti piano.`);
 
   const steps = ((todays?.structure as { steps?: Step[] } | null)?.steps ?? []) as Step[];
   const bs = todays ? applyCut(steps.length ? blocks(steps) : todayKm ? [{ km: todayKm, level: 0 as const, label: "facile" }] : [], chosen && todayKm && chosen < todayKm ? chosen : chosen ? null : cut) : [];
@@ -67,9 +71,10 @@ export default async function Oggi() {
         <p className={`stato ${level}`}>{STATO[level]}</p>
         <h1>{headline}</h1>
         <p className="perche">{why.join(" ")}</p>
-        {staleG && <Link href="/impostazioni" className="avviso"><span>Garmin è fermo{staleG.since ? ` dal ${staleG.since}` : ""}: sonno, variabilità e battito qui sotto non sono di stanotte.</span><b>Sincronizza</b></Link>}
+        {staleG && <Link href="/impostazioni" className="avviso"><span>Garmin è fermo{staleG.since ? ` dal ${staleG.since}` : ""}: sonno, variabilità e battito qui sotto non sono di stanotte.</span><b>Controlla il collegamento</b></Link>}
       </div>
 
+      <div className="colonne"><div className="ca">
       {todays && bs.length > 0 && (
         <section className="campo" aria-label="La seduta di oggi">
           <h2>La seduta di oggi{todays.duration_min_s && !cut ? `, ${hm(todays.duration_min_s)}–${hm(todays.duration_max_s)}` : ""}</h2>
@@ -101,6 +106,7 @@ export default async function Oggi() {
         </section>
       )}
 
+      </div><div className="cb">
       <section className="sez">
         <h2>{staleG ? "Come stavi" : "Come stai"}</h2>
         {warn.map((s) => (
@@ -114,7 +120,7 @@ export default async function Oggi() {
       {body.checkinAvailable && (
         <form action={saveCheckin} className="senti">
           <p>E tu, come ti senti?</p>
-          <div className="scala">{[1, 2, 3, 4, 5].map((n) => <button key={n} name="feel" value={n} aria-pressed={feel === n} aria-label={`${n} su 5`} className="num">{n}</button>)}</div>
+          <div className="scala" role="group" aria-label="Come ti senti, da 1 a pezzi a 5 in forma">{[1, 2, 3, 4, 5].map((n) => <button key={n} name="feel" value={n} aria-pressed={feel === n} aria-label={`${n} su 5${n === 1 ? ", a pezzi" : n === 5 ? ", in forma" : ""}`} className="num">{n}</button>)}</div>
           <div className="scala-l"><span>a pezzi</span><span>in forma</span></div>
         </form>
       )}
@@ -126,6 +132,7 @@ export default async function Oggi() {
           </Link>
         </section>
       )}
+      </div></div>
     </>
   );
 }

@@ -15,6 +15,7 @@ export function V3Nav() {
   const path = usePathname();
   return (
     <nav className="v3-nav" aria-label="Sezioni">
+      <Link href="/v3" className="marca" aria-label="Altura, vai a Oggi"><Mark size={30} tone="ink" />Altura</Link>
       {ITEMS.map((i) => {
         const on = (i.href === "/v3" ? path === "/v3" : path.startsWith(i.href)) || (i.under ?? []).some((u) => path === u || path.startsWith(u + "/"));
         return (
@@ -23,6 +24,7 @@ export function V3Nav() {
           </Link>
         );
       })}
+      <Link href="/impostazioni" className="imp" aria-current={path.startsWith("/impostazioni") ? "page" : undefined}><span className="b"><svg className="v3-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2" /><circle cx="8" cy="17" r="2" /></svg></span>Impostazioni</Link>
     </nav>
   );
 }

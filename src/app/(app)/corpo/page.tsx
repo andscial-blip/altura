@@ -81,7 +81,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ g
         </Card>
       </div>
 
-      <Misure sp={sp} base="/corpo" />
+      <details className="piega" open={!!(sp.g || sp.from)}>
+        <summary>Tutte le misure, per periodo<small>variabilità, sonno, battito, energia, stress, passi</small></summary>
+        <Misure sp={sp} base="/corpo" />
+      </details>
       <p className="note">Altura è uno strumento personale di allenamento, non un dispositivo medico.</p>
     </div>
   );

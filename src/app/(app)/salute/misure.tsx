@@ -61,7 +61,7 @@ export async function Misure({ sp, base }: { sp: { g?: string; from?: string; to
 
   return (
     <div className="stack-l">
-      <h2 id="misure" className="misure-h">Tutte le misure, per periodo</h2>
+      <span id="misure" />
       <div className="row between">
         <Seg className="inline" label="Periodo" items={[...[30, 90, 180, 365].map((d) => ({ href: `${base}?g=${d}#misure`, label: d === 365 ? "1 anno" : `${d} gg`, on: !custom && d === g })), { href: `${base}?g=tutto#misure`, label: "Tutto", on: !custom && g === "tutto" }]} />
         {custom && <span className="note">Periodo scelto: {periodLabel} · <a href={`${base}?g=90#misure`}>torna a 90 giorni</a></span>}
