@@ -6,7 +6,6 @@ import { addDays, range } from "@/lib/dates";
 import { day, dec, hm, int, todayLocal } from "@/lib/fmt";
 import { TimeChart } from "@/components/charts";
 import { Card, Hero, Info, Legend } from "@/components/Head";
-import { CheckIn } from "@/components/CheckIn";
 import { CONTEXT_LABEL, type Context } from "@/lib/readiness";
 
 export const dynamic = "force-dynamic";
@@ -47,8 +46,7 @@ export default async function Page() {
         </ul>
         {r.softened && <p className="note" style={{ marginTop: 8 }}>Con il contesto di oggi ({r.context.map((c) => CONTEXT_LABEL[c].toLowerCase()).join(", ")}) battito e variabilità cambiano anche senza fatica: il rosso diventa giallo.</p>}
       </div>
-
-      {b.checkinAvailable && <div className="card"><CheckIn feel={b.checkin?.feel ?? null} context={(b.checkin?.context ?? []) as Context[]} available weight={b.checkin?.weight ?? null} lastWeight={b.lastWeight} /></div>}
+      <p className="note">La domanda del mattino e il peso si inseriscono in <Link href="/">Oggi</Link> o nel <Link href="/diario">Diario</Link>.</p>
 
       <div className="grid g2">
         <Card title="Variabilità notturna" icon="hrv" aside={<Info title="Variabilità (HRV)"><p>Si guarda la media delle ultime 7 notti rispetto alla tua fascia di normalità calcolata da Garmin, non la singola notte: varia molto da un giorno all&apos;altro (Plews 2013).</p><p>Segnale: media sotto la fascia, oppure due notti di fila sotto. Caldo, alcol e viaggi la abbassano anche senza fatica.</p></Info>}>

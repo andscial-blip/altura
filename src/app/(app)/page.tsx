@@ -48,12 +48,28 @@ export default async function Oggi() {
   const weekPlan = plan.filter((p) => p.state === "programmato" && p.day >= today && p.day <= addDays(mon, 6) && !(p.day === today && doneToday.length)).reduce((x, p) => x + Number(p.km ?? 0), 0);
   const weekTot = weekDone + weekPlan;
 
-  // titolo sull'azione di oggi; il giudizio di recupero è il motivo, sotto
+  // carico della settimana: stessa regola di Coach e Allenamento (oltre il +30% sulla media delle 4 settimane precedenti)
+  const kmIn = (from: string, to: string) => acts.filter((a) => RUN.includes(a.sport) && a.day >= from && a.day < to).reduce((x, a) => x + a.dist, 0) / 1000;
+  const prev4 = [4, 3, 2, 1].map((k) => kmIn(addDays(mon, -7 * k), addDays(mon, -7 * (k - 1))));
+  const avg4 = prev4.filter((x) => x > 0).length >= 3 ? prev4.reduce((a, b) => a + b, 0) / 4 : null;
+  const loadPct = avg4 ? (weekTot / avg4 - 1) * 100 : null;
+  const heavy = loadPct !== null && loadPct > 30;
+  // seduta di oggi accorciata quanto basta a rientrare nel +30%, mai sotto i tre quarti
+  const todayKm = todays?.km ? Number(todays.km) : null;
+  const cutKm = heavy && avg4 && todayKm && todayKm >= 8 ? Math.max(Math.ceil(todayKm * 0.75), Math.round(todayKm - (weekTot - avg4 * 1.3))) : null;
+  const shorter = cutKm !== null && todayKm !== null && cutKm < todayKm ? cutKm : null;
+  // dati di recupero fermi: il giudizio lo dichiara
+  const staleG = alerts.find((a) => a.source === "garmin") ?? null;
+  const level = r.level === "verde" && heavy ? "giallo" : r.level;
+  // titolo sull'azione di oggi; il motivo sta sotto
   const clean = (t: string) => t.replace(/\.$/, "");
   const headline = r.level === "rosso" ? (todays ? "Oggi recupera" : "Oggi riposo")
-    : todays ? `${clean(todays.title)}${r.level === "giallo" ? ", senza forzare" : ""}`
+    : todays ? (shorter ? `${clean(todays.title)}: fermati a ${shorter} km` : `${clean(todays.title)}${level === "giallo" ? ", senza forzare" : ""}`)
     : doneToday.length ? "Fatto per oggi" : "Giorno di riposo";
-  const reason = r.level === "rosso" ? `${r.title} ${r.advice}` : r.level === "na" ? r.title : `${r.level === "verde" ? "Via libera" : "Prudenza"}: ${r.title.charAt(0).toLowerCase()}${r.title.slice(1)}`;
+  const why: string[] = [];
+  if (staleG) why.push(`Garmin fermo${staleG.since ? ` dal ${staleG.since}` : ""}: recupero su dati vecchi`);
+  if (heavy && avg4) why.push(`Carico della settimana +${int(loadPct!)}% sulla media (${int(weekTot)} km contro ${int(avg4)})`);
+  why.push(clean(r.level === "rosso" ? `${r.title} ${r.advice}` : r.title));
   const g = prog.goal, fc = prog.goalFc;
   const wkNow = plan.find((p) => p.week && p.day >= today)?.week ?? null, wkTot = Math.max(0, ...plan.map((p) => p.week ?? 0));
   const planWk = wkNow && wkTot ? { cur: wkNow, tot: wkTot, p: Math.min(1, (wkNow - 1 + ((new Date(today + "T12:00:00Z").getUTCDay() + 6) % 7) / 7) / wkTot) } : null;
@@ -61,7 +77,7 @@ export default async function Oggi() {
 
   return (
     <div className="stack-l">
-      <section className="band-dark" data-level={r.level} aria-labelledby="oggi-h">
+      <section className="band-dark" data-level={level} aria-labelledby="oggi-h">
         <TopBar dark><SyncOnOpen variant="icon" /></TopBar>
         <div className="row between" style={{ alignItems: "flex-start", flexWrap: "nowrap" }}>
           <p className="date" id="oggi-h">{day(today, { weekday: "long", day: "numeric", month: "long" })}</p>
@@ -78,11 +94,11 @@ export default async function Oggi() {
         </nav>
         <div className="hero-wrap">
         <div className="hero">
-          <SignalRing signals={r.signals} />
+          <Link href="/corpo" className={`ringlink${staleG ? " stale" : ""}`} aria-label="Apri Recupero"><SignalRing signals={r.signals} /></Link>
           <div className="hero-t">
-            <p className="eyebrow">{r.level === "verde" ? "Via libera" : r.level === "giallo" ? "Prudenza" : r.level === "rosso" ? "Recupero" : "In attesa dei dati"}</p>
+            <p className="eyebrow">{staleG ? "Dati non aggiornati" : level === "verde" ? "Via libera" : level === "giallo" ? "Prudenza" : level === "rosso" ? "Recupero" : "In attesa dei dati"}</p>
             <p className="hero-h">{headline}</p>
-            <p className="hero-s">{reason}</p>
+            <ul className="hero-why">{why.map((w) => <li key={w}>{w}</li>)}</ul>
           </div>
         </div>
         <div className="vitals">
@@ -92,8 +108,8 @@ export default async function Oggi() {
           })}
         </div>
         </div>
-        {(alerts.length > 0 || syncErr.length > 0) && (
-          <Link href="/impostazioni" className="syncchip"><i aria-hidden="true" />{(() => { const n = [...alerts.map((a) => a.label), ...syncErr.map((x) => SOURCE_LABEL[x.source])]; return `${n.join(" e ")} ${n.length > 1 ? "non si aggiornano" : "non si aggiorna"}`; })()}<span>Dettagli</span></Link>
+        {(alerts.filter((a) => a !== staleG).length > 0 || syncErr.length > 0) && (
+          <Link href="/impostazioni" className="syncchip"><i aria-hidden="true" />{(() => { const n = [...alerts.filter((a) => a !== staleG).map((a) => a.label), ...syncErr.map((x) => SOURCE_LABEL[x.source])]; return `${n.join(" e ")} ${n.length > 1 ? "non si aggiornano" : "non si aggiorna"}`; })()}<span>Dettagli</span></Link>
         )}
         <details className="why">
           <summary>Da cosa dipende <Icon name="down" size={14} /></summary>

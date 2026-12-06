@@ -1,3 +1,4 @@
+import { hmH } from "@/lib/coach";
 /**
  * Analisi della forma (Altura 2.0): confronti fatti solo a parità di contesto, perché caldo, quota e tapis roulant
  * spostano battito ed efficienza del 10–20% senza che la forma cambi. Funzioni pure, testate in tests/analysis.test.ts.
@@ -76,10 +77,10 @@ export function weekSummary(w: { km: number; avg4: number | null; runs: number; 
   const n1 = (v: number) => v.toLocaleString("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 }), n0 = (v: number) => Math.round(v).toLocaleString("it-IT");
   const out: string[] = [];
   if (!w.runs) return ["Nessuna corsa registrata."];
-  out.push(`${w.runs} ${w.runs === 1 ? "corsa" : "corse"}, ${n1(w.km)} km in ${n1(w.hours)} ore; la più lunga ${n1(w.longest)} km.${w.avg4 ? ` ${w.km >= w.avg4 ? "+" : "−"}${n0(Math.abs((w.km / w.avg4 - 1) * 100))}% sulla media delle 4 settimane prima.` : ""}`);
+  out.push(`${w.runs} ${w.runs === 1 ? "corsa" : "corse"}, ${n1(w.km)} km in ${hmH(w.hours)}; la più lunga ${n1(w.longest)} km.${w.avg4 ? ` ${w.km >= w.avg4 ? "+" : "−"}${n0(Math.abs((w.km / w.avg4 - 1) * 100))}% sulla media delle 4 settimane prima.` : ""}`);
   if (w.planned) out.push(w.done >= w.planned ? `Piano rispettato: ${w.done} sedute su ${w.planned}.` : `Piano: ${w.done} sedute su ${w.planned}.`);
   if (w.easyPct !== null) out.push(`${n0(w.easyPct * 100)}% del tempo a intensità facile${w.easyPct < 0.65 ? ": troppo poco, rallenta i facili" : ""}.`);
   if (w.rhr !== null && w.rhrPrev !== null) out.push(`Battito a riposo medio ${n0(w.rhr)} (${w.rhr - w.rhrPrev >= 0 ? "+" : "−"}${n1(Math.abs(w.rhr - w.rhrPrev))} sulla settimana prima)${w.hrv !== null && w.hrvPrev !== null ? `, variabilità ${n0(w.hrv)} ms (${w.hrv - w.hrvPrev >= 0 ? "+" : "−"}${n1(Math.abs(w.hrv - w.hrvPrev))})` : ""}.`);
-  if (w.sleepH !== null) out.push(`Sonno medio ${n1(w.sleepH)} ore${w.sleepH < 7 ? ": sotto le 7 consigliate" : ""}.`);
+  if (w.sleepH !== null) out.push(`Sonno medio ${hmH(w.sleepH)}${w.sleepH < 7 ? ": sotto le 7 consigliate" : ""}.`);
   return out;
 }

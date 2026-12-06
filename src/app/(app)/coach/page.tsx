@@ -7,7 +7,7 @@ import { weekSummary } from "@/lib/analysis";
 import { syncAlerts } from "@/lib/sync-health";
 import { intensity, peak } from "@/lib/training";
 import { addDays, daysBetween, monday } from "@/lib/dates";
-import { day as fday, dec, int, todayLocal } from "@/lib/fmt";
+import { day as fday, dec, hm, int, todayLocal } from "@/lib/fmt";
 import { Hero, Info, Num } from "@/components/Head";
 import { Icon } from "@/components/Icon";
 
@@ -65,7 +65,7 @@ export default async function Page() {
   const rhrW = avgOf("resting_hr", w0, w1);
   const tiles: { l: string; v: string; u?: string }[] = [
     { l: "Km di corsa", v: dec(lwKm, 1) }, { l: "Corse", v: String(lw.length) }, { l: "Piano", v: lwPlan.length ? `${lwDone}/${lwPlan.length}` : "–" },
-    { l: "Tempo facile", v: lwZones ? int(lwZones.easy * 100) : "–", u: lwZones ? "%" : undefined }, { l: "Battito a riposo", v: rhrW === null ? "–" : int(rhrW), u: rhrW === null ? undefined : "bpm" }, { l: "Sonno medio", v: sl === null ? "–" : dec(sl / 3600, 1), u: sl === null ? undefined : "h" },
+    { l: "Tempo facile", v: lwZones ? int(lwZones.easy * 100) : "–", u: lwZones ? "%" : undefined }, { l: "Battito a riposo", v: rhrW === null ? "–" : int(rhrW), u: rhrW === null ? undefined : "bpm" }, { l: "Sonno medio", v: sl === null ? "–" : hm(sl) },
   ];
 
   return (

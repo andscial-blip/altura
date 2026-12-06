@@ -6,6 +6,8 @@
 export type Level = "verde" | "giallo" | "rosso" | "na";
 export type Answer = { key: string; q: string; level: Level; a: string; why: string[]; href?: { url: string; label: string } };
 
+/** Ore decimali come "7 h 30", lo stesso formato usato in tutta l'app. */
+export const hmH = (h: number) => { const t = Math.round(h * 60); return `${Math.floor(t / 60)} h ${String(t % 60).padStart(2, "0")}`; };
 const n0 = (v: number) => Math.round(v).toLocaleString("it-IT");
 const n1 = (v: number) => v.toLocaleString("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const hms = (s: number) => { const x = Math.round(s); const h = Math.floor(x / 3600), m = Math.floor((x % 3600) / 60), ss = x % 60; return `${h}:${String(m).padStart(2, "0")}:${String(ss).padStart(2, "0")}`; };
@@ -90,7 +92,7 @@ export function daySummary(d: { acts: { sport: string; km: number; min: number; 
   } else if (d.isPast) out.push("Nessuna attività registrata.");
   const missed = d.planned.filter((p) => p.state === "programmato");
   if (d.isPast && missed.length) out.push(`In programma e non svolta: ${missed.map((p) => `«${p.title}»`).join(", ")}.`);
-  if (d.sleepH !== null) out.push(d.sleepH < 6 ? `Sonno corto: ${n1(d.sleepH)} ore.` : `Sonno ${n1(d.sleepH)} ore.`);
+  if (d.sleepH !== null) out.push(d.sleepH < 6 ? `Sonno corto: ${hmH(d.sleepH)}.` : `Sonno ${hmH(d.sleepH)}.`);
   if (d.rhr !== null && d.rhrAvg !== null && d.rhr - d.rhrAvg >= 5) out.push(`Battito a riposo ${n0(d.rhr)}, +${n0(d.rhr - d.rhrAvg)} sulla media dei 30 giorni prima.`);
   if (d.hrv !== null && d.hrvLo !== null && d.hrv < d.hrvLo) out.push(`Variabilità notturna ${n0(d.hrv)} ms, sotto la tua fascia.`);
   if (d.feel !== null && d.feel <= 2) out.push("Ti sentivi stanco.");

@@ -65,7 +65,7 @@ export function TimeChart({ series, from, to, band, refLine, fmt, unit = "", hei
   if (all.length < 2) return <Empty inline icon="chart" title="Dati insufficienti per un andamento" text="Servono almeno due giorni con un valore in questo periodo." />;
   let lo = domain?.[0] ?? Math.min(...all, band?.lo ?? Infinity, refLine?.v ?? Infinity);
   let hi = domain?.[1] ?? Math.max(...all, band?.hi ?? -Infinity, refLine?.v ?? -Infinity);
-  if (!domain) { const p = (hi - lo) * 0.08 || 1; lo -= p; hi += p * ((marks ?? []).some((m) => dms(m.day) > t0 && dms(m.day) < t1) ? 4 : 1.5); if (series.some((s) => s.kind === "bars")) lo = Math.min(0, lo); }
+  if (!domain) { const flat = Math.max(Math.abs(hi), 1) * 0.04; if (hi - lo < flat * 2) { const mid = (hi + lo) / 2; lo = mid - flat; hi = mid + flat; } const p = (hi - lo) * 0.08 || 1; lo -= p; hi += p * ((marks ?? []).some((m) => dms(m.day) > t0 && dms(m.day) < t1) ? 4 : 1.5); if (series.some((s) => s.kind === "bars")) lo = Math.min(0, lo); }
   const Y = invert ? yScale(hi, lo) : yScale(lo, hi), X = (d: string) => ((dms(d) - t0) / (t1 - t0 || 1)) * W;
   let tv = niceTicks(lo, hi, 3);
   if (step) { let st = step; const mk = () => { const out: number[] = []; for (let v = Math.ceil(lo / st) * st; v <= hi; v += st) out.push(v); return out; }; tv = mk(); while (tv.length > 4) { st *= 2; tv = mk(); } }

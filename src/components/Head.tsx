@@ -10,8 +10,8 @@ export function TopBar({ dark = false, children }: { dark?: boolean; children?: 
   return (
     <div className="topbar">
       <Link href="/" className="logo" aria-label="Altura, vai a Oggi">
-        <Mark size={26} tone={dark ? "aqua" : "ink"} />
-        <Wordmark height={17} color={dark ? "var(--on-night)" : "currentColor"} />
+        <Mark size={30} tone={dark ? "aqua" : "ink"} />
+        <Wordmark height={19} color={dark ? "var(--on-night)" : "currentColor"} />
       </Link>
       <div className="tb">{children}<MobileTools /></div>
     </div>

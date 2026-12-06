@@ -33,7 +33,7 @@
   /* sport */
   --run: #3D8C76;  --run-bg: #E3F0E6;
   --mnt: #17324D;  --mnt-bg: #E4E9EF;
-  --swim: #7A66C9; --swim-bg: #EFEAF7; --hr: #2F5D8A;
+  --swim: #8877D4; --swim-bg: #EFEAF7; --hr: #2F5D8A;
   --ride: #946508; --ride-bg: #F6EEDC;
   --str: #4A5768;  --str-bg: #E9EEE6;
   --oth: #7C8B99;  --oth-bg: #E9EEE6;
@@ -948,3 +948,18 @@ form[data-auto] .save-btn { display: none; }
   .hero-wrap .hero, .hero-wrap .vitals { margin-top: 0; }
   .dash > .col { align-content: start; }
 }
+
+/* ---------- giudizio che dichiara carico e dati fermi; tinta attenuata anche nel tema scuro ---------- */
+.ringlink { display: block; flex: none; border-radius: 50%; } .ringlink.stale .ring .seg { opacity: .45; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .band-dark[data-level="verde"] { --tint: #2C4044; } :root:not([data-theme="light"]) .band-dark[data-level="giallo"] { --tint: #323D3E; } :root:not([data-theme="light"]) .band-dark[data-level="rosso"] { --tint: #313B5B; }
+  :root:not([data-theme="light"]) .wd[aria-current="date"], :root:not([data-theme="light"]) .wk-days.onnight .wd[aria-current="date"], :root:not([data-theme="light"]) .band-dark .weekstrip .wd[aria-current="date"] { background: #E9EEF3; color: #17324D; }
+  :root:not([data-theme="light"]) .wk-days.onnight .wd[aria-current="date"] small, :root:not([data-theme="light"]) .band-dark .weekstrip .wd[aria-current="date"] small { color: #17324D; }
+  :root:not([data-theme="light"]) .wk-days.onnight .wd[aria-current="date"] i.pl { box-shadow: inset 0 0 0 1.5px #17324D; }
+}
+:root[data-theme="dark"] .band-dark[data-level="verde"] { --tint: #2C4044; } :root[data-theme="dark"] .band-dark[data-level="giallo"] { --tint: #323D3E; } :root[data-theme="dark"] .band-dark[data-level="rosso"] { --tint: #313B5B; }
+:root[data-theme="dark"] .wd[aria-current="date"], :root[data-theme="dark"] .wk-days.onnight .wd[aria-current="date"], :root[data-theme="dark"] .band-dark .weekstrip .wd[aria-current="date"] { background: #E9EEF3; color: #17324D; }
+:root[data-theme="dark"] .wk-days.onnight .wd[aria-current="date"] small, :root[data-theme="dark"] .band-dark .weekstrip .wd[aria-current="date"] small { color: #17324D; }
+.hero-why { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; color: var(--on-night-2); font-size: 0.9375rem; line-height: 1.35; }
+.hero-why li { display: grid; grid-template-columns: 8px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+.hero-why li::before { content: ""; width: 6px; height: 6px; border-radius: 3px; background: var(--on-night-2); transform: translateY(-2px); }
