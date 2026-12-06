@@ -7,8 +7,7 @@ import { thumbs } from "@/lib/track";
 import { peak } from "@/lib/training";
 import { addDays, daysBetween, monday } from "@/lib/dates";
 import { day, dec, dur, hm, int, paceS, SOURCE_LABEL, todayLocal } from "@/lib/fmt";
-import { Spark } from "@/components/charts";
-import { Card, Empty, Info, Kpi, Num, TopBar, Verdict } from "@/components/Head";
+import { Card, Empty, Info, Num, TopBar } from "@/components/Head";
 import { ActCard, StructBar } from "@/components/Act";
 import { CheckIn } from "@/components/CheckIn";
 import { SignalRing } from "@/components/SignalRing";
@@ -60,6 +59,14 @@ export default async function Oggi() {
           <span className="only-d"><SyncOnOpen variant="icon" /></span>
         </div>
         <h1 className="sr">Oggi</h1>
+        <nav className="wk-days onnight" aria-label="Questa settimana nel diario">
+          {Array.from({ length: 7 }, (_, k) => addDays(mon, k)).map((x) => {
+            const has = acts.some((a) => a.day === x), fut = x > today;
+            const label = `${day(x, { weekday: "long", day: "numeric", month: "long" })}${has ? ", con attività" : ""}`;
+            const inner = <><small aria-hidden="true">{day(x, { weekday: "narrow" })}</small><b aria-hidden="true">{Number(x.slice(8))}</b><i className={has ? "on" : plan.some((p) => p.day === x && p.state === "programmato") ? "pl" : undefined} aria-hidden="true" /></>;
+            return fut ? <span key={x} className="wd fut" aria-label={label}>{inner}</span> : <Link key={x} href={`/diario?g=${x}`} className="wd" aria-current={x === today ? "date" : undefined} aria-label={label}>{inner}</Link>;
+          })}
+        </nav>
         <div className="hero">
           <SignalRing signals={r.signals} />
           <div className="hero-t">
@@ -68,12 +75,14 @@ export default async function Oggi() {
             <p className="hero-s">{r.advice}</p>
           </div>
         </div>
-        {alerts.length > 0 && <ul className="status alerts" aria-label="Sincronizzazioni ferme">{alerts.map((a) => <li key={a.source}><i className="warn" aria-hidden="true" /><span>{a.text} <Link href="/impostazioni">Dettagli</Link></span></li>)}</ul>}
-        {syncErr.length > 0 && <ul className="status" aria-label="Stato"><li><i className="warn" aria-hidden="true" />{`Errore da ${syncErr.map((s) => SOURCE_LABEL[s.source]).join(", ")}`}</li></ul>}
-        <div className="kpis k3" style={{ marginTop: 14 }}>
-          <Kpi dark label="Variabilità" icon="hrv" value={hrv7 ? int(hrv7) : "–"} unit="ms" foot={lo && hi ? `media 7 notti · fascia ${int(lo.value)}–${int(hi.value)}` : "media 7 notti"}><Spark values={ser("hrv_night")} /></Kpi>
-          <Kpi dark label="Battito" icon="heart" value={rhr ? int(rhr.value) : "–"} unit="bpm" foot={rhr?.day === today ? "a riposo, stamattina" : rhr ? `del ${day(rhr.day, { day: "numeric", month: "short" })}` : "nessun dato"}><Spark values={ser("resting_hr")} /></Kpi>
-          <Kpi dark label="Sonno" icon="sleep" value={sleep ? hm(sleep.value) : "–"} foot={sleep?.day === today ? "stanotte" : "notte non registrata"}><Spark values={ser("sleep_s")} /></Kpi>
+        {(alerts.length > 0 || syncErr.length > 0) && (
+          <Link href="/impostazioni" className="syncchip"><i aria-hidden="true" />{(() => { const n = [...alerts.map((a) => a.label), ...syncErr.map((x) => SOURCE_LABEL[x.source])]; return `${n.join(" e ")} ${n.length > 1 ? "non si aggiornano" : "non si aggiorna"}`; })()}<span>Dettagli</span></Link>
+        )}
+        <div className="vitals">
+          {([["hrv", "Variabilità", hrv7 ? int(hrv7) : "–", "ms"], ["rhr", "Battito", rhr ? int(rhr.value) : "–", "bpm"], ["sleep", "Sonno", sleep ? hm(sleep.value) : "–", ""]] as const).map(([k, l, v, u]) => {
+            const st = r.signals.find((x) => x.key === k)?.state ?? "na";
+            return <div key={k}><span className="l">{l}</span><span className="v"><Num v={v} unit={u || undefined} /></span><span className={`s ${st}`}>{st === "ok" ? "nella norma" : st === "warn" ? "da tenere d'occhio" : "nessun dato"}</span></div>;
+          })}
         </div>
         <details className="why">
           <summary>Da cosa dipende <Icon name="down" size={14} /></summary>
@@ -93,26 +102,36 @@ export default async function Oggi() {
 
       <div className="dash">
         <div className="col">
-          {body.checkinAvailable && (
-            <Card className="o1"><CheckIn feel={body.checkin?.feel ?? null} context={(body.checkin?.context ?? []) as Context[]} available weight={body.checkin?.weight ?? null} lastWeight={body.lastWeight} /></Card>
-          )}
-
-          <Card title="In programma oggi" icon="calendar" className="o2" aside={<Link href="/allenamento">Allenamento</Link>}>
+          <section className={`todaycard o1${todays ? "" : " rest"}`} aria-label="In programma oggi">
             {todays ? (
-              <div className="stack">
-                <div>
-                  <p style={{ fontWeight: 600, fontSize: "1.0625rem" }}>{todays.title}</p>
-                  <p className="note">{TYPE_LABEL[todays.type] ?? todays.type}{todays.km && !/\d\s?km/i.test(todays.title) ? ` · ${dec(todays.km)} km` : ""}{todays.duration_min_s ? ` · ${hm(todays.duration_min_s)}–${hm(todays.duration_max_s)}` : ""}</p>
-                </div>
-                <StructBar steps={todays.structure?.steps} />
-              </div>
+              <>
+                <p className="eyebrow">Oggi · {TYPE_LABEL[todays.type] ?? todays.type}</p>
+                <h2>{todays.title}</h2>
+                {(todays.km && !/\d\s?km/i.test(todays.title)) || todays.duration_min_s ? <p className="meta">{todays.km && !/\d\s?km/i.test(todays.title) ? `${dec(todays.km)} km` : ""}{todays.duration_min_s ? `${todays.km && !/\d\s?km/i.test(todays.title) ? " · " : ""}${hm(todays.duration_min_s)}–${hm(todays.duration_max_s)}` : ""}</p> : null}
+                {todays.structure?.steps?.length ? <div className="tc-struct"><StructBar steps={todays.structure?.steps} /></div> : null}
+                <Link href="/allenamento" className="tc-go">La seduta e la settimana <Icon name="next" size={16} /></Link>
+              </>
             ) : doneToday.length ? (
-              <p>Fatto: <Link href={`/attivita/${recent[0]?.id ?? ""}`}>{doneToday.map((a) => a.name ?? "corsa").join(", ")}</Link>.</p>
-            ) : <p className="muted">Nessuna seduta Runna oggi.</p>}
-            {pk?.warn && longNext && (
-              <p className="alert" style={{ marginTop: 10 }}><Icon name="load" size={16} />{`${longNext.title} (${day(longNext.day, { weekday: "short", day: "numeric" })}) è ${int(pk.pct)}% più lungo della corsa più lunga degli ultimi 30 giorni (${dec(pk.longest / 1000)} km): oltre il +10% il rischio di infortunio sale. Tienilo facile.`}</p>
+              <>
+                <p className="eyebrow">Oggi · fatto</p>
+                <h2>{doneToday.map((a) => a.name ?? "Corsa").join(", ")}</h2>
+                <Link href={`/attivita/${recent[0]?.id ?? ""}`} className="tc-go">Com&apos;è andata <Icon name="next" size={16} /></Link>
+              </>
+            ) : (
+              <>
+                <p className="eyebrow">Oggi</p>
+                <h2>Giorno di riposo</h2>
+                <p className="meta">Nessuna seduta Runna in programma.</p>
+              </>
             )}
-          </Card>
+            {pk?.warn && longNext && (
+              <p className="tc-warn"><Icon name="load" size={16} />{`${longNext.title} (${day(longNext.day, { weekday: "short", day: "numeric" })}) è ${int(pk.pct)}% più lungo della tua corsa più lunga del mese (${dec(pk.longest / 1000)} km): tienilo facile.`}</p>
+            )}
+          </section>
+
+          {body.checkinAvailable && (
+            <Card className="o2"><CheckIn compact feel={body.checkin?.feel ?? null} context={(body.checkin?.context ?? []) as Context[]} available weight={body.checkin?.weight ?? null} lastWeight={body.lastWeight} /></Card>
+          )}
 
           <Card title="Questa settimana" icon="activity" className="o4" aside={<Info title="Settimana"><p>Km di corsa fatti da lunedì (Garmin e Strava) più quelli ancora in programma su Runna fino a domenica.</p></Info>}>
             <div className="row between" style={{ alignItems: "baseline" }}>
@@ -142,21 +161,24 @@ export default async function Oggi() {
         <div className="col">
           {g ? (
             <section className="card goal o3" aria-label={`Gara: ${g.name}`}>
-              <div className="row between" style={{ alignItems: "flex-start", flexWrap: "nowrap" }}>
+              <div className="goalhead">
                 <div style={{ minWidth: 0 }}>
-                  <p className="note" style={{ fontWeight: 600 }}><Icon name="race" size={14} /> {day(g.date, { day: "numeric", month: "long" })}</p>
-                  <h2 style={{ fontSize: "1.0625rem", marginTop: 4 }}>{g.name}</h2>
+                  <p className="eyebrow">{day(g.date, { day: "numeric", month: "long" })}</p>
+                  <h2>{g.name}</h2>
                 </div>
-                <div className="count"><Num v={String(g.daysLeft)} unit="giorni" /></div>
+                <div className="count"><Num v={String(g.daysLeft)} unit={g.daysLeft === 1 ? "giorno" : "giorni"} /></div>
               </div>
               {fc ? (
                 <>
-                  <p style={{ marginTop: 10, fontWeight: 600 }}>{fc.gap <= 0 ? `In linea per l'obiettivo ${dur(g.target)}.` : `Stima ${dur(Math.round(fc.s / 10) * 10)}: ${dur(fc.gap)} sopra l'obiettivo, ${int(fc.perKm)} s/km.`}</p>
-                  <p className="note">Forbice {dur(Math.round(fc.lo / 60) * 60)}–{dur(Math.round(fc.hi / 60) * 60)} · affidabilità {fc.confidence} · da {fc.anchor.name ?? "gara"}, {day(fc.anchor.day, { day: "numeric", month: "short" })}</p>
+                  <div className="goalnums">
+                    <div><span className="l">Stima di oggi</span><span className="v">{dur(Math.round(fc.s / 10) * 10)}</span></div>
+                    <div><span className="l">Obiettivo</span><span className="v">{dur(g.target)}</span></div>
+                  </div>
+                  <p className="note">{fc.gap <= 0 ? "In linea con l'obiettivo" : `${dur(fc.gap)} sopra l'obiettivo (${int(fc.perKm)} s/km)`} · forbice {dur(Math.round(fc.lo / 60) * 60)}–{dur(Math.round(fc.hi / 60) * 60)} · affidabilità {fc.confidence}</p>
                 </>
               ) : <p className="note" style={{ marginTop: 10 }}>Nessuna gara o test negli ultimi 12 mesi: la stima arriva con il primo test.</p>}
-              <div className="row between note" style={{ marginTop: 8 }}>
-                <span>{prog.nextTest ? `Prossimo test: ${day(prog.nextTest.date, { day: "numeric", month: "short" })}` : `Obiettivo ${dur(g.target)} · ${paceS(g.target ? g.target / (g.distM / 1000) : null)} /km`}</span>
+              <div className="row between note" style={{ marginTop: 10 }}>
+                <span>{prog.nextTest ? `Prossimo test: ${day(prog.nextTest.date, { day: "numeric", month: "short" })}` : `Ritmo obiettivo ${paceS(g.target ? g.target / (g.distM / 1000) : null)} /km`}</span>
                 <Link href="/gara">Progressi</Link>
               </div>
             </section>

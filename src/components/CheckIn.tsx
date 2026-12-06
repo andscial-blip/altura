@@ -7,8 +7,15 @@ const FEEL = [{ v: 1, t: "Molto stanco" }, { v: 2, t: "Stanco" }, { v: 3, t: "No
  * Domanda del mattino: un tocco su 1-5. Il contesto (caldo, viaggio...) si sceglie prima di toccare il numero,
  * oppure si aggiorna dopo con "Salva il contesto". Funziona senza JavaScript (moduli e server action).
  */
-export function CheckIn({ feel, context, available, weight = null, lastWeight = null }: { feel: number | null; context: Context[]; available: boolean; weight?: number | null; lastWeight?: { day: string; value: number } | null }) {
+export function CheckIn({ feel, context, available, weight = null, lastWeight = null, compact = false }: { compact?: boolean; feel: number | null; context: Context[]; available: boolean; weight?: number | null; lastWeight?: { day: string; value: number } | null }) {
   if (!available) return null;
+  // in Oggi, dopo la risposta, resta una riga sola: il modulo completo si apre con "Modifica"
+  if (compact && feel) return (
+    <details className="ck-done">
+      <summary><span className="dot" aria-hidden="true">{feel}</span><span>Stamattina: <b>{FEEL[feel - 1].t.toLowerCase()}</b></span><span className="ed">Modifica</span></summary>
+      <CheckIn feel={feel} context={context} available weight={weight} lastWeight={lastWeight} />
+    </details>
+  );
   return (
     <div className="checkin-wrap">
     <form action={saveCheckin} className="checkin" aria-label="Come ti senti stamattina" autoComplete="off">
