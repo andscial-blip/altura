@@ -4,8 +4,8 @@
   "description": "Sport, salute e performance in un unico posto.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FFFFFF",
-  "theme_color": "#17324D",
+  "background_color": "#F1F4EE",
+  "theme_color": "#F1F4EE",
   "lang": "it",
   "icons": [
     { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" },

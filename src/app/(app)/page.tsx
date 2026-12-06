@@ -52,7 +52,7 @@ export default async function Oggi() {
 
   return (
     <div className="stack-l">
-      <section className="band-dark" aria-labelledby="oggi-h">
+      <section className="band-dark" data-level={r.level} aria-labelledby="oggi-h">
         <TopBar dark><SyncOnOpen variant="icon" /></TopBar>
         <div className="row between" style={{ alignItems: "flex-start", flexWrap: "nowrap" }}>
           <p className="date" id="oggi-h">{day(today, { weekday: "long", day: "numeric", month: "long" })}</p>
