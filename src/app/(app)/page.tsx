@@ -76,6 +76,7 @@ export default async function Oggi() {
             return fut ? <span key={x} className="wd fut" aria-label={label}>{inner}</span> : <Link key={x} href={`/diario?g=${x}`} className="wd" aria-current={x === today ? "date" : undefined} aria-label={label}>{inner}</Link>;
           })}
         </nav>
+        <div className="hero-wrap">
         <div className="hero">
           <SignalRing signals={r.signals} />
           <div className="hero-t">
@@ -84,15 +85,16 @@ export default async function Oggi() {
             <p className="hero-s">{reason}</p>
           </div>
         </div>
-        {(alerts.length > 0 || syncErr.length > 0) && (
-          <Link href="/impostazioni" className="syncchip"><i aria-hidden="true" />{(() => { const n = [...alerts.map((a) => a.label), ...syncErr.map((x) => SOURCE_LABEL[x.source])]; return `${n.join(" e ")} ${n.length > 1 ? "non si aggiornano" : "non si aggiorna"}`; })()}<span>Dettagli</span></Link>
-        )}
         <div className="vitals">
           {([["hrv", "Variabilità", hrv7 ? int(hrv7) : "–", "ms"], ["rhr", "Battito", rhr ? int(rhr.value) : "–", "bpm"], ["sleep", "Sonno", sleep ? hm(sleep.value) : "–", ""]] as const).map(([k, l, v, u]) => {
             const st = r.signals.find((x) => x.key === k)?.state ?? "na";
             return <div key={k}><span className="l">{l}</span><span className="v"><Num v={v} unit={u || undefined} /></span><span className={`s ${st}`}>{st === "ok" ? "nella norma" : st === "warn" ? "da tenere d'occhio" : "nessun dato"}</span></div>;
           })}
         </div>
+        </div>
+        {(alerts.length > 0 || syncErr.length > 0) && (
+          <Link href="/impostazioni" className="syncchip"><i aria-hidden="true" />{(() => { const n = [...alerts.map((a) => a.label), ...syncErr.map((x) => SOURCE_LABEL[x.source])]; return `${n.join(" e ")} ${n.length > 1 ? "non si aggiornano" : "non si aggiorna"}`; })()}<span>Dettagli</span></Link>
+        )}
         <details className="why">
           <summary>Da cosa dipende <Icon name="down" size={14} /></summary>
           <ul className="signals">

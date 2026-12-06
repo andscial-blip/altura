@@ -931,3 +931,20 @@ form[data-auto] .save-btn { display: none; }
 @media (min-width: 861px) { .wk-days.onnight { max-width: 560px; } }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .card { border-color: var(--line); } }
 :root[data-theme="dark"] .card { border-color: var(--line); }
+
+/* Allenamento: una riga per giorno, piano e fatto insieme */
+.wklist { list-style: none; margin: 4px 0 0; padding: 0; }
+.wklist li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line-2); min-height: 56px; }
+.wklist li:first-child { border-top: 0; }
+.wklist .d { display: grid; justify-items: center; gap: 0; width: 40px; padding: 5px 0; border-radius: 11px; background: var(--surface-2); }
+.wklist .d small { font-size: 0.6875rem; color: var(--muted); text-transform: uppercase; line-height: 1.2; } .wklist .d b { font-family: var(--display); font-size: 1.125rem; line-height: 1.1; }
+.wklist li.today .d { background: var(--ink); color: var(--bg); } .wklist li.today .d small { color: var(--bg); opacity: .8; }
+.wklist .m { display: grid; gap: 1px; min-width: 0; } .wklist .t { font-weight: 600; font-size: 0.9375rem; }
+.wklist li.rest .t { font-weight: 400; color: var(--muted); } .wklist li.rest { min-height: 44px; padding: 6px 0; }
+.foldlist details .card { padding: 0; border: 0; background: transparent; } .foldlist details .card > .card-h h2 { display: none; }
+
+@media (min-width: 861px) {
+  .hero-wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px; align-items: center; margin-top: 18px; }
+  .hero-wrap .hero, .hero-wrap .vitals { margin-top: 0; }
+  .dash > .col { align-content: start; }
+}

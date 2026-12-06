@@ -85,32 +85,25 @@ export default async function Page() {
 
       <div className="grid g2">
         <Card title="Questa settimana" icon="calendar" aside={<Link href="/piano">Calendario</Link>}>
-          {week.length || doneWeek.length ? (
-            <ul className="agenda" aria-label="Sedute della settimana">
-              {week.map((p) => {
-                const done = p.state === "completato" || (p.completed_activity && p.state !== "programmato");
-                const miss = p.state === "programmato" && p.day < today;
-                return (
-                  <li key={p.key} style={{ borderLeftColor: done ? "var(--good)" : miss ? "var(--warn)" : "var(--line)" }}>
-                    <div style={{ minWidth: 0 }}>
-                      <div className="t">{p.completed_activity ? <Link href={`/attivita/${p.completed_activity}`}>{p.title}</Link> : p.title}</div>
-                      <div className="note">{TYPE_LABEL[p.type] ?? p.type}{p.km && !/\d\s?km/i.test(p.title) ? ` · ${dec(p.km)} km` : ""}</div>
-                    </div>
-                    <div className="when">
-                      <span className="mono">{day(p.day, { weekday: "short", day: "numeric" })}</span>
-                      <span className={`badge ${done ? "ok" : miss ? "warn" : p.day === today ? "warn" : ""}`}>{done ? "fatta" : miss ? "non fatta" : p.day === today ? "oggi" : "da fare"}</span>
-                    </div>
-                  </li>
-                );
-              })}
-              {doneWeek.filter((a) => !week.some((p) => p.completed_activity === a.id)).map((a) => (
-                <li key={a.id} style={{ borderLeftColor: "var(--good)" }}>
-                  <div style={{ minWidth: 0 }}><div className="t"><Link href={`/attivita/${a.id}`}>{a.name ?? "Uscita"}</Link></div><div className="note">{KIND_LABEL[KIND(a.sport)]} · {dec(a.dist / 1000)} km · {hm(a.time)}</div></div>
-                  <div className="when"><span className="mono">{day(a.day, { weekday: "short", day: "numeric" })}</span><span className="badge ok">fuori piano</span></div>
+          <ul className="wklist" aria-label="Piano e uscite, giorno per giorno">
+            {Array.from({ length: 7 }, (_, k) => addDays(mon, k)).map((x) => {
+              const ps = week.filter((p) => p.day === x), as = doneWeek.filter((a) => a.day === x);
+              const runDone = as.some((a) => RUN.includes(a.sport));
+              const done = ps.length > 0 && (ps.every((p) => p.state === "completato" || p.completed_activity) || runDone);
+              const st = ps.length ? (done ? "fatta" : x < today ? "non fatta" : x === today ? "oggi" : "da fare") : as.length ? "extra" : "riposo";
+              return (
+                <li key={x} className={`${st === "riposo" ? "rest" : ""}${x === today ? " today" : ""}`}>
+                  <span className="d"><small>{day(x, { weekday: "short" })}</small><b>{Number(x.slice(8))}</b></span>
+                  <span className="m">
+                    <span className="t">{ps.length ? ps.map((p) => p.title).join(" + ") : as.length ? as.map((a) => a.name ?? "Uscita").join(" + ") : "Riposo"}</span>
+                    {as.length > 0 && <span className="note">{as.map((a, n) => <span key={a.id}>{n > 0 ? " · " : ""}<Link href={`/attivita/${a.id}`}>{dec(a.dist / 1000)} km in {hm(a.time)}</Link></span>)}{ps.length > 0 && as.some((a) => !ps.some((p) => p.completed_activity === a.id) && (a.name ?? "") !== ps[0].title) ? ` · ${as.map((a) => a.name).filter(Boolean).join(", ")}` : ""}</span>}
+                    {!as.length && ps.length > 0 && <span className="note">{ps.map((p) => `${TYPE_LABEL[p.type] ?? p.type}${p.km ? ` · ${dec(p.km)} km` : ""}`).join(" + ")}</span>}
+                  </span>
+                  {st !== "riposo" && <span className={`badge ${st === "fatta" || st === "extra" ? "ok" : st === "non fatta" || st === "oggi" ? "warn" : ""}`}>{st}</span>}
                 </li>
-              ))}
-            </ul>
-          ) : <p className="muted">Nessuna seduta questa settimana.</p>}
+              );
+            })}
+          </ul>
           {pk && nextLong && (
             <p className={pk.warn ? "alert" : "note"} style={{ marginTop: 10 }}>
               {pk.warn ? <Icon name="load" size={16} /> : null}
@@ -140,13 +133,16 @@ export default async function Page() {
         </Card>
       </div>
 
-      <Card title="Volume, ultime 12 settimane" icon="chart" aside={<Info title="Volume"><p>Ore di attività per settimana, divise per tipo. La montagna conta a tempo, non nei km di corsa.</p><p>Il confronto settimanale usa i km di corsa dell&apos;ultima settimana completa contro la media delle 4 precedenti, al posto del rapporto carico acuto/cronico (ACWR), criticato in letteratura.</p></Info>}>
+      <div className="card foldlist">
+        <details className="card more">
+          <summary>Volume, ultime 12 settimane <Icon name="next" size={16} /></summary>
         <StackBars cats={weeks} stacks={stacks} fmt={(v) => dec(v, 1)} unit="h" height={140} label="Ore di attività per settimana e per tipo" catLabel={(w) => day(w, { day: "numeric", month: "short" })} highlight={11} />
         <Legend items={stacks.map((s) => ({ label: s.name, color: s.color }))} />
-      </Card>
-
-      {shoes.length > 0 && (
-        <Card title="Scarpe" icon="steps" aside={<Info title="Scarpe"><p>Chilometri totali che Strava attribuisce a ogni scarpa: contano solo le uscite a cui la scarpa è assegnata su Strava.</p><p>Riferimento prudente per scarpe da strada: da 600 km l&apos;ammortizzazione cala, verso gli 800 km conviene cambiarle. Peso, appoggio e fondo spostano la soglia.</p></Info>}>
+                <p className="note" style={{ marginTop: 6 }}>Ore di attività per settimana, divise per tipo. La montagna conta a tempo, non nei km di corsa.</p>
+        </details>
+        {shoes.length > 0 && (
+          <details className="card more">
+            <summary>Scarpe <Icon name="next" size={16} /></summary>
           <ul className="shoes">
             {shoes.map((x) => { const st = shoeState(x.km); return (
               <li key={x.id}>
@@ -156,12 +152,16 @@ export default async function Page() {
               </li>
             ); })}
           </ul>
-        </Card>
-      )}
-
-      <Suspense fallback={<Card title="Percorsi ricorrenti" icon="map"><div className="skel" style={{ height: 160 }} aria-label="Caricamento dei percorsi" /></Card>}>
-        <RecurringRoutes />
-      </Suspense>
+                    <p className="note" style={{ marginTop: 8 }}>Km totali che Strava attribuisce a ogni scarpa. Riferimento prudente per scarpe da strada: da 600 km l&apos;ammortizzazione cala, verso gli 800 km conviene cambiarle.</p>
+          </details>
+        )}
+        <details className="card more">
+          <summary>Percorsi ricorrenti <Icon name="next" size={16} /></summary>
+          <Suspense fallback={<div className="skel" style={{ height: 160 }} aria-label="Caricamento dei percorsi" />}>
+            <RecurringRoutes />
+          </Suspense>
+        </details>
+      </div>
 
       <nav className="subnav" aria-label="Altro dell'allenamento">
         <Link href="/attivita"><Icon name="activity" size={18} /><span>Tutte le attività<small>elenco, ricerca, filtri</small></span></Link>
