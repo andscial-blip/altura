@@ -81,3 +81,19 @@ export async function saveNote(fd: FormData) {
      on conflict (day) do update set note = excluded.note, updated_at = now()`, [day, note]);
   invalidate(); revalidatePath("/diario");
 }
+
+/** Diario esteso di un giorno (non futuro): energia, dolori, motivazione, alimentazione leggera, acqua. Tutto facoltativo. */
+export async function saveExtra(fd: FormData) {
+  const day = String(fd.get("day") ?? "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day > todayLocal()) return;
+  const lvl = (k: string, max: number) => { const v = Number(fd.get(k)); return Number.isInteger(v) && v >= 1 && v <= max ? v : null; };
+  const w = Number(String(fd.get("water") ?? "").replace(",", "."));
+  const extra = {
+    energy: lvl("energy", 5), soreness: lvl("soreness", 5), motivation: lvl("motivation", 5), food: lvl("food", 3),
+    carbs: fd.get("carbs") === "1", water: Number.isFinite(w) && w > 0 && w <= 10 ? Math.round(w * 10) / 10 : null,
+  };
+  await q(
+    `insert into sport.checkins(day, extra, updated_at) values ($1::date, $2::jsonb, now())
+     on conflict (day) do update set extra = excluded.extra, updated_at = now()`, [day, JSON.stringify(extra)]);
+  invalidate(); revalidatePath("/diario");
+}

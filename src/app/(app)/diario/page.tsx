@@ -8,6 +8,7 @@ import { day as fday, dec, hm, int, SOURCE_LABEL, todayLocal } from "@/lib/fmt";
 import { Card, Empty, Head, Num } from "@/components/Head";
 import { ActCard } from "@/components/Act";
 import { CheckIn } from "@/components/CheckIn";
+import { DayExtra } from "@/components/DayExtra";
 import { Icon } from "@/components/Icon";
 import { CONTEXT_LABEL, type Context } from "@/lib/readiness";
 import { saveNote } from "../actions";
@@ -111,6 +112,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ g
                   {ck.weight ? <li><span className="ic na" aria-hidden="true">–</span><span>Peso</span><span className="val">{dec(ck.weight, 1)} kg</span></li> : null}
                 </ul>
               : <p className="note">Nessuna risposta alla domanda del mattino per questo giorno.</p>}
+        </Card>
+
+        <Card title="Energia, dolori, alimentazione" icon="battery" aside={<span className="note">facoltativo</span>}>
+          <DayExtra day={d} extra={ck?.extra ?? {}} />
         </Card>
 
         <Card title="La tua nota" icon="chat">

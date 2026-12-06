@@ -269,8 +269,8 @@ async function routeRuns_(ids: string[]) {
 
 /** Domanda del mattino e contesto (tabella db/005; se non c'è ancora, nessun dato). */
 async function checkins_(from: string) {
-  return q<{ day: string; feel: number | null; context: string[]; weight: number | null; note: string | null }>(
-    "select to_char(day,'YYYY-MM-DD') as day, feel, context, weight_kg::float8 as weight, note from sport.checkins where day >= $1::date order by day", [from])
+  return q<{ day: string; feel: number | null; context: string[]; weight: number | null; note: string | null; extra: Record<string, number | boolean | null> }>(
+    "select to_char(day,'YYYY-MM-DD') as day, feel, context, weight_kg::float8 as weight, note, extra from sport.checkins where day >= $1::date order by day", [from])
     .catch((e: unknown) => { if (String((e as { code?: string })?.code) === "42P01") return []; throw e; });
 }
 

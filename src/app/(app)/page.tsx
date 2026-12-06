@@ -11,6 +11,7 @@ import { Spark } from "@/components/charts";
 import { Card, Empty, Info, Kpi, Num, TopBar, Verdict } from "@/components/Head";
 import { ActCard, StructBar } from "@/components/Act";
 import { CheckIn } from "@/components/CheckIn";
+import { SignalRing } from "@/components/SignalRing";
 import type { Context } from "@/lib/readiness";
 import { Icon } from "@/components/Icon";
 import { SyncOnOpen } from "@/components/SyncOnOpen";
@@ -59,7 +60,14 @@ export default async function Oggi() {
           <span className="only-d"><SyncOnOpen variant="icon" /></span>
         </div>
         <h1 className="sr">Oggi</h1>
-        <div style={{ marginTop: 8 }}><Verdict level={r.level} sub={r.advice}>{r.title}</Verdict></div>
+        <div className="hero">
+          <SignalRing signals={r.signals} />
+          <div className="hero-t">
+            <p className="eyebrow">{r.level === "verde" ? "Via libera" : r.level === "giallo" ? "Prudenza" : r.level === "rosso" ? "Recupero" : "In attesa dei dati"}</p>
+            <p className="hero-h">{r.title}</p>
+            <p className="hero-s">{r.advice}</p>
+          </div>
+        </div>
         {alerts.length > 0 && <ul className="status alerts" aria-label="Sincronizzazioni ferme">{alerts.map((a) => <li key={a.source}><i className="warn" aria-hidden="true" /><span>{a.text} <Link href="/impostazioni">Dettagli</Link></span></li>)}</ul>}
         {syncErr.length > 0 && <ul className="status" aria-label="Stato"><li><i className="warn" aria-hidden="true" />{`Errore da ${syncErr.map((s) => SOURCE_LABEL[s.source]).join(", ")}`}</li></ul>}
         <div className="kpis k3" style={{ marginTop: 14 }}>
@@ -79,7 +87,7 @@ export default async function Oggi() {
             ))}
           </ul>
           {r.softened && <p className="note">Con il contesto che hai indicato ({r.context.join(", ")}) battito e variabilità cambiano anche senza fatica: il rosso diventa giallo.</p>}
-          <p className="note"><Link href="/corpo">Andamento nel tempo in Corpo</Link></p>
+          <p className="note"><Link href="/corpo">Andamento nel tempo in Recupero</Link></p>
         </details>
       </section>
 

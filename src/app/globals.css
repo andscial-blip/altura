@@ -506,8 +506,8 @@ details.more[open] > summary svg { transform: rotate(90deg); }
 .checkin .ck-feel button { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 8px 2px; display: grid; gap: 2px; justify-items: center; cursor: pointer; color: var(--ink); min-height: 56px; }
 .checkin .ck-feel button b { font-size: 1.125rem; font-family: var(--mono); }
 .checkin .ck-feel button span { font-size: 0.625rem; color: var(--muted); line-height: 1.15; text-align: center; }
-.checkin .ck-feel button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-.checkin .ck-feel button[aria-pressed="true"] span { color: #E6F2EF; }
+.checkin .ck-feel button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.checkin .ck-feel button[aria-pressed="true"] span { color: var(--accent-ink); opacity: .9; }
 .checkin .ck-ctx { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .checkin .ck-ctx legend { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; padding: 0; }
 .checkin .ck-ctx label { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; font-size: 0.8125rem; cursor: pointer; min-height: 32px; }
@@ -571,8 +571,8 @@ details.more[open] > summary svg { transform: rotate(90deg); }
 .wd i { width: 6px; height: 6px; border-radius: 3px; background: transparent; }
 .wd i.on { background: var(--aqua); }
 .wd.fut { opacity: .45; }
-.wd[aria-current="date"] { background: var(--night); color: var(--on-night); }
-.wd[aria-current="date"] small { color: var(--on-night-2); }
+.wd[aria-current="date"] { background: var(--ink); color: var(--bg); }
+.wd[aria-current="date"] small { color: var(--bg); opacity: .8; }
 .wd[aria-current="date"] i.on { background: var(--sun); }
 .daycard { border-top: 2px solid var(--ink); padding-top: 12px; }
 .day-h { font-family: var(--display); font-size: 2rem; font-weight: 700; text-transform: uppercase; line-height: 1.05; margin-top: 2px; }
@@ -598,3 +598,33 @@ details.more[open] > summary svg { transform: rotate(90deg); }
 .status.alerts li { display: flex; gap: 10px; border-radius: 12px; padding: 9px 12px; width: 100%; }
 .status.alerts li i { flex: none; margin-top: 5px; }
 @media (max-width: 380px) { .tabbar { padding: 0 3px; } .tabbar a { font-size: 0.625rem; letter-spacing: -0.01em; } }
+
+/* Oggi: anello dei segnali e giudizio */
+.hero { display: flex; align-items: center; gap: 16px; margin-top: 10px; }
+.hero .ring { flex: none; }
+.ring .seg { stroke: var(--night-3); }
+.ring .seg.ok { stroke: var(--on-night-good); }
+.ring .seg.warn { stroke: var(--sun); }
+.ring .rn { font-family: var(--display); font-weight: 700; font-size: 30px; fill: var(--on-night); }
+.ring .rl { font-size: 10.5px; fill: var(--on-night-2); }
+.hero-t { min-width: 0; }
+.hero-h { font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: 1.625rem; line-height: 1.08; color: var(--on-night); margin-top: 2px; }
+.hero-s { color: var(--on-night-2); font-size: 0.9375rem; margin-top: 6px; line-height: 1.4; }
+@media (max-width: 360px) { .hero { gap: 12px; } .hero .ring { width: 92px; height: 92px; } .hero-h { font-size: 1.375rem; } }
+
+/* Diario esteso */
+.dayextra { display: grid; gap: 14px; justify-items: start; }
+.dayextra fieldset { border: 0; padding: 0; margin: 0; width: 100%; min-width: 0; }
+.dayextra legend { font-weight: 600; padding: 0; margin-bottom: 6px; }
+.dayextra .opts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.dayextra .opts.wide { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dayextra .opts label { position: relative; display: block; }
+.dayextra .opts input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.dayextra .opts span { display: grid; place-items: center; min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-weight: 600; font-size: 0.875rem; text-align: center; padding: 0 4px; }
+.dayextra .opts input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.dayextra .opts input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dayextra .chk { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.dayextra .chk input { width: 20px; height: 20px; accent-color: var(--accent); }
+.dayextra .water { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.dayextra .water label { font-weight: 600; }
+.dayextra .water input { width: 5.5em; min-height: 44px; border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; font: inherit; background: var(--surface); color: var(--ink); }
