@@ -16,8 +16,8 @@ describe("contesto", () => {
 });
 
 describe("efficienza e battito a parità di contesto", () => {
-  const rows = [run("2026-10-03", { hr: 155 }), run("2026-10-10", { hr: 155 }), run("2026-11-03", { hr: 148 }), run("2026-11-10", { hr: 148 }), run("2026-11-12", { sport: "treadmill", hr: 130 })];
-  it("media mensile solo con almeno 2 corse", () => {
+  const rows = [run("2026-10-03", { hr: 155 }), run("2026-10-10", { hr: 155 }), run("2026-10-17", { hr: 170 }), run("2026-11-03", { hr: 148 }), run("2026-11-10", { hr: 148 }), run("2026-11-17", { hr: 120 }), run("2026-11-12", { sport: "treadmill", hr: 130 })];
+  it("mediana mensile solo con almeno tre corse (una seduta anomala non la sposta)", () => {
     const s = monthlyEfficiency(rows, ["2026-10", "2026-11"]);
     const costa = s.find((x) => x.ctx === "costa")!;
     expect(costa.pts[0].v).toBeCloseTo(10000 / (55 * 155), 4);
@@ -27,10 +27,13 @@ describe("efficienza e battito a parità di contesto", () => {
   it("corse corte o senza battito non contano", () => {
     expect(eff(run("2026-11-01", { dist: 3000 }))).toBeNull();
     expect(eff(run("2026-11-01", { hr: null }))).toBeNull();
+    expect(eff(run("2026-11-01", { time: 100 * 60, dist: 18000 }))).toBeNull();   // oltre 90 minuti
+    expect(eff(run("2026-11-01", { gain: 300 }))).toBeNull();                      // 30 m di salita per km
+    expect(eff(run("2026-11-01", { gain: 80 }))).not.toBeNull();
   });
   it("battito nella fascia di passo", () => {
     const s = hrAtPace(rows, ["2026-10", "2026-11"], 320, 340);
-    expect(s.find((x) => x.ctx === "costa")!.pts.map((p) => p.v)).toEqual([155, 148]);
+    expect(s.find((x) => x.ctx === "costa")!.pts.map((p) => p.v)).toEqual([160, (148 + 148 + 120) / 3]);
     expect(hrAtPace(rows, ["2026-10"], 240, 300)).toEqual([]);
   });
 });

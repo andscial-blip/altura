@@ -3,7 +3,7 @@ import { hmH } from "@/lib/coach";
  * Analisi della forma (Altura 2.0): confronti fatti solo a parità di contesto, perché caldo, quota e tapis roulant
  * spostano battito ed efficienza del 10–20% senza che la forma cambi. Funzioni pure, testate in tests/analysis.test.ts.
  */
-export type RunRow = { day: string; sport: string; dist: number; time: number; hr: number | null; load: number | null; gps: boolean; lat: number | null; lon: number | null };
+export type RunRow = { day: string; sport: string; dist: number; time: number; hr: number | null; load: number | null; gain?: number | null; gps: boolean; lat: number | null; lon: number | null };
 export type Ctx = "italia" | "altopiano" | "costa" | "tapis" | "altro";
 export const CTX_LABEL: Record<Ctx, string> = { italia: "Italia", altopiano: "Antananarivo (1.280 m)", costa: "Madagascar, costa", tapis: "Tapis roulant", altro: "Altrove" };
 export const CTX_COLOR: Record<Ctx, string> = { italia: "var(--run)", altopiano: "var(--swim)", costa: "var(--ride)", tapis: "var(--aqua)", altro: "var(--oth)" };
@@ -17,13 +17,19 @@ export function context(r: Pick<RunRow, "sport" | "gps" | "lat" | "lon">): Ctx {
 }
 
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
-/** Metri percorsi per battito: più è alto, meno costa lo stesso passo. Solo corse da 4 km in su con battito. */
-export const eff = (r: RunRow) => (r.hr && r.time > 0 && r.dist >= 4000 ? r.dist / ((r.time / 60) * r.hr) : null);
+const median = (xs: number[]) => { if (!xs.length) return null; const s = [...xs].sort((a, b) => a - b), k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; };
+/**
+ * Metri percorsi per battito: più è alto, meno costa lo stesso passo. Contano solo le corse confrontabili:
+ * da 4 km in su, tra 25 e 90 minuti, con battito e con meno di 15 m di salita per km (se il dislivello è noto).
+ * Temperatura e ripetute non sono corrette: per questo il mese usa la mediana e chiede almeno tre corse.
+ */
+export const eff = (r: RunRow) => (r.hr && r.dist >= 4000 && r.time >= 1500 && r.time <= 5400 && !(r.gain != null && r.gain / (r.dist / 1000) > 15) ? r.dist / ((r.time / 60) * r.hr) : null);
+export const EFF_MIN_RUNS = 3;
 
-/** Efficienza media per mese e per contesto (almeno 2 corse nel mese, altrimenti vuoto). */
+/** Efficienza mediana per mese e per contesto (almeno tre corse confrontabili nel mese, altrimenti vuoto). */
 export function monthlyEfficiency(rows: RunRow[], months: string[]) {
   const ctxs = (["italia", "costa", "altopiano", "tapis", "altro"] as Ctx[]).filter((c) => rows.some((r) => context(r) === c && eff(r)));
-  return ctxs.map((c) => ({ ctx: c, pts: months.map((m) => { const v = rows.filter((r) => r.day.slice(0, 7) === m && context(r) === c).map(eff).filter((x): x is number => x !== null); return { m, n: v.length, v: v.length >= 2 ? mean(v) : null }; }) }));
+  return ctxs.map((c) => ({ ctx: c, pts: months.map((m) => { const v = rows.filter((r) => r.day.slice(0, 7) === m && context(r) === c).map(eff).filter((x): x is number => x !== null); return { m, n: v.length, v: v.length >= EFF_MIN_RUNS ? median(v) : null }; }) }));
 }
 
 /** Battito medio nelle corse fatte dentro una fascia di passo (s/km), per mese e contesto. */
@@ -35,7 +41,7 @@ export function hrAtPace(rows: RunRow[], months: string[], lo: number, hi: numbe
 
 /** Variazione dell'ultimo valore disponibile rispetto al primo, per contesto: è la frase "a parità di luogo". */
 export function ctxChange(series: ReturnType<typeof monthlyEfficiency>) {
-  return series.map((s) => { const p = s.pts.filter((x) => x.v !== null); if (p.length < 2) return null; const a = p[0], b = p[p.length - 1]; return { ctx: s.ctx, from: a.m, to: b.m, pct: (b.v! / a.v! - 1) * 100 }; }).filter((x): x is NonNullable<typeof x> => x !== null);
+  return series.map((s) => { const p = s.pts.filter((x) => x.v !== null); if (p.length < 2) return null; const a = p[0], b = p[p.length - 1]; return { ctx: s.ctx, from: a.m, to: b.m, pct: (b.v! / a.v! - 1) * 100, n: s.pts.reduce((z, x) => z + x.n, 0) }; }).filter((x): x is NonNullable<typeof x> => x !== null);
 }
 
 export type Period = { runs: number; km: number; hours: number; longest: number; rhr: number | null; hrv: number | null; sleepH: number | null };

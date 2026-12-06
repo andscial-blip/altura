@@ -29,8 +29,8 @@ export default async function Page() {
   const paceS = hrAtPace(rows, months, 290, 330).filter((s) => s.pts.some((p) => p.v !== null));            // 4:50–5:30 al km
   const mLabel = (m: string) => fday(m + "-15", { month: "short" });
   const toSeries = (s: { ctx: Ctx; pts: { m: string; v: number | null }[] }[]) => s.map((x) => ({ name: CTX_LABEL[x.ctx], color: CTX_COLOR[x.ctx], kind: "line" as const, gapDays: 70, pts: x.pts.map((p) => ({ d: p.m + "-15", v: p.v })) }));
-  const best = [...changes].sort((a, b) => b.pct - a.pct)[0] ?? null;
-  const worse = changes.filter((c) => c.pct < -2);
+  const best = [...changes].sort((a, b) => b.n - a.n)[0] ?? null;   // il luogo con più corse, non quello andato meglio
+  const worse = changes.filter((c) => c.pct < -3);
 
   // confronto tra periodi: ultimi 30 giorni, i 30 prima, gli stessi 30 di un anno fa
   const P = [
@@ -66,9 +66,9 @@ export default async function Page() {
   return (
     <div className="stack-l">
       <Hero icon="trend" back={{ href: "/v3/progressi", label: "Progressi" }} eyebrow="Forma · sto migliorando davvero?"
-        level={best ? (best.pct > 2 ? "verde" : worse.length === changes.length ? "giallo" : "verde") : "na"}
-        title={best ? (best.pct > 2 ? "Stai migliorando" : best.pct < -2 ? "Efficienza in calo" : "Efficienza stabile") : "Ancora pochi dati"}
-        sub={best ? "Confronto a parità di luogo, in metri percorsi per battito." : "Servono almeno due mesi con due corse nello stesso luogo."} />
+        level={best ? (best.pct > 3 ? "verde" : worse.length === changes.length ? "giallo" : "verde") : "na"}
+        title={best ? (best.pct > 3 ? "Stai migliorando" : best.pct < -3 ? "Efficienza in calo" : "Efficienza stabile") : "Ancora pochi dati"}
+        sub={best ? `Metri per battito nel luogo dove corri di più (${CTX_LABEL[best.ctx]}). Contano le corse di 25–90 minuti quasi in piano; caldo e ripetute non sono corretti.` : "Servono almeno due mesi con tre corse confrontabili nello stesso luogo."} />
 
       <div className="v3 dentro">
         {effS.length ? (
@@ -76,7 +76,7 @@ export default async function Page() {
             <h2>Metri per battito, luogo per luogo</h2>
             <Luoghi months={months} rows={effS.map((x) => ({ label: CTX_LABEL[x.ctx], pts: x.pts.map((q) => ({ m: q.m, v: q.v })), pct: changes.find((c) => c.ctx === x.ctx)?.pct ?? null }))}
               labels={{ first: fday(months[0] + "-15", { month: "long" }), last: fday(months[months.length - 1] + "-15", { month: "long" }) }} />
-            <p className="nota">Più metri per ogni battito, meno ti costa lo stesso passo. Ogni luogo ha la sua scala: caldo, quota e tapis roulant spostano il valore, quindi conta l&apos;andamento di ciascuno. Un punto per mese con almeno due corse.</p>
+            <p className="nota">Più metri per ogni battito, meno ti costa lo stesso passo. Ogni luogo ha la sua scala: caldo, quota e tapis roulant spostano il valore, quindi conta l&apos;andamento di ciascuno. Un punto per mese con almeno tre corse confrontabili (mediana).</p>
           </section>
         ) : <p className="pad perche">Nessuna corsa con il battito negli ultimi 12 mesi.</p>}
       </div>

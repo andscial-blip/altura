@@ -94,15 +94,18 @@ export function hav(a: GpxPt, b: GpxPt) {
  * Fatica: +5% sul tempo oltre le 3 ore di cammino. Soste escluse.
  */
 export function estimateRoute(pts: GpxPt[], curve: CurvePoint[]) {
-  const seg: { len: number; g: number }[] = [];
-  let acc = 0, a0 = pts[0], gain = 0, loss = 0, dist = 0;
+  const seg: { len: number; g: number; alt: number }[] = [];
+  let acc = 0, a0 = pts[0], gain = 0, loss = 0, dist = 0, maxEle: number | null = null;
   for (let i = 1; i < pts.length; i++) {
     const d = hav(pts[i - 1], pts[i]);
     acc += d; dist += d;
     if (acc >= 50 || i === pts.length - 1) {
       const dz = (pts[i].ele ?? a0.ele ?? 0) - (a0.ele ?? 0);
       if (dz > 0) gain += dz; else loss -= dz;
-      seg.push({ len: acc, g: acc ? (dz / acc) * 100 : 0 });
+      const ele = pts[i].ele ?? a0.ele;
+      if (ele !== null && (maxEle === null || ele > maxEle)) maxEle = ele;
+      // quota: sopra i 2.500 m il passo rallenta di circa il 10% ogni 1.000 m (stima prudente per chi non è acclimatato)
+      seg.push({ len: acc, g: acc ? (dz / acc) * 100 : 0, alt: 1 + 0.1 * Math.max(0, ((ele ?? 0) - 2500) / 1000) });
       acc = 0; a0 = pts[i];
     }
   }
@@ -114,9 +117,9 @@ export function estimateRoute(pts: GpxPt[], curve: CurvePoint[]) {
   };
   const time = (k: "p25" | "p50" | "p75") => {
     let t = 0;
-    seg.forEach((s, i) => { const v = speed(sg[i], k); t += s.len / v; });
+    seg.forEach((s, i) => { const v = speed(sg[i], k); t += (s.len / v) * s.alt; });
     return t > 3 * 3600 ? 3 * 3600 + (t - 3 * 3600) * 1.05 : t;
   };
   const known = seg.filter((s, i) => curve.find((c) => c.g === Math.max(-40, Math.min(40, Math.round(sg[i] / 5) * 5)))?.p50 != null).reduce((z, s) => z + s.len, 0);
-  return { dist, gain, loss, effort: kmEffort(dist, gain), fast: time("p75"), mid: time("p50"), slow: time("p25"), coverage: dist ? known / dist : 0 };
+  return { dist, gain, loss, effort: kmEffort(dist, gain), maxEle, fast: time("p75"), mid: time("p50"), slow: time("p25"), coverage: dist ? known / dist : 0 };
 }

@@ -41,9 +41,11 @@ export function GpxEstimate({ curve }: { curve: CurvePoint[] }) {
           <dl className="kv">
             <dt className="note">Distanza</dt><dd className="mono">{nf(res.dist / 1000)} km</dd>
             <dt className="note">Dislivello</dt><dd className="mono">+{Math.round(res.gain)} m · −{Math.round(res.loss)} m</dd>
+            {res.maxEle !== null && <><dt className="note">Quota massima</dt><dd className="mono">{Math.round(res.maxEle)} m</dd></>}
             <dt className="note">Km-sforzo</dt><dd className="mono">{nf(res.effort)}</dd>
             <dt className="note">Basato sui tuoi dati</dt><dd className="mono">{Math.round(res.coverage * 100)}% del percorso</dd>
           </dl>
+          {res.maxEle !== null && res.maxEle >= 2500 && <p className="alert" role="note">Si sale oltre i 2.500 m: il tempo include un rallentamento del 10% ogni 1.000 m sopra quella quota. Se non sei acclimatato sali piano; oltre i 3.000 m non dormire più di 500 m più in alto della notte prima. Mal di testa, nausea o capogiri: fermati e scendi.</p>}
           <p className="note">Veloce = come nelle tue giornate migliori, lento = come nelle più lente, sulle stesse pendenze. Dove non hai dati si usa la formula di Tobler. Aggiungi le soste (circa 10 minuti ogni ora) e controlla l&apos;ora del tramonto.</p>
         </div>
       )}
