@@ -39,34 +39,61 @@ function jwtExp(t: string): number {
   try { return Number(JSON.parse(Buffer.from(t.split(".")[1]!, "base64url").toString()).exp) * 1000 || 0; } catch { return 0; }
 }
 
+const cleanKey = () => (process.env.GARMIN_API_KEY ?? "").replace(/[\s\u200b-\u200d\u2060\ufeff]/g, "");
+
+/** Scambio chiave → token fatto da questa regione; salva il token cifrato. Restituisce lo stato HTTP e, se fallisce, l'inizio ripulito della risposta. */
+async function exchange(): Promise<{ status: number; token?: string; body?: string }> {
+  const key = cleanKey();
+  let res: Response;
+  try { res = await fetch(BASE + TOKEN_PATH, { method: "POST", headers: { Accept: "*/*", Authorization: `ApiKey ${key}` }, cache: "no-store", signal: AbortSignal.timeout(20_000) }); }
+  catch { return { status: 0 }; }
+  const txt = (await res.text().catch(() => "")).trim();
+  if (!res.ok || !/^eyJ/.test(txt)) return { status: res.ok ? 502 : res.status, body: txt.replace(/eyJ[\w.-]+/g, "[token]").split(key).join("[chiave]").replace(/\s+/g, " ").slice(0, 160) };
+  await setSetting("garmin_token", { enc: encrypt(txt), exp: jwtExp(txt) || Date.now() + 6 * 3600_000 });
+  return { status: 200, token: txt };
+}
+
+export type RelayResult = { ok: boolean; status: number; region: string; at: number };
+const RELAY_EVERY_MS = 10 * 60_000;
+/**
+ * Scambio del token da un'altra regione. Da dicembre 2026 Garmin risponde 500 allo scambio da alcune regioni cloud
+ * (la stessa chiave funziona da altre): la rotta /api/cron/garmin-token gira in Virginia e chiama questa funzione.
+ * Al massimo un tentativo ogni 10 minuti; il token resta nel database cifrato e non viaggia mai nella risposta.
+ */
+export async function relayExchange(): Promise<RelayResult> {
+  const last = await getSetting<RelayResult>("garmin_relay");
+  if (last && Date.now() - last.at < RELAY_EVERY_MS) return last;
+  if (!cleanKey()) return { ok: false, status: 0, region: process.env.VERCEL_REGION ?? "locale", at: Date.now() };
+  const r = await exchange();
+  const out = { ok: r.status === 200, status: r.status, region: process.env.VERCEL_REGION ?? "locale", at: Date.now() };
+  await setSetting("garmin_relay", out);
+  return out;
+}
+
+async function cached(): Promise<string | null> {
+  const c = await getSetting<{ enc: string; exp: number }>("garmin_token");
+  if (c && c.exp - Date.now() > 3600_000) { try { return decrypt(c.enc); } catch { /* chiave cambiata: si rigenera */ } }
+  return null;
+}
+
 async function token(force = false): Promise<string> {
-  // la chiave incollata può contenere spazi o caratteri invisibili (a capo, U+2028, BOM): si tolgono
-  const key = (process.env.GARMIN_API_KEY ?? "").replace(/[\s\u200b-\u200d\u2060\ufeff]/g, "");
-  if (!key) throw new GarminError("Chiave Garmin non configurata su Vercel (GARMIN_API_KEY).", "config");
-  if (!force) {
-    const c = await getSetting<{ enc: string; exp: number }>("garmin_token");
-    if (c && c.exp - Date.now() > 3600_000) { try { return decrypt(c.enc); } catch { /* chiave cambiata: si rigenera */ } }
-  }
-  // il servizio token a volte risponde 5xx per qualche minuto: fino a 3 tentativi con attesa crescente
-  let res: Response | null = null;
-  for (let i = 0; i < 3; i++) {
-    try { res = await fetch(BASE + TOKEN_PATH, { method: "POST", headers: { Accept: "*/*", Authorization: `ApiKey ${key}` }, cache: "no-store", signal: AbortSignal.timeout(20_000) }); }
-    catch { res = null; }
-    if (res && res.status < 500) break;
-    if (i < 2) await sleep(2000 * 2 ** i);
-  }
-  if (!res) throw new GarminError("Servizio token Garmin non raggiungibile.", "network");
-  if (res.status === 401 || res.status === 403) throw new GarminError("Garmin ha rifiutato la chiave: va rigenerata nell'account Garmin.", "auth");
-  if (!res.ok) {
-    // per capire la causa si conserva l'inizio della risposta di Garmin, togliendo qualunque cosa somigli a un token o alla chiave
-    const body = (await res.text().catch(() => "")).replace(/eyJ[\w.-]+/g, "[token]").split(key).join("[chiave]").replace(/\s+/g, " ").slice(0, 160);
-    throw new GarminError(`Servizio token Garmin non disponibile (${res.status})${body ? `: ${body}` : ""}.`, "server");
-  }
-  const t = (await res.text()).trim();
-  const exp = jwtExp(t) || Date.now() + 6 * 3600_000;
-  if (!/^eyJ/.test(t)) throw new GarminError("Risposta del servizio token Garmin non valida.", "server");
-  await setSetting("garmin_token", { enc: encrypt(t), exp });
-  return t;
+  if (!cleanKey()) throw new GarminError("Chiave Garmin non configurata su Vercel (GARMIN_API_KEY).", "config");
+  if (!force) { const t = await cached(); if (t) return t; }
+  let r = await exchange();
+  if (r.status === 200) return r.token!;
+  if (r.status === 401 || r.status === 403) throw new GarminError("Garmin ha rifiutato la chiave: va rigenerata nell'account Garmin.", "auth");
+  // errore del servizio da questa regione: si prova dalla regione di riserva, poi ancora una volta da qui
+  let relay: RelayResult | null = null;
+  try {
+    const res = await fetch(`${process.env.ALTURA_ORIGIN ?? "https://altura-edge.vercel.app"}/api/cron/garmin-token`, { cache: "no-store", signal: AbortSignal.timeout(25_000) });
+    relay = res.ok ? ((await res.json()) as RelayResult) : null;
+  } catch { relay = null; }
+  if (relay?.ok) { const t = await cached(); if (t) return t; }
+  await sleep(2000);
+  r = await exchange();
+  if (r.status === 200) return r.token!;
+  if (r.status === 0) throw new GarminError("Servizio token Garmin non raggiungibile.", "network");
+  throw new GarminError(`Servizio token Garmin non disponibile (${r.status}${relay ? `; da ${relay.region}: ${relay.status}` : ""})${r.body ? `: ${r.body}` : ""}.`, "server");
 }
 
 class Client {
