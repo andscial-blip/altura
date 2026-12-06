@@ -3,9 +3,6 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { Splash } from "@/components/Splash";
 
-/** Le pagine girano a Dublino, vicino al database; solo lo scambio del token Garmin gira in Virginia. */
-export const preferredRegion = "dub1";
-
 // Barlow per i testi e Barlow Condensed per titoli e numeri (SIL Open Font License), serviti dall'app stessa: nessuna richiesta a Google.
 const sans = localFont({
   src: [

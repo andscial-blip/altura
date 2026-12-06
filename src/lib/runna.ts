@@ -155,6 +155,20 @@ export async function syncRunna(): Promise<{ status: string; counts: Record<stri
         const it = list.find((x) => x.key === key); if (it) it.taken = true;
         counts.matched++;
       }
+      // Runna a volte conferma tardi (o mai) una seduta fatta: se nello stesso giorno c'è una corsa con distanza entro il 15% da quella prevista, la seduta è fatta
+      const fb = await cl.query(
+        `with cand as (
+           select distinct on (p.key) p.key, a.id
+             from sport.planned_workouts p
+             join sport.activities a on a.start_local::date = p.day and not a.hidden and a.sport in ('run','trail_run','treadmill')
+              and (p.km is null or abs(a.distance_m - p.km * 1000) <= p.km * 150)
+            where p.source = 'runna' and p.state = 'programmato' and p.completed_activity is null and p.day <= (now() at time zone 'utc')::date + 1
+              and p.type in ('facile','qualita','lungo','gara','test')
+              and not exists (select 1 from sport.planned_workouts q where q.completed_activity = a.id)
+            order by p.key, abs(a.distance_m - coalesce(p.km, 0) * 1000))
+         update sport.planned_workouts p set completed_activity = c.id, state = 'completato', updated_at = now()
+           from (select distinct on (id) key, id from cand order by id, key) c where p.key = c.key`);
+      counts.matched += fb.rowCount ?? 0;
       // obiettivi ricavati dal piano: gara e test; quelli tolti da Runna vengono archiviati
       const gw = await cl.query<{ key: string; day: string; title: string; type: string; km: string | null; description: string | null; state: string }>(
         "select key, to_char(day,'YYYY-MM-DD') as day, title, type, km::text, description, state from sport.planned_workouts where source='runna' and type in ('gara','test')");

@@ -4,8 +4,6 @@ import { q, one } from "@/lib/db";
 import { CHALLENGE_COOKIE, SESSION_COOKIE, sha256, sign, verify } from "@/lib/session";
 import { rp, RP_NAME } from "@/lib/webauthn";
 
-export const preferredRegion = "dub1";
-
 /**
  * Registrazione di una passkey.
  * - Primo dispositivo: serve il codice di attivazione (SETUP_TOKEN, mostrato solo al proprietario).

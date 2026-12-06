@@ -4,8 +4,6 @@ import { sanitize } from "@/lib/ingest";
 import { exchangeCode } from "@/lib/strava";
 import { scopeOk } from "@/lib/strava-map";
 
-export const preferredRegion = "dub1";
-
 export const dynamic = "force-dynamic";
 
 /** Ritorno dalla pagina di autorizzazione Strava: controlla lo stato, scambia il codice, salva i token cifrati. */

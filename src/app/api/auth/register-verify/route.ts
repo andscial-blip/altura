@@ -4,8 +4,6 @@ import { q } from "@/lib/db";
 import { CHALLENGE_COOKIE, SESSION_COOKIE, newSession, verify } from "@/lib/session";
 import { rp } from "@/lib/webauthn";
 
-export const preferredRegion = "dub1";
-
 export async function POST(req: NextRequest) {
   const ch = verify<{ c: string; k: string; l: string; exp: number }>(req.cookies.get(CHALLENGE_COOKIE)?.value);
   if (!ch || ch.k !== "reg") return NextResponse.json({ error: "Richiesta scaduta: riprova." }, { status: 400 });

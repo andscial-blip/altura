@@ -2,8 +2,6 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { pushConfigured, removeSub, saveSub } from "@/lib/push";
 
-export const preferredRegion = "dub1";
-
 export const dynamic = "force-dynamic";
 const Sub = z.object({ endpoint: z.string().url().startsWith("https://").max(1000), keys: z.object({ p256dh: z.string().min(20).max(200), auth: z.string().min(8).max(100) }), label: z.string().max(80).optional() });
 
