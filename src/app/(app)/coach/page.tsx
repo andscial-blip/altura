@@ -72,7 +72,7 @@ export default async function Page() {
 
   return (
     <div className="stack-l">
-      <Head back={{ href: "/v3/piano", label: "Piano" }} title={lw.length ? `${dec(lwKm, 1)} km in ${lw.length === 1 ? "una corsa" : `${lw.length} corse`}` : "Nessuna corsa la settimana scorsa"}
+      <Head back={{ href: "/attivita", label: "Storico" }} title={lw.length ? `${dec(lwKm, 1)} km in ${lw.length === 1 ? "una corsa" : `${lw.length} corse`}` : "Nessuna corsa la settimana scorsa"}
         sub={`La settimana scorsa, dal ${fday(w0, { day: "numeric", month: "long" })} al ${fday(w1, { day: "numeric", month: "long" })}.`} />
       <section className="card weeksum" aria-labelledby="ws-h">
         <p className="eyebrow">{fday(w0, { day: "numeric", month: "short" })} – {fday(w1, { day: "numeric", month: "short" })}</p>

@@ -68,7 +68,7 @@ export default async function Page() {
 
   return (
     <div className="stack-l">
-      <Head back={{ href: "/v3/piano", label: "Piano" }} title="Dodici settimane di attività"
+      <Head back={{ href: "/attivita", label: "Storico" }} title="Dodici settimane di attività"
         sub={wc ? `La settimana scorsa ${dec(wc.cur, 0)} km di corsa, ${Math.abs(wc.pct) < 1 ? "in linea con" : `il ${int(Math.abs(wc.pct))}% ${wc.pct >= 0 ? "sopra" : "sotto"}`} la media delle quattro prima. Più giù le scarpe e i percorsi che ripeti.` : "Ore di attività per settimana, le scarpe e i percorsi che ripeti."} />
 
       <div className="card foldlist">
@@ -101,11 +101,6 @@ export default async function Page() {
         </details>
       </div>
 
-      <nav className="subnav" aria-label="Altro dell'allenamento">
-        <Link href="/attivita"><Icon name="activity" size={18} /><span>Tutte le attività<small>elenco, ricerca, filtri</small></span></Link>
-        <Link href="/piano"><Icon name="calendar" size={18} /><span>Calendario Runna<small>5 settimane e oltre</small></span></Link>
-        <Link href="/mappa"><Icon name="map" size={18} /><span>Mappa<small>dove ti alleni</small></span></Link>
-      </nav>
     </div>
   );
 }

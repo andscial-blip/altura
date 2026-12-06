@@ -33,12 +33,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
 
   return (
     <div className="stack-l">
-      <Head icon="activity" title="Attività" back={{ href: "/v3/piano", label: "Piano" }} sub="Ogni uscita una volta sola, anche se arriva da più fonti. Nomi da Strava."
-        acts={<Link href="/mappa" className="btn sm"><Icon name="map" size={16} />Mappa</Link>} />
+      <Head title="Storico" back={{ href: "/v3/piano", label: "Piano" }} sub="Tutte le uscite, una volta sola anche se arrivano da più fonti." />
+      <nav className="subnav" aria-label="Altre viste dello storico">
+        <Link href="/coach"><span>La settimana scorsa<small>chilometri, sedute fatte, recupero</small></span></Link>
+        <Link href="/allenamento"><span>Dodici settimane<small>ore di attività, scarpe, percorsi che ripeti</small></span></Link>
+        <Link href="/mappa"><span>Mappa<small>dove ti alleni</small></span></Link>
+      </nav>
       <nav className="tabs" aria-label="Disciplina">
         {TABS.filter(([k]) => has(k)).map(([k, l, ic]) => <Link key={k} href={keep({ sport: k, p: "" })} aria-current={sport === k ? "true" : undefined} scroll={false}><Icon name={ic} size={16} />{l}</Link>)}
       </nav>
-      <Suspense fallback={<div className="skel" style={{ height: 66 }} />}><Filters /></Suspense>
+      <details className="filtri" open={filtered && (!!qtext || !!from || !!to)}><summary>Cerca e filtra</summary><Suspense fallback={<div className="skel" style={{ height: 66 }} />}><Filters /></Suspense></details>
       {rows.length ? [...groups.entries()].map(([m, list]) => (
         <section key={m || "all"} className="stack" aria-label={m ? day(m + "-15", { month: "long", year: "numeric" }) : "Risultati"}>
           {m && <h2 className="dayh">{day(m + "-15", { month: "long", year: "numeric" })}</h2>}
