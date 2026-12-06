@@ -40,3 +40,27 @@
 .veste h1, .veste h2, .veste h3, .veste .qa .q, .veste .card > p { text-wrap: balance; }
 .veste table.t { font-size: 14px; }
 .veste .note a, .veste .card p a { text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+
+/* Interno a righe: niente schede bianche né riquadri, sezioni separate da un filo come nelle schermate principali */
+.veste .stack-l { gap: 30px; }
+.veste .card, .veste .card.soft, .veste .goal { background: none; border: 0; border-top: 1.5px solid var(--ink); border-radius: 0; padding: 16px 0 0; box-shadow: none; }
+.veste .card .card, .veste .foldlist details .card { border-top: 0; padding: 0; }
+.veste .card-h { margin-bottom: 10px; align-items: baseline; }
+.veste .card-h h2 { font-size: 20px; font-weight: 700; line-height: 1.2; } .veste .card-h h2 > svg { display: none; }
+.veste .card-h .aside { font-size: 13px; }
+.veste .kpis { gap: 0 16px; }
+.veste .kpi, .veste .kpi.dark { background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 12px 0; }
+.veste .kpi .l { font-size: 13px; } .veste .kpi .l > svg { display: none; } .veste .kpi .v { font-size: 28px; }
+.veste .subnav { display: block; }
+.veste .subnav a { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; padding: 16px 0; font-size: 17px; }
+.veste .subnav a > svg { display: none; } .veste .subnav a small { font-size: 14px; margin-top: 2px; } .veste .subnav a:last-child { border-bottom: 0; }
+.veste .foldlist { padding: 0; } .veste .foldlist > details.card:first-child { border-top: 0; }
+.veste .foldlist > details.card > summary { min-height: 56px; font-size: 17px; font-weight: 600; }
+.veste .info summary { border: 0; background: var(--surface-2); }
+.veste .btn { border-radius: 22px; border: 1.5px solid var(--ink); background: transparent; font-size: 15px; }
+.veste .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); } .veste .btn.primary:hover { background: var(--ink); color: var(--bg); }
+.veste .btn.sm { border-radius: 20px; font-size: 14px; }
+.veste .seg { border-radius: 22px; } .veste .seg a, .veste .seg button { border-radius: 19px; font-size: 14px; }
+.veste input.in, .veste select.in, .veste textarea { border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); font-size: 16px; }
+.veste .note { font-size: 13.5px; }
+.veste .acard, .veste a.card { border-top: 0; border-bottom: 1px solid var(--line); padding: 12px 0; } .veste .acard .n { font-size: 16px; } .veste .acard .t { font-size: 13px; }

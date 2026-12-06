@@ -72,6 +72,7 @@ export default async function Diario({ searchParams }: { searchParams: Promise<{
         })}
         {addDays(mon, 7) <= today ? <Link href={`/v3/diario?g=${addDays(mon, 7)}`} className="fz" aria-label="Settimana successiva"><Ar /></Link> : <span className="fz off" aria-hidden="true"><Ar /></span>}
       </nav>
+      <p className="leg-g"><i aria-hidden="true" />giorno con un&apos;uscita</p>
 
       <section className="campo" aria-label="La tua nota">
         <form action={saveNote} className="nota-f" autoComplete="off">

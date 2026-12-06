@@ -309,7 +309,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             cols={[{ key: "n", label: "Uscita", lead: true, sort: true }, { key: "km", label: swim ? "Metri" : "Km", r: true, sort: true }, { key: "p", label: foot ? "Passo" : swim ? "Passo /100 m" : "Tempo", r: true, sort: true }, { key: "hr", label: "FC", r: true, sort: true }, { key: "g", label: "D+", r: true, sort: true }]}
             rows={[
               { key: "this", hl: true, cells: { n: { t: "Questa uscita", v: "0" }, km: { t: swim ? int(dist) : km(dist), v: dist }, p: { t: foot ? paceS(myPace) : swim ? paceS(t / (dist / 100)) : dur(t), v: foot ? myPace : t }, hr: { t: a.avg_hr ? int(a.avg_hr) : "–", v: a.avg_hr ? Number(a.avg_hr) : null }, g: { t: a.elev_gain_m ? int(a.elev_gain_m) : "–", v: a.elev_gain_m ? Number(a.elev_gain_m) : null } } },
-              ...sim.map((x) => {
+              ...sim.slice(0, 3).map((x) => {
                 const p = x.time / (x.dist / 1000), dd = p - myPace;
                 return { key: x.id, cells: {
                   n: { t: x.name ?? "Uscita", href: `/attivita/${x.id}`, sub: x.day.split("-").reverse().join("/"), v: x.day },
@@ -320,7 +320,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 } };
               }),
             ]} />
-          <p className="note" style={{ marginTop: 8 }}>Stesso sport, distanza entro ±20%, le 8 più recenti. Sotto il passo: differenza rispetto a questa uscita (+ = quella era più lenta). Il passo dipende anche da dislivello e tipo di seduta: confronta guardando FC e D+. Tocca un&apos;intestazione per ordinare.</p>
+          <p className="note" style={{ marginTop: 8 }}>Stesso sport, distanza entro ±20%, le 3 più recenti. Sotto il passo: differenza rispetto a questa uscita (+ = quella era più lenta). Il passo dipende anche da dislivello e tipo di seduta: confronta guardando FC e D+. Tocca un&apos;intestazione per ordinare.</p>
         </Card>
       )}
 
