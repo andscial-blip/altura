@@ -146,3 +146,7 @@
 .v3 .marcia li.r .p { margin-top: 6px; } .v3 .marcia li.r:not(:last-child)::after { top: 20px; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .v3 .nota-f textarea { background: #0F2428; } }
 :root[data-theme="dark"] .v3 .nota-f textarea { background: #0F2428; }
+/* tessere: quattro porte con il dato chiave */
+.v3 .tessere { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 6px; }
+.v3 .tessera { display: grid; align-content: start; gap: 2px; padding: 14px 14px 12px; border-radius: 18px; background: var(--acqua-2); min-height: 118px; }
+.v3 .tessera .t { font-weight: 650; font-size: 15px; } .v3 .tessera .v { font-size: 30px; line-height: 1.1; margin-top: 2px; } .v3 .tessera .d { font-size: 13px; color: var(--testo); margin: 2px 0 0; line-height: 1.3; }

@@ -51,9 +51,16 @@ export default async function Page() {
           <p className="data">{g ? `${g.name.replace(/ half marathon| mezza maratona/i, "")}, ${day(g.date, { day: "numeric", month: "long", year: "numeric" })}` : "La gara"}</p>
           <h1>{!g ? "Nessuna gara in programma." : g.target ? `Per ${dur(g.target)} servono ${paceS(g.target / (g.distM / 1000))} al km.` : fc ? `Oggi vali circa ${dur(Math.round(fc.s / 10) * 10)}.` : "Serve un test."}</h1>
           <p className="perche">{!g ? "Le gare arrivano da Runna; puoi aggiungerne una negli obiettivi."
-            : fc ? [g.target ? `Oggi vali circa ${dur(Math.round(fc.s / 10) * 10)}, cioè ${paceS(fc.s / (g.distM / 1000))} al km: ${Math.abs(fc.perKm) < 1.5 ? "in pratica lo stesso ritmo" : `${int(Math.abs(fc.perKm))} secondi al km ${fc.perKm > 0 ? "da trovare" : "di margine"}`}.` : null, planWk ? `Settimana ${planWk.cur} di ${planWk.tot} del piano, mancano ${g.daysLeft} giorni.` : `Mancano ${g.daysLeft} giorni.`, trendTxt].filter(Boolean).join(" ")
+            : fc ? (g.target ? `Oggi vali circa ${dur(Math.round(fc.s / 10) * 10)}, cioè ${paceS(fc.s / (g.distM / 1000))} al km: ${Math.abs(fc.perKm) < 1.5 ? "in pratica lo stesso ritmo" : `${int(Math.abs(fc.perKm))} secondi al km ${fc.perKm > 0 ? "da trovare" : "di margine"}`}.` : `Mancano ${g.daysLeft} giorni.`)
             : "Serve una gara o un test recente per stimare il tempo."}</p>
         </div>
+        {g && (
+          <section className="sez">
+            <div className="riga piana"><div><p className="t">Alla gara</p><p className="d">{day(g.date, { weekday: "long", day: "numeric", month: "long" })}</p></div><p className="v num">{g.daysLeft}<span className="u">giorni</span></p></div>
+            {planWk && <div className="riga piana"><div><p className="t">Piano</p><p className="d">Settimane fatte e da fare</p></div><p className="v num">{planWk.cur}<span className="u">di {planWk.tot}</span></p></div>}
+            {trend && prog.trendCtx && prog.trendPct !== null && <div className="riga piana"><div><p className="t">Efficienza {trend === "su" ? "in crescita" : trend === "giu" ? "in calo" : "stabile"}</p><p className="d">A parità di luogo, da {day(prog.trendCtx.from + "-15", { month: "long" })}</p></div><p className="v num">{prog.trendPct >= 0 ? "+" : "−"}{dec(Math.abs(prog.trendPct), 1)}<span className="u">%</span></p></div>}
+          </section>
+        )}
       </div>
 
       {g ? (
