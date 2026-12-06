@@ -6,6 +6,7 @@ import { addDays, range } from "@/lib/dates";
 import { day, dec, hm, int, todayLocal } from "@/lib/fmt";
 import { TimeChart } from "@/components/charts";
 import { Card, Hero, Info, Legend } from "@/components/Head";
+import { Segnali } from "@/components/v3/Segnali";
 import { Misure } from "../salute/misure";
 import { CONTEXT_LABEL, type Context } from "@/lib/readiness";
 
@@ -36,19 +37,22 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ g
   return (
     <div className="stack-l">
       <Hero icon="heart" back={{ href: "/v3/progressi", label: "Progressi" }} eyebrow="Recupero · rispetto alla tua norma" level={r.level} title={r.title} sub={r.advice} />
-      <div className="card">
-        <ul className="signals">
-          {r.signals.map((s) => (
-            <li key={s.key}>
-              <span className={`ic ${s.state}`} aria-hidden="true">{s.state === "ok" ? "✓" : s.state === "warn" ? "!" : "–"}</span>
-              <span><b style={{ fontWeight: 600 }}>{s.label}</b>: {s.text}</span>
-              <span className="val">{s.value ?? ""}</span>
-            </li>
+      <div className="v3 dentro">
+        <section className="campo" aria-label="Sonno, variabilità e battito negli ultimi 14 giorni">
+          <h2>Gli ultimi quattordici giorni</h2>
+          <Segnali days={days.slice(-14)} sleep={sl.slice(-14)} hrv={hrv.slice(-14)} band={lo && hi ? { lo: lo.value, hi: hi.value } : null} rhr={rhr.slice(-14)} rhrAvg={rhr30[rhr30.length - 1] ?? null}
+            labels={{ first: day(days[days.length - 14], { day: "numeric", month: "short" }), last: "oggi" }} />
+          <p className="nota">Tratteggio: le 7 ore di sonno e la tua media del battito sui 30 giorni. Fascia chiara: la tua variabilità abituale. In giallo le notti sotto le 6 ore.</p>
+        </section>
+        <section className="sez">
+          <h2>I quattro segnali</h2>
+          {r.signals.map((x) => (
+            <div key={x.key} className="riga piana"><div><p className="t">{x.label}</p><p className="d">{x.text.replace(/^./, (c) => c.toUpperCase())}</p></div><p className={`v num${x.state === "warn" ? " att" : ""}`}>{x.value ? x.value.replace(/\s*\(.*\)$/, "") : "–"}</p></div>
           ))}
-        </ul>
-        {r.softened && <p className="note" style={{ marginTop: 8 }}>Con il contesto di oggi ({r.context.map((c) => CONTEXT_LABEL[c].toLowerCase()).join(", ")}) battito e variabilità cambiano anche senza fatica: il rosso diventa giallo.</p>}
+          {r.softened && <p className="norma">Con il contesto di oggi ({r.context.map((c) => CONTEXT_LABEL[c].toLowerCase()).join(", ")}) battito e variabilità cambiano anche senza fatica: il giudizio ne tiene conto.</p>}
+          <p className="norma">La domanda del mattino e il peso si inseriscono in <Link href="/v3">Oggi</Link> o nel <Link href="/v3/diario">Diario</Link>.</p>
+        </section>
       </div>
-      <p className="note">La domanda del mattino e il peso si inseriscono in <Link href="/">Oggi</Link> o nel <Link href="/diario">Diario</Link>.</p>
 
       <div className="grid g2">
         <Card title="Peso" icon="steps" aside={<Info title="Peso"><p>Una pesata alla settimana, sempre il lunedì al mattino a digiuno: le oscillazioni di tutti i giorni (acqua, glicogeno) confondono.</p><p>Obiettivo sostenibile: 0,3–0,5 kg a settimana; più veloce si perde qualità negli allenamenti.</p></Info>}>

@@ -82,3 +82,4 @@
 .veste .legend { gap: 6px 16px; color: var(--muted); }
 .veste .chart svg.c { overflow: visible; }
 .veste .chart svg.c { animation: none; clip-path: none; }
+.veste .stack-l > .band-dark + .v3.dentro { margin-top: -22px; }
