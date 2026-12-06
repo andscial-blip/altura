@@ -4,7 +4,7 @@ import { syncAlerts } from "@/lib/sync-health";
 import { bodyData } from "@/lib/body-server";
 import { progressData } from "@/lib/progress-server";
 import { thumbs } from "@/lib/track";
-import { peak } from "@/lib/training";
+import { peak, loadAdvice } from "@/lib/training";
 import { addDays, daysBetween, monday } from "@/lib/dates";
 import { day, dec, dur, hm, int, paceS, SOURCE_LABEL, todayLocal } from "@/lib/fmt";
 import { Card, Empty, Info, Num, TopBar } from "@/components/Head";
@@ -53,12 +53,9 @@ export default async function Oggi() {
   const kmIn = (from: string, to: string) => acts.filter((a) => RUN.includes(a.sport) && a.day >= from && a.day < to).reduce((x, a) => x + a.dist, 0) / 1000;
   const prev4 = [4, 3, 2, 1].map((k) => kmIn(addDays(mon, -7 * k), addDays(mon, -7 * (k - 1))));
   const avg4 = prev4.filter((x) => x > 0).length >= 3 ? prev4.reduce((a, b) => a + b, 0) / 4 : null;
-  const loadPct = avg4 ? (weekTot / avg4 - 1) * 100 : null;
-  const heavy = loadPct !== null && loadPct > 30;
-  // seduta di oggi accorciata quanto basta a rientrare nel +30%, mai sotto i tre quarti
   const todayKm = todays?.km ? Number(todays.km) : null;
-  const cutKm = heavy && avg4 && todayKm && todayKm >= 8 ? Math.max(Math.ceil(todayKm * 0.75), Math.round(todayKm - (weekTot - avg4 * 1.3))) : null;
-  const shorter = cutKm !== null && todayKm !== null && cutKm < todayKm ? cutKm : null;
+  const la = loadAdvice({ doneKm: weekDone, plannedKm: weekPlan, avg4, todayKm });
+  const loadPct = la.pct, heavy = la.heavy, shorter = la.cutTo;
   // dati di recupero fermi: il giudizio lo dichiara
   const staleG = alerts.find((a) => a.source === "garmin") ?? null;
   const level = r.level === "verde" && heavy ? "giallo" : r.level;
@@ -95,7 +92,7 @@ export default async function Oggi() {
         </nav>
         <div className="hero-wrap">
         <div className="hero">
-          <Link href="/corpo" className={`ringlink${staleG ? " stale" : ""}`} aria-label="Apri Recupero"><SignalRing signals={r.signals} /></Link>
+          <Link href="/corpo" className="ringlink" aria-label="Apri Recupero"><SignalRing signals={r.signals} /></Link>
           <div className="hero-t">
             <p className="eyebrow">{staleG ? "Dati non aggiornati" : level === "verde" ? "Via libera" : level === "giallo" ? "Prudenza" : level === "rosso" ? "Recupero" : "In attesa dei dati"}</p>
             <p className="hero-h">{headline}</p>

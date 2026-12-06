@@ -5,7 +5,7 @@ import { progressData } from "@/lib/progress-server";
 import { coach } from "@/lib/coach";
 import { weekSummary } from "@/lib/analysis";
 import { syncAlerts } from "@/lib/sync-health";
-import { intensity, peak } from "@/lib/training";
+import { intensity, loadAdvice, peak } from "@/lib/training";
 import { addDays, daysBetween, monday } from "@/lib/dates";
 import { day as fday, dec, hm, int, todayLocal } from "@/lib/fmt";
 import { Hero, Info, Num } from "@/components/Head";
@@ -33,9 +33,11 @@ export default async function Page() {
   const pk = nextLong ? peak(runs.map((a) => ({ day: a.day, dist: a.dist })), nextLong.day, Number(nextLong.km) * 1000) : null;
   const iz = intensity(zones);
   const g = prog.goal, fc = prog.goalFc;
+  const todayPlan = plan.find((p) => p.day === today && p.state === "programmato" && !doneToday);
+  const la = loadAdvice({ doneKm: kmIn(mon, addDays(mon, 7)), plannedKm: todo.reduce((s, p) => s + Number(p.km ?? 0), 0), avg4, todayKm: todayPlan?.km ? Number(todayPlan.km) : null });
   const answers = coach({
     readiness: body.r, staleSources: syncAlerts(health).map((a) => a.label),
-    week: { doneKm: kmIn(mon, addDays(mon, 7)), plannedKm: todo.reduce((s, p) => s + Number(p.km ?? 0), 0), avg4, lastFull: null },
+    week: { doneKm: kmIn(mon, addDays(mon, 7)), plannedKm: todo.reduce((s, p) => s + Number(p.km ?? 0), 0), avg4, lastFull: null, advice: la.text },
     peak: pk && nextLong ? { title: nextLong.title, pct: pk.pct, warn: pk.warn } : null,
     intensity: iz ? { easy: iz.easy, ok: iz.ok } : null,
     trend: prog.trend && prog.trendPct !== null ? { dir: prog.trend as "su" | "giu" | "stabile", pct: prog.trendPct } : null,

@@ -25,3 +25,21 @@ describe("ore e minuti", () => {
     expect(hm(1800)).toBe("30 min");
   });
 });
+
+import { loadAdvice } from "@/lib/training";
+describe("consiglio sul carico", () => {
+  it("entro il +30% non dice nulla", () => {
+    expect(loadAdvice({ doneKm: 40, plannedKm: 15, avg4: 48, todayKm: 15 })).toMatchObject({ heavy: false, cutTo: null, text: null });
+  });
+  it("oltre il +30% accorcia la seduta di oggi quanto basta", () => {
+    const r = loadAdvice({ doneKm: 47, plannedKm: 16, avg4: 48, todayKm: 16 });
+    expect(r.heavy).toBe(true); expect(r.cutTo).toBe(15); expect(r.text).toBe("Oggi fermati a 15 km invece di 16.");
+  });
+  it("non scende mai sotto i tre quarti della seduta", () => {
+    expect(loadAdvice({ doneKm: 70, plannedKm: 16, avg4: 48, todayKm: 16 }).cutTo).toBe(12);
+  });
+  it("senza seduta lunga oggi consiglia di accorciare i facili", () => {
+    expect(loadAdvice({ doneKm: 60, plannedKm: 10, avg4: 48, todayKm: 5 }).text).toBe("Accorcia una o due uscite facili.");
+    expect(loadAdvice({ doneKm: 60, plannedKm: 10, avg4: null, todayKm: 10 }).heavy).toBe(false);
+  });
+});

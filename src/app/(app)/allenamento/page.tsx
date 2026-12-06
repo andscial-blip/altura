@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { periodActs, planned, zoneRows } from "@/lib/queries";
-import { intensity, peak, weekChange } from "@/lib/training";
+import { intensity, peak, weekChange, loadAdvice } from "@/lib/training";
 import { addDays, monday } from "@/lib/dates";
 import { day, dec, hm, int, todayLocal } from "@/lib/fmt";
 import { StackBars } from "@/components/charts";
@@ -57,8 +57,9 @@ export default async function Page() {
   // carico: stessa regola del Coach (settimana prevista oltre il +30% sulla media delle 4 precedenti)
   const prev4 = runWeeks.slice(-5, -1);
   const avg4 = prev4.filter((x) => x > 0).length >= 3 ? prev4.reduce((a, b) => a + b, 0) / 4 : null;
-  const loadPct = avg4 ? ((runKm + todoKm) / avg4 - 1) * 100 : null;
-  const heavy = loadPct !== null && loadPct > 30;
+  const todayPlan = week.find((p) => p.day === today && p.state === "programmato" && !doneWeek.some((a) => a.day === today && RUN.includes(a.sport)));
+  const la = loadAdvice({ doneKm: runKm, plannedKm: todoKm, avg4, todayKm: todayPlan?.km ? Number(todayPlan.km) : null });
+  const loadPct = la.pct, heavy = la.heavy;
   const issues = [heavy ? "carico" : null, all4 && !all4.ok ? "intensità" : null, pk?.warn ? "lungo" : null, missed.length ? "sedute saltate" : null].filter(Boolean);
   const level = issues.length === 0 ? "verde" : "giallo";
   const title = issues.length === 0
@@ -71,7 +72,7 @@ export default async function Page() {
         title={issues.length === 0 ? "Settimana in linea" : heavy ? "Carico in salita" : pk?.warn ? "Attenzione al lungo" : all4 && !all4.ok ? "Troppa intensità" : missed.length === 1 ? "Una seduta saltata" : `${missed.length} sedute saltate`}
         sub={issues.length === 0
           ? (wc ? `Settimana scorsa ${dec(wc.cur, 0)} km di corsa, ${wc.pct >= 0 ? "+" : "−"}${int(Math.abs(wc.pct))}% sulla media delle 4 precedenti.` : undefined)
-          : heavy ? `Questa settimana arrivi a ${int(runKm + todoKm)} km, +${int(loadPct!)}% sulla media delle 4 precedenti (${int(avg4!)} km): accorcia una o due uscite facili.`
+          : heavy ? `Questa settimana arrivi a ${int(runKm + todoKm)} km, +${int(loadPct!)}% sulla media delle 4 precedenti (${int(avg4!)} km). ${la.text}`
           : pk?.warn ? `Il prossimo lungo è +${int(pk.pct)}% sulla corsa più lunga del mese: tienilo facile.` : all4 && !all4.ok ? `${int(all4.easy * 100)}% del tempo a intensità facile, il riferimento è circa 80%: rallenta i facili.` : "Le trovi qui sotto, segnate come non fatte."}
         stats={[
           { label: "Fatti", value: dec(runKm, 1), unit: "km" },

@@ -40,3 +40,20 @@ export function weekChange(weeksKm: number[]) {
   if (!avg) return null;
   return { cur, avg, pct: (cur / avg - 1) * 100 };
 }
+
+/**
+ * Carico della settimana: un solo calcolo per Oggi, Coach e Allenamento, così dicono la stessa cosa.
+ * Pesante oltre il +30% dei km previsti sulla media delle 4 settimane precedenti. Se oggi c'è una seduta da almeno 8 km,
+ * il consiglio è accorciarla quanto basta a rientrare, mai sotto i tre quarti; altrimenti accorciare le uscite facili.
+ */
+export function loadAdvice(i: { doneKm: number; plannedKm: number; avg4: number | null; todayKm: number | null }) {
+  if (!i.avg4 || i.avg4 <= 0) return { pct: null as number | null, heavy: false, cutTo: null as number | null, text: null as string | null };
+  const tot = i.doneKm + i.plannedKm, pct = (tot / i.avg4 - 1) * 100, heavy = pct > 30;
+  let cutTo: number | null = null;
+  if (heavy && i.todayKm && i.todayKm >= 8) {
+    const c = Math.max(Math.ceil(i.todayKm * 0.75), Math.round(i.todayKm - (tot - i.avg4 * 1.3)));
+    if (c < i.todayKm) cutTo = c;
+  }
+  const text = !heavy ? null : cutTo ? `Oggi fermati a ${cutTo} km invece di ${Math.round(i.todayKm!)}.` : "Accorcia una o due uscite facili.";
+  return { pct, heavy, cutTo, text };
+}

@@ -15,7 +15,7 @@ const hms = (s: number) => { const x = Math.round(s); const h = Math.floor(x / 3
 export type CoachInput = {
   readiness: { level: Level; title: string; advice: string; signals: { label: string; state: "ok" | "warn" | "na"; text: string; value: string | null }[] };
   staleSources: string[];                                    // fonti ferme (es. "Garmin")
-  week: { doneKm: number; plannedKm: number; avg4: number | null; lastFull: { cur: number; pct: number } | null };
+  week: { doneKm: number; plannedKm: number; avg4: number | null; lastFull: { cur: number; pct: number } | null; advice?: string | null };
   peak: { title: string; pct: number; warn: boolean } | null;
   intensity: { easy: number; ok: boolean } | null;
   trend: { dir: "su" | "giu" | "stabile"; pct: number } | null;
@@ -30,7 +30,7 @@ export function coach(i: CoachInput): Answer[] {
 
   // 1. recupero
   const sig = i.readiness.signals.filter((s) => s.state !== "na").map((s) => `${s.label}: ${s.value ?? "–"} (${s.text})`);
-  out.push({ key: "recupero", q: "Come sto oggi?", level: i.readiness.level, a: `${i.readiness.title} ${i.readiness.advice}`,
+  out.push({ key: "recupero", q: "Come sto oggi?", level: i.readiness.level, a: `${i.readiness.title}${i.week.advice && i.readiness.level !== "rosso" ? ` ${i.week.advice}` : ` ${i.readiness.advice}`}`,
     why: [...(sig.length ? sig : ["Nessun segnale di recupero disponibile oggi."]), ...(stale ? [stale] : [])], href: { url: "/corpo", label: "Recupero" } });
 
   // 2. carico
@@ -39,7 +39,7 @@ export function coach(i: CoachInput): Answer[] {
     const pct = (tot / i.week.avg4 - 1) * 100;
     const level: Level = pct > 30 || i.peak?.warn ? "giallo" : "verde";
     const a = pct > 30
-      ? `Sì: questa settimana arrivi a ${n0(tot)} km, +${n0(pct)}% sulla media delle 4 precedenti (${n0(i.week.avg4)} km). Accorcia una o due uscite facili.`
+      ? `Sì: questa settimana arrivi a ${n0(tot)} km, +${n0(pct)}% sulla media delle 4 precedenti (${n0(i.week.avg4)} km). ${i.week.advice ?? "Accorcia una o due uscite facili."}`
       : pct < -30 ? `No, anzi: ${n0(tot)} km contro una media di ${n0(i.week.avg4)}. Va bene se è una settimana di scarico.`
       : `No: ${n0(tot)} km previsti, ${pct >= 0 ? "+" : "−"}${n0(Math.abs(pct))}% sulla media delle 4 settimane precedenti (${n0(i.week.avg4)} km).`;
     const why = [`Fatti finora ${n1(i.week.doneKm)} km, ancora in programma ${n1(i.week.plannedKm)} km.`];
