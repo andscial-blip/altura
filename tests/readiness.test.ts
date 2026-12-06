@@ -70,6 +70,12 @@ describe("stima di gara unica", () => {
   it("niente gare: nessuna stima (gli allenamenti non bastano)", () => {
     expect(forecast(efforts([row("a", "2026-10-08", 1424, null, null, false)], []), 21097.5, T)).toBeNull();
   });
+  it("da un 5 km: stima e test di conferma usano lo stesso esponente, e il margine è più largo", () => {
+    const f = forecast(efforts([row("parkrun", "2026-10-01", 1225, null, null, true)], []), 21097.5, T)!;
+    expect(f.anchor.key).toBe("5k");
+    expect(Math.round(equivalent(f.s, 21097.5, 5000))).toBe(1225);   // andata e ritorno coincidono
+    expect(f.pct).toBeGreaterThan(4);
+  });
   it("5 km equivalente all'obiettivo", () => {
     expect(Math.round(equivalent(5697, 21097.5, 5000))).toBe(Math.round(5697 * (5000 / 21097.5) ** 1.08));   // verso il corto, esponente più severo
   });

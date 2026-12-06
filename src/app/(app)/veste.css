@@ -116,3 +116,10 @@
 .veste details.piega[open] > summary::after { transform: rotate(-135deg); }
 .veste details.piega[open] > summary { margin-bottom: 8px; }
 @media (min-width: 1024px) { .veste .v3 section.campo:has(> svg.gradoni) { max-width: 620px; } }
+
+/* schermi larghi: stessa gabbia delle quattro schede (questo blocco deve stare in fondo, dopo le regole per telefono) */
+@media (min-width: 1024px) {
+  .veste main.page { max-width: 1176px; margin: 0 auto; padding: 40px 48px 64px; }
+  .veste .v3.dentro { margin: 0; padding: 0; --m: 0px; }
+  .veste .stack-l > .band-dark + .v3.dentro { margin-top: 0; }
+}

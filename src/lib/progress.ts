@@ -118,11 +118,14 @@ export function forecast(list: Effort[], targetM: number, today: string, windowD
   // della gara più recente si usa lo sforzo con la distanza più vicina all'obiettivo (meno estrapolazione)
   const same = races.filter((e) => e.day === lastDay);
   const anchor = same.reduce((b, e) => (Math.abs(Math.log(e.m / targetM)) < Math.abs(Math.log(b.m / targetM)) ? e : b));
-  const s = riegel(anchor.s, anchor.m, targetM);
+  // da un riferimento corto (sotto i 10 km) verso una gara più lunga si usa lo stesso esponente severo del test di conferma: i due sensi devono coincidere
+  const short = anchor.m < 10000 && targetM > anchor.m;
+  const s = riegel(anchor.s, anchor.m, targetM, short ? 1.08 : 1.06);
   const ageDays = Math.round((Date.parse(today + "T12:00:00Z") - Date.parse(anchor.day + "T12:00:00Z")) / 86400000);
   const months = ageDays / 30.4;
   // il margine cresce con l'età del riferimento: ±1,5% entro un mese, poi +0,75 punti al mese fino a ±6%; oltre 12 settimane l'affidabilità è bassa
-  const pct = Math.min(6, 1.5 + 0.75 * Math.max(0, months - 1));
+  // più il riferimento è lontano dalla distanza di gara, più la conversione è incerta: +2 punti per ogni fattore e di distanza (massimo ±8%)
+  const pct = Math.min(8, Math.min(6, 1.5 + 0.75 * Math.max(0, months - 1)) + 2 * Math.abs(Math.log(targetM / anchor.m)));
   const confidence = ageDays <= 56 ? "alta" : ageDays <= 84 ? "media" : "bassa";
   return { s, lo: s * (1 - pct / 100), hi: s * (1 + pct / 100), pct, confidence, anchor, ageDays };
 }
