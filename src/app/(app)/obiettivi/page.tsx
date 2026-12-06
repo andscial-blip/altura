@@ -5,7 +5,7 @@ import { q } from "@/lib/db";
 import { day, dec, dur, km, todayLocal } from "@/lib/fmt";
 import { progressData } from "@/lib/progress-server";
 import { forecast } from "@/lib/progress";
-import { Card, Empty, Head } from "@/components/Head";
+import { Card, Empty, Head, Num } from "@/components/Head";
 import { Icon } from "@/components/Icon";
 
 export const dynamic = "force-dynamic";
@@ -45,7 +45,7 @@ export default async function Page() {
   const predict = (m: number) => forecast(prog.list, m, today)?.s ?? null;
   return (
     <div className="stack-l">
-      <Head icon="target" title="Obiettivi" sub="Gare e test arrivano da Runna; volumi e dislivello li aggiungi tu. Il progresso si calcola dai dati." back={{ href: "/gara", label: "Gara" }} />
+      <Head icon="target" title="Obiettivi" sub="Gare e test arrivano da Runna; volumi e dislivello li aggiungi tu. Il progresso si calcola dai dati." back={{ href: "/gara", label: "Progressi" }} />
       {goals.length === 0 && <div className="card"><Empty icon="target" title="Nessun obiettivo" text="Gare e test arrivano da Runna da soli; qui sotto puoi aggiungere volumi settimanali o dislivello." /></div>}
       <div className="grid g2">
         {goals.map((g) => {
@@ -63,12 +63,12 @@ export default async function Page() {
           const race = (g.kind === "gara" || g.kind === "test") && g.active && daysLeft !== null && daysLeft >= 0;
           return (
             <section key={g.id} className={`card${race ? " goal" : ""}`} style={{ opacity: g.active ? 1 : 0.6 }}>
-              <div className="row between" style={{ alignItems: "flex-start" }}>
+              <div className="goalhead">
                 <div style={{ minWidth: 0 }}>
-                  <p className="note" style={{ fontWeight: 600 }}><Icon name={g.kind === "test" ? "test" : g.kind === "gara" ? "race" : g.kind === "volume" ? "distance" : "gain"} size={14} /> {g.kind === "test" ? "Test" : g.kind === "gara" ? "Gara" : g.kind === "volume" ? "Volume" : "Dislivello"}{g.id.startsWith("runna:") ? " · da Runna" : ""}</p>
+                  <p className="eyebrow"><Icon name={g.kind === "test" ? "test" : g.kind === "gara" ? "race" : g.kind === "volume" ? "distance" : "gain"} size={14} /> {g.kind === "test" ? "Test" : g.kind === "gara" ? "Gara" : g.kind === "volume" ? "Volume" : "Dislivello"}{g.id.startsWith("runna:") ? " · da Runna" : ""}</p>
                   <h2 style={{ marginTop: 4 }}>{g.name}</h2>
                 </div>
-                {race && <div className="count">{daysLeft}<small>giorni</small></div>}
+                {race && <div className="count"><Num v={String(daysLeft)} unit={daysLeft === 1 ? "giorno" : "giorni"} /></div>}
               </div>
               <p style={{ marginTop: 8 }}>{line}</p>
               {pred && <p className="note">Stima di oggi: <b className="mono">{dur(pred)}</b> (dall&apos;ultima gara o test dei 12 mesi){t.time_s ? `, ${pred <= t.time_s ? "dentro" : "oltre"} l'obiettivo di ${dur(Math.abs(pred - t.time_s))}` : ""}.</p>}
@@ -91,7 +91,7 @@ export default async function Page() {
           <button className="btn primary" type="submit">Aggiungi obiettivo</button>
         </form>
       </Card>
-      <p className="note">Stima: stesso metodo della pagina <Link href="/gara">Gara</Link>, ancorato all&apos;ultima gara o test dei 12 mesi.</p>
+      <p className="note">Stima: stesso metodo della pagina <Link href="/gara">Progressi</Link>, ancorato all&apos;ultima gara o test dei 12 mesi.</p>
     </div>
   );
 }

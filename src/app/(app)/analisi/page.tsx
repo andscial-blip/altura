@@ -69,7 +69,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
 
   return (
     <div className="stack-l">
-      <Head icon="chart" title="Analisi per disciplina" back={{ href: "/allenamento", label: "Allenamento" }} sub="Volumi, tendenze e prestazioni per corsa, montagna, bici e nuoto." />
+      <Head icon="chart" title="Analisi per disciplina" back={{ href: "/gara", label: "Progressi" }} sub="Volumi, tendenze e prestazioni per corsa, montagna, bici e nuoto." />
       <nav className="tabs" aria-label="Disciplina">
         {tabs.map((t) => <Link key={t.k} href={`/analisi?sport=${t.k}&g=${W}`} aria-current={t.k === tab.k ? "true" : undefined}><Icon name={t.icon} size={16} />{t.label}</Link>)}
       </nav>

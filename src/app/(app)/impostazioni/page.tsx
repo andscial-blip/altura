@@ -2,7 +2,6 @@ import { Card, Empty, Head } from "@/components/Head";
 import { Notifications } from "@/components/Notifications";
 import { prefs as notifyPrefs, subsCount } from "@/lib/push";
 import { saveNotifyPrefs } from "../actions";
-import { DataTable } from "@/components/DataTable";
 import { revalidatePath } from "next/cache";
 import { invalidate } from "@/lib/cache";
 import { q } from "@/lib/db";
@@ -110,11 +109,18 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
       </Card>
 
       <Card title="Collegamenti" icon="sync" aside="chiavi solo sul server">
-        <DataTable caption="Stato delle fonti" cols={[{ key: "f", label: "Fonte", lead: true }, { key: "how", label: "Come arrivano i dati" }, { key: "n", label: "Attività", r: true }, { key: "last", label: "Ultima sincronizzazione" }]}
-          rows={["garmin", "runna", "apple_health", "strava"].map((s) => {
-            const r = st(s); const [lbl] = stLabel(r);
-            return { key: s, cells: { f: { t: SOURCE_LABEL[s] }, how: { t: HOW[s] }, n: { t: String(n(s)), v: n(s) }, last: { t: r ? `${ago(r.started_at)} · ${lbl}` : "mai", sub: r?.message && r.message !== "ok" ? r.message : undefined } } };
-          })} />
+        <ul className="srcs">
+          {["garmin", "runna", "apple_health", "strava"].map((s) => {
+            const r = st(s); const [lbl, cls] = stLabel(r);
+            return (
+              <li key={s}>
+                <div className="row between"><b>{SOURCE_LABEL[s]}</b><span className={`badge ${cls}`}>{r ? `${lbl} · ${ago(r.started_at)}` : "mai sincronizzato"}</span></div>
+                <p className="note">{HOW[s]}</p>
+                <p className="note">{n(s)} attività{r?.message && r.message !== "ok" ? ` · ${r.message}` : ""}</p>
+              </li>
+            );
+          })}
+        </ul>
         <p className="note" style={{ marginTop: 10 }}>Le chiavi stanno solo nelle variabili d&apos;ambiente del server (Vercel), mai nel browser, nel codice o nei registri. Il token Garmin derivato è salvato cifrato.</p>
       </Card>
 
@@ -148,7 +154,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
 
       <Card title="Metodo del semaforo di Oggi" icon="target" aside="regole fisse">
         <p className="note" style={{ marginBottom: 8 }}>Il semaforo confronta i dati con la tua norma. Un segnale scatta quando:</p>
-        <dl className="kv" style={{ maxWidth: 760 }}>
+        <dl className="kv text">
           <dt>Variabilità notturna</dt><dd>media delle ultime 7 notti sotto la tua fascia Garmin, oppure le ultime 2 notti entrambe sotto (Plews 2013)</dd>
           <dt>Battito a riposo</dt><dd>almeno 5 bpm sopra la media dei 30 giorni per 2 giorni, oppure insieme alla variabilità bassa</dd>
           <dt>Sonno</dt><dd>ultima notte sotto le 6 ore (conta la durata, non le fasi)</dd>

@@ -123,7 +123,7 @@ export function StackBars({ cats, stacks, line, fmt, unit = "", height = 130, la
   stacks.forEach((s, si) => {
     let d = "";
     s.values.forEach((v, i) => { if (v > 0) { const y0 = Y(acc[i]), y1 = Y(acc[i] + v); d += `M${f1(i * bw + bw / 2)} ${f1(y0 - (acc[i] > 0 ? 1.2 : 0))}V${f1(y1)}`; acc[i] += v; } });
-    if (d) els.push(<path key={si} d={d} stroke={s.color} strokeWidth={sw} vectorEffect="non-scaling-stroke" />);
+    if (d) els.push(<path key={si} d={d} stroke={s.color} strokeWidth={sw} style={{ strokeWidth: `clamp(${f1(sw)}px, ${f1(52 / n)}cqw, 40px)` }} vectorEffect="non-scaling-stroke" />);
   });
   if (!labels && highlight !== undefined && tot[highlight] > 0) els.push(<path key="hl" d={`M${f1(highlight * bw + bw / 2)} ${f1(Y(tot[highlight]) - 3)}h0`} stroke="var(--sun)" strokeWidth="8" strokeLinecap="round" vectorEffect="non-scaling-stroke" />);
   if (line) {

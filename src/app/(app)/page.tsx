@@ -157,11 +157,11 @@ export default async function Oggi() {
               ) : <p className="note" style={{ marginTop: 10 }}>Nessuna gara o test negli ultimi 12 mesi: la stima arriva con il primo test.</p>}
               <div className="row between note" style={{ marginTop: 8 }}>
                 <span>{prog.nextTest ? `Prossimo test: ${day(prog.nextTest.date, { day: "numeric", month: "short" })}` : `Obiettivo ${dur(g.target)} · ${paceS(g.target ? g.target / (g.distM / 1000) : null)} /km`}</span>
-                <Link href="/gara">Gara</Link>
+                <Link href="/gara">Progressi</Link>
               </div>
             </section>
           ) : (
-            <Card title="Gara" icon="race" className="o3"><Empty inline icon="race" title="Nessuna gara in programma" text="Le gare arrivano da Runna; puoi aggiungerne una in Gara." action={{ href: "/gara", label: "Vai a Gara" }} /></Card>
+            <Card title="Gara" icon="race" className="o3"><Empty inline icon="race" title="Nessuna gara in programma" text="Le gare arrivano da Runna; puoi aggiungerne una in Progressi." action={{ href: "/gara", label: "Vai a Progressi" }} /></Card>
           )}
 
           <section className="o5" aria-labelledby="ult-h">
