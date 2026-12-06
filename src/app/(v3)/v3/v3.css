@@ -169,3 +169,4 @@
 .v3 .marcia li.r > div { gap: 4px; } .v3 .leg { gap: 6px 16px; } .v3 .leg li { gap: 5px; }
 .v3 .senti.dentro + .d, .v3 .senti.dentro .d { font-size: 14px; color: var(--testo); margin-top: 8px; }
 .v3 .giorni .g { border-radius: 14px; }
+.v3 .senti.dentro .scala-l span:nth-child(2) { color: var(--testo); font-weight: 400; } .v3 .senti.dentro > p.d { font-weight: 400; font-size: 14px; color: var(--testo); margin-top: 8px; }
