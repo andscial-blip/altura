@@ -96,3 +96,7 @@
 .veste .acard .n { white-space: normal; text-wrap: balance; }
 .veste .subnav a { position: relative; padding-right: 28px; } .veste .subnav a::after { content: ""; position: absolute; right: 4px; top: 50%; width: 8px; height: 8px; border: solid var(--muted); border-width: 2px 2px 0 0; transform: translateY(-50%) rotate(45deg); }
 .veste .chart .yax, .veste .chart .xax, .veste .chart .vlab span { font-size: 12.5px; color: var(--ink-2); }
+/* elenco attività: miniature piccole e discrete */
+.veste .acard { grid-template-columns: 56px minmax(0, 1fr); gap: 14px; padding: 14px 0; }
+.veste .acard .thumb, .veste .thumb { width: 56px; height: 56px; border-radius: 16px; background: var(--band); }
+.veste .acard .m { gap: 14px; margin-top: 4px; }

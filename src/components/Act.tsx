@@ -30,7 +30,7 @@ export function ActCard({ a, path, compact = false }: { a: ActLite; path?: strin
       <Thumb path={path} sport={a.sport} />
       <div style={{ minWidth: 0 }}>
         <div className="n">{a.name ? a.name.replace(/(\d)km\b/g, "$1 km") : sportLabel(a.sport)}</div>
-        <div className="t">{sportLabel(a.sport)} · {compact ? day(a.start_utc, { weekday: "short", day: "numeric", month: "short" }) : when(a.start_utc)}</div>
+        <div className="t">{sportLabel(a.sport)}, {compact ? day(a.start_utc, { weekday: "short", day: "numeric", month: "short" }) : when(a.start_utc)}</div>
         <div className="m">
           {a.distance_m ? (a.sport === "swim" ? <Num v={int(a.distance_m)} unit="m" /> : <Num v={km(a.distance_m)} unit="km" />) : null}
           <Num v={dur(t)} />

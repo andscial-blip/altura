@@ -4,7 +4,7 @@ import { kmEffort } from "@/lib/mountain";
 import { day, dec, hm, int, km, todayLocal } from "@/lib/fmt";
 import { addDays } from "@/lib/dates";
 import { StackBars } from "@/components/charts";
-import { Card, Empty, Head, Info, Legend, Verdict } from "@/components/Head";
+import { Card, Head, Hero, Info, Legend } from "@/components/Head";
 import { DataTable } from "@/components/DataTable";
 import { GpxEstimate } from "@/components/GpxEstimate";
 
@@ -29,13 +29,13 @@ export default async function Page() {
 
   return (
     <div className="stack-l">
-      <Head icon="mountain" title="Montagna" back={{ href: "/v3/progressi", label: "Progressi" }} sub="Escursioni, camminate e trail: fatica reale, salite e tempi dei percorsi." />
       {last ? (
-        <div className="card"><Verdict level="na" sub={`${year.length === 1 ? "Un'uscita" : `${year.length} uscite`} negli ultimi 12 mesi${bestVam ? ` · miglior VAM recente ${int(bestVam)} m/h` : ""}.`}>
-          Ultima: {last.name ?? SPORT[last.sport]}, {day(last.day, { day: "numeric", month: "short" })}: {dec(last.eff, 0)} km-sforzo, per te un&apos;uscita {level(last.eff)}.
-        </Verdict></div>
-      ) : <div className="card"><Empty icon="mountain" title="Nessuna uscita in montagna" text="Escursioni, camminate e trail arrivano da Garmin e Strava." /></div>}
+        <Hero level="na" back={{ href: "/v3/progressi", label: "Progressi" }} eyebrow={`Montagna, ${last.name ?? SPORT[last.sport]}, ${day(last.day, { day: "numeric", month: "long" })}`}
+          title={`${dec(last.eff, 0)} km-sforzo: per te un'uscita ${level(last.eff)}`}
+          sub={`${year.length === 1 ? "È l'unica uscita" : `${year.length} uscite`} negli ultimi 12 mesi${bestVam ? `, miglior velocità di salita recente ${int(bestVam)} metri l'ora` : ""}. Il km-sforzo somma ai chilometri un chilometro ogni 100 metri di dislivello.`} />
+      ) : <Head title="Nessuna uscita in montagna" back={{ href: "/v3/progressi", label: "Progressi" }} sub="Escursioni, camminate e trail arrivano da Garmin e Strava." />}
 
+      {known >= 4 ? (
       <div className="grid g2">
         <Card title="Stima i tempi di un percorso" icon="clock" aside={<Info title="Come si stima"><p>Il percorso si divide in tratti da 50 m. Per ogni tratto si usa la tua velocità su quella pendenza, ricavata da {mc.n} uscite registrate (solo tempo in movimento). Dove hai pochi dati si usa la formula di Tobler.</p><p>Oltre le 3 ore si aggiunge il 5% per la fatica. Le app note sbagliano in media di 30–70 minuti sui sentieri italiani (studio 2025): questa stima parte dal tuo passo reale.</p></Info>}>
           {known >= 4 ? <GpxEstimate curve={mc.curve} /> : <p className="note">Arriva dopo qualche escursione registrata con Garmin: la stima usa la tua velocità sulle diverse pendenze.</p>}
@@ -51,6 +51,7 @@ export default async function Page() {
           ) : <p className="note">Servono uscite con quota e tempi registrati.</p>}
         </Card>
       </div>
+      ) : <p className="note">La stima dei tempi di un percorso e la curva di salita e discesa arrivano dopo qualche escursione registrata con quota e tempi.</p>}
 
       <Card title="Le tue uscite" icon="mountain" aside={<Info title="Km-sforzo e VAM"><p>Km-sforzo = km + dislivello positivo / 100 (il metodo usato da ITRA): mette sulla stessa scala uscite molto diverse. Facile, media e dura sono rispetto al tuo storico (terzi).</p><p>VAM: metri di dislivello all&apos;ora sulla salita lunga più veloce (almeno 150 m e 8% di pendenza). Confrontala tra uscite con battito simile.</p></Info>}>
         {withEffort.length ? (
