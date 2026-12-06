@@ -7,6 +7,7 @@ import { day, dec, hm, int, todayLocal } from "@/lib/fmt";
 import { StackBars } from "@/components/charts";
 import { getSetting } from "@/lib/db";
 import { END_KM, shoeState, type GearStore } from "@/lib/gear";
+import { WeekBars } from "@/components/WeekBars";
 import { Hero, Card, Head, Info, Legend, Verdict } from "@/components/Head";
 import { Icon } from "@/components/Icon";
 import { RecurringRoutes } from "@/components/Routes";
@@ -61,7 +62,7 @@ export default async function Page() {
 
   return (
     <div className="stack-l">
-      <Hero level={level} eyebrow={curWeek && planWeeks ? `Allenamento · settimana ${curWeek} di ${planWeeks}` : "Allenamento"}
+      <Hero icon="activity" level={level} eyebrow={curWeek && planWeeks ? `Allenamento · settimana ${curWeek} di ${planWeeks}` : "Allenamento"}
         title={issues.length === 0 ? "Settimana in linea" : pk?.warn ? "Attenzione al lungo" : all4 && !all4.ok ? "Troppa intensità" : missed.length === 1 ? "Una seduta saltata" : `${missed.length} sedute saltate`}
         sub={issues.length === 0
           ? (wc ? `Settimana scorsa ${dec(wc.cur, 0)} km di corsa, ${wc.pct >= 0 ? "+" : "−"}${int(Math.abs(wc.pct))}% sulla media delle 4 precedenti.` : undefined)
@@ -70,7 +71,11 @@ export default async function Page() {
           { label: "Fatti", value: dec(runKm, 1), unit: "km" },
           { label: "In programma", value: dec(todoKm, 1), unit: "km" },
           { label: "Tempo facile", value: all4 ? int(all4.easy * 100) : "–", unit: all4 ? "%" : undefined, note: all4 ? (all4.ok ? "in linea con 80/20" : "sotto l'80%") : "nessun dato", state: all4 ? (all4.ok ? "ok" : "warn") : "na" },
-        ]} />
+        ]}>
+        <WeekBars days={Array.from({ length: 7 }, (_, k) => addDays(mon, k)).map((x) => ({ key: x, letter: day(x, { weekday: "narrow" }), today: x === today,
+          done: doneWeek.filter((a) => a.day === x && RUN.includes(a.sport)).reduce((s, a) => s + a.dist, 0) / 1000,
+          plan: week.filter((p) => p.day === x && p.state === "programmato").reduce((s, p) => s + Number(p.km ?? 0), 0) }))} />
+      </Hero>
 
       <div className="grid g2">
         <Card title="Questa settimana" icon="calendar" aside={<Link href="/piano">Calendario</Link>}>

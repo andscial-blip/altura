@@ -6,6 +6,7 @@ import { addDays, monday } from "@/lib/dates";
 import { day, dec, dur, int, km, paceS, todayLocal } from "@/lib/fmt";
 import { StackBars, TimeChart } from "@/components/charts";
 import { Card, Empty, Hero, Info, Legend } from "@/components/Head";
+import { GoalTrail } from "@/components/WeekBars";
 import { DataTable } from "@/components/DataTable";
 import { Icon } from "@/components/Icon";
 import { addResult, delResult } from "../actions";
@@ -36,12 +37,14 @@ export default async function Page() {
   const plannedLongs = plan.filter((p) => p.state === "programmato" && p.type === "lungo" && p.km && (!g || p.day < g.date));
   const maxLong = plannedLongs.reduce<(typeof plannedLongs)[number] | null>((b, p) => (!b || Number(p.km) > Number(b.km) ? p : b), null);
 
+  const wkNow = plan.find((p) => p.week)?.week ?? null, wkTot = Math.max(0, ...plan.map((p) => p.week ?? 0));
+  const planWk = wkNow && wkTot ? { cur: wkNow, tot: wkTot, p: Math.min(1, (wkNow - 1 + (new Date(today + "T12:00:00Z").getUTCDay() + 6) % 7 / 7) / wkTot) } : null;
   const level = !fc ? "na" : fc.gap <= 0 ? "verde" : fc.gap / (g?.target ?? 1) <= 0.03 ? "giallo" : "rosso";
   const trendTxt = trend === "su" ? "In miglioramento: nelle ultime 4 settimane corri più metri per battito." : trend === "giu" ? "In calo: nelle ultime 4 settimane meno metri per battito (anche il caldo pesa)." : trend === "stabile" ? "Forma stabile nelle ultime 4 settimane." : null;
 
   return (
     <div className="stack-l">
-      <Hero level={g ? level : "na"} eyebrow={g ? `Progressi · ${g.name}` : "Progressi"}
+      <Hero icon="trend" level={g ? level : "na"} eyebrow={g ? `Progressi · ${g.name}` : "Progressi"}
         title={!g ? "Nessuna gara in programma" : fc ? (fc.gap <= 0 ? `In linea per ${dur(g.target)}` : `Mancano ${int(fc.perKm)} s/km`) : "Serve un test"}
         sub={g ? (fc ? [fc.gap > 0 ? `Per ${dur(g.target)} il ${day(g.date, { day: "numeric", month: "long" })}.` : `${day(g.date, { day: "numeric", month: "long", year: "numeric" })}.`, trendTxt].filter(Boolean).join(" ") : "Serve una gara o un test per stimare il tempo.") : "Le gare arrivano da Runna; puoi aggiungerne una negli Obiettivi."}
         stats={g ? [
@@ -49,6 +52,7 @@ export default async function Page() {
           { label: "Obiettivo", value: dur(g.target), note: `${paceS(g.target ? g.target / (g.distM / 1000) : null)} /km` },
           { label: "Mancano", value: String(g.daysLeft), unit: g.daysLeft === 1 ? "giorno" : "giorni" },
         ] : undefined}>
+        {g && planWk && <GoalTrail p={planWk.p} left="Inizio del piano" mid={`Settimana ${planWk.cur} di ${planWk.tot}`} right={`Gara · ${day(g.date, { day: "numeric", month: "short" })}`} />}
         <div className="row" style={{ marginTop: 12 }}><Link href="/obiettivi" className="btn sm"><Icon name="target" size={16} />Obiettivi</Link></div>
       </Hero>
 

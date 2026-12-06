@@ -64,7 +64,7 @@ export default async function Page() {
 
   return (
     <div className="stack-l">
-      <Hero back={{ href: "/gara", label: "Progressi" }} eyebrow="Forma · sto migliorando davvero?"
+      <Hero icon="chart" back={{ href: "/gara", label: "Progressi" }} eyebrow="Forma · sto migliorando davvero?"
         level={best ? (best.pct > 2 ? "verde" : worse.length === changes.length ? "giallo" : "verde") : "na"}
         title={best ? (best.pct > 2 ? "Stai migliorando" : best.pct < -2 ? "Efficienza in calo" : "Efficienza stabile") : "Ancora pochi dati"}
         sub={best ? "Confronto a parità di luogo, in metri percorsi per battito." : "Servono almeno due mesi con due corse nello stesso luogo."}

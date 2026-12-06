@@ -14,6 +14,7 @@ import { Icon } from "@/components/Icon";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Coach · Altura" };
 const RUN = ["run", "trail_run", "treadmill"];
+const QICON: Record<string, string> = { carico: "load", intensita: "quality", tendenza: "trend", obiettivo: "target", prossimi: "calendar" };
 
 /** Coach: cosa dovrei fare? Sei domande, risposte a regole costruite sui dati di oggi, ognuna con i dati su cui si basa. */
 export default async function Page() {
@@ -68,7 +69,7 @@ export default async function Page() {
 
   return (
     <div className="stack-l">
-      <Hero level={first.level} eyebrow="Coach · come sto oggi?" title={body.r.title} sub={body.r.advice}>
+      <Hero icon="chat" level={first.level} eyebrow="Coach · come sto oggi?" title={body.r.title} sub={body.r.advice}>
         <div className="row between" style={{ marginTop: 12 }}>
           {first.why.length > 0 ? <details className="why"><summary>Da cosa dipende <Icon name="down" size={14} /></summary><ul className="plain">{first.why.map((w) => <li key={w}>{w}</li>)}</ul></details> : <span />}
           <Info title="Come funziona il coach"><p>Questa prima versione usa regole fisse sui tuoi dati (recupero, carico, intensità, tendenza, obiettivo, piano Runna): non è un modello di intelligenza artificiale e non inventa valori. Quando un dato manca lo dice.</p><p>Non è un parere medico: con febbre, dolore al petto, palpitazioni o svenimenti non allenarti e senti un medico.</p></Info>
@@ -77,7 +78,7 @@ export default async function Page() {
       <div className="coach">
         {rest.map((a) => (
           <section key={a.key} className="card qa" data-level={a.level} aria-labelledby={`q-${a.key}`}>
-            <h2 id={`q-${a.key}`} className="q">{a.q}</h2>
+            <div className="qh"><span className="qi" aria-hidden="true"><Icon name={QICON[a.key] ?? "chat"} size={20} /></span><h2 id={`q-${a.key}`} className="q">{a.q}</h2></div>
             <p className="a">{a.a}</p>
             {a.why.length > 0 && <details className="why"><summary>Da cosa dipende</summary><ul>{a.why.map((w) => <li key={w}>{w}</li>)}</ul></details>}
             {a.href && <Link href={a.href.url} className="more">{a.href.label}<Icon name="next" size={16} /></Link>}

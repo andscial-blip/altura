@@ -8,6 +8,7 @@ import { peak } from "@/lib/training";
 import { addDays, daysBetween, monday } from "@/lib/dates";
 import { day, dec, dur, hm, int, paceS, SOURCE_LABEL, todayLocal } from "@/lib/fmt";
 import { Card, Empty, Info, Num, TopBar } from "@/components/Head";
+import { WeekBars } from "@/components/WeekBars";
 import { ActCard, StructBar } from "@/components/Act";
 import { CheckIn } from "@/components/CheckIn";
 import { SignalRing } from "@/components/SignalRing";
@@ -105,8 +106,8 @@ export default async function Oggi() {
           <section className={`todaycard o1${todays ? "" : " rest"}`} aria-label="In programma oggi">
             {todays ? (
               <>
-                <p className="eyebrow">Oggi · {TYPE_LABEL[todays.type] ?? todays.type}</p>
-                <h2>{todays.title}</h2>
+                <div className="tc-top"><div style={{ minWidth: 0 }}><p className="eyebrow">Oggi · {TYPE_LABEL[todays.type] ?? todays.type}</p>
+                <h2>{todays.title}</h2></div><span className="tc-ic" aria-hidden="true"><Icon name={({ facile: "run", qualita: "quality", lungo: "distance", gara: "race", test: "test", forza: "strength" } as Record<string, string>)[todays.type] ?? "run"} size={30} /></span></div>
                 {(todays.km && !/\d\s?km/i.test(todays.title)) || todays.duration_min_s ? <p className="meta">{todays.km && !/\d\s?km/i.test(todays.title) ? `${dec(todays.km)} km` : ""}{todays.duration_min_s ? `${todays.km && !/\d\s?km/i.test(todays.title) ? " · " : ""}${hm(todays.duration_min_s)}–${hm(todays.duration_max_s)}` : ""}</p> : null}
                 {todays.structure?.steps?.length ? <div className="tc-struct"><StructBar steps={todays.structure?.steps} /></div> : null}
                 <Link href="/allenamento" className="tc-go">La seduta e la settimana <Icon name="next" size={16} /></Link>
@@ -138,10 +139,9 @@ export default async function Oggi() {
               <span><Num v={dec(weekDone, 1)} unit="km fatti" /></span>
               <span className="note">{weekPlan > 0 ? `+ ${dec(weekPlan, 1)} in programma` : "nient'altro in programma"}</span>
             </div>
-            <div className="wkbar" role="img" aria-label={`${dec(weekDone, 1)} km fatti, ${dec(weekPlan, 1)} km in programma`} style={{ marginTop: 8 }}>
-              <i className="done" style={{ width: `${(weekDone / Math.max(weekTot, 0.1)) * 100}%` }} />
-              <i className="plan" style={{ width: `${(weekPlan / Math.max(weekTot, 0.1)) * 100}%` }} />
-            </div>
+            <WeekBars days={Array.from({ length: 7 }, (_, k) => addDays(mon, k)).map((x) => ({ key: x, letter: day(x, { weekday: "narrow" }), today: x === today,
+              done: acts.filter((a) => a.day === x && RUN.includes(a.sport)).reduce((s, a) => s + a.dist, 0) / 1000,
+              plan: plan.filter((p) => p.day === x && p.state === "programmato").reduce((s, p) => s + Number(p.km ?? 0), 0) }))} />
             {agenda.length > 0 && (
               <ul className="agenda" aria-label="Prossime sedute" style={{ marginTop: 12 }}>
                 {agenda.map((p) => {
