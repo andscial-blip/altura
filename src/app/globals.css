@@ -993,3 +993,11 @@ form[data-auto] .save-btn { display: none; }
 .horizon { margin-bottom: -22px; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .band-dark[data-level="giallo"] { --tint: #22364A; } :root:not([data-theme="light"]) .band-dark[data-level] .eyebrow.pill { color: #17324D; } }
 :root[data-theme="dark"] .band-dark[data-level="giallo"] { --tint: #22364A; } :root[data-theme="dark"] .band-dark[data-level] .eyebrow.pill { color: #17324D; }
+
+/* Marchio nuovo: A con il traverso giallo, logotipo in Bricolage */
+.wm { font-family: var(--font-v3), system-ui, sans-serif; text-transform: none; letter-spacing: -0.015em; font-weight: 700; }
+.splash { background: #F4F6F1; } .splash .inner { color: #14273D; gap: 14px; } .splash .motto { color: #3F5368; }
+.splash .mk .lane { stroke-dasharray: 46; stroke-dashoffset: 46; animation: lane .8s ease .2s forwards; }
+.splash .mk .dot { transform: none; stroke-dasharray: 10; stroke-dashoffset: 10; animation: lane .35s ease 1s forwards; }
+@media (prefers-reduced-motion: reduce) { .splash .mk .lane, .splash .mk .dot { animation: none; stroke-dashoffset: 0; } }
+.splash { font-family: var(--font-v3), system-ui, sans-serif; }

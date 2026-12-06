@@ -32,3 +32,7 @@
 .veste .v3.dentro .data { margin-top: 6px; }
 .veste .v3 .indietro { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-left: -6px; font-size: 15px; font-weight: 600; color: var(--inchiostro); }
 @media (max-width: 350px) { .veste .v3.dentro { margin: 0 -16px; } }
+.veste .band-dark .v3.dentro { margin-bottom: 4px; }
+.veste .head.band-dark { display: block; }
+.veste .apri-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.veste .band-dark .vitals { margin-top: 18px; }

@@ -22,21 +22,13 @@ export function TopBar({ dark = false, children }: { dark?: boolean; children?: 
  * Intestazione colorata (variante Luce): la tinta segue il giudizio (verde, giallo, lilla, neutro),
  * con sezione, titolo grande, una riga di testo e fino a tre numeri in riga.
  */
-export function Hero({ level, eyebrow, title, sub, stats, back, icon, children }: {
+export function Hero({ level, eyebrow, title, sub, stats, back, children }: {
   icon?: string; level: string; eyebrow: string; title: React.ReactNode; sub?: React.ReactNode; back?: { href: string; label: string };
   stats?: { label: string; value: string; unit?: string; note?: string; state?: "ok" | "warn" | "na" }[]; children?: React.ReactNode;
 }) {
   return (
     <header className="band-dark" data-level={level}>
-      <TopBar dark />
-      {back && <Link href={back.href} className="back"><Icon name="back" size={18} />{back.label}</Link>}
-      <div className="hero-row">
-        <div style={{ minWidth: 0 }}>
-          <p className="eyebrow">{icon && <Icon name={icon} size={16} />}<span>{eyebrow}</span></p>
-          <h1 className="hero-h big">{title}</h1>
-          {sub && <p className="hero-s">{sub}</p>}
-        </div>
-      </div>
+      <Apri back={back} data={eyebrow} title={title} sub={sub} />
       {stats && stats.length > 0 && (
         <div className="vitals" style={{ gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))` }}>
           {stats.map((x) => <div key={x.label}><span className="l">{x.label}</span><span className="v"><Num v={x.value} unit={x.unit} /></span>{x.note && <span className={`s ${x.state ?? ""}`}>{x.note}</span>}</div>)}
@@ -47,24 +39,27 @@ export function Hero({ level, eyebrow, title, sub, stats, back, icon, children }
   );
 }
 
+/** Apertura comune: ritorno, riga di contesto, titolo a frase, spiegazione. Stessa forma delle quattro schermate principali. */
+function Apri({ back, data, title, sub }: { back?: { href: string; label: string }; data?: string; title: React.ReactNode; sub?: React.ReactNode }) {
+  const t = typeof title === "string" && !/[.!?:]$/.test(title) ? `${title}.` : title;
+  return (
+    <div className="v3 dentro"><div className="pad">
+      {back && <Link href={back.href} className="indietro"><svg className="v3-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6l-6 6 6 6" /></svg>{back.label}</Link>}
+      {data && <p className="data">{data.replace(/ · /g, ", ")}</p>}
+      <h1>{t}</h1>
+      {sub && <p className="perche">{sub}</p>}
+    </div></div>
+  );
+}
+
 /** Intestazione di pagina: barra del telefono, poi ritorno, titolo, sottotitolo e azioni. */
-export function Head({ title, sub, back, acts, top, icon }: {
+export function Head({ title, sub, back, acts, top }: {
   title: React.ReactNode; sub?: React.ReactNode; back?: { href: string; label: string }; acts?: React.ReactNode; top?: React.ReactNode; icon?: string;
 }) {
   return (
     <header className="head band-dark" data-level="na">
-      <TopBar dark>{top}</TopBar>
-      <div className="head-main">
-        <div className="head-id">
-          {icon && <span className="htile" aria-hidden="true"><Icon name={icon} size={24} /></span>}
-          <div className="head-text">
-            {back && <Link href={back.href} className="back"><Icon name="back" size={18} />{back.label}</Link>}
-            <h1>{title}</h1>
-            {sub && <p className="sub">{sub}</p>}
-          </div>
-        </div>
-        {acts && <div className="acts">{acts}</div>}
-      </div>
+      <Apri back={back} title={title} sub={sub} />
+      {(acts || top) && <div className="acts apri-acts">{top}{acts}</div>}
     </header>
   );
 }

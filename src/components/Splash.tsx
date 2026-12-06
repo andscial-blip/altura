@@ -25,7 +25,7 @@ export function Splash() {
     <div className={`splash${phase === "out" ? " out" : ""}`} role="status" aria-label="Altura si sta aprendo">
       <div className="inner">
         <Mark size={104} tone="ink" animate />
-        <Wordmark height={44} color="#17324D" />
+        <Wordmark height={40} color="#14273D" />
         <div className="motto">Know your edge</div>
       </div>
     </div>
