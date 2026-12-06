@@ -3,14 +3,21 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { Splash } from "@/components/Splash";
 
-// IBM Plex Sans (variabile) e IBM Plex Mono (SIL Open Font License), serviti dall'app stessa: nessuna richiesta a Google.
+// Barlow per i testi e Barlow Condensed per titoli e numeri (SIL Open Font License), serviti dall'app stessa: nessuna richiesta a Google.
 const sans = localFont({
-  src: [{ path: "../fonts/IBMPlexSans-latin.woff2", weight: "100 700", style: "normal" }, { path: "../fonts/IBMPlexSans-latin-ext.woff2", weight: "100 700", style: "normal" }],
+  src: [
+    { path: "../fonts/Barlow-400-latin.woff2", weight: "400", style: "normal" }, { path: "../fonts/Barlow-400-latin-ext.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/Barlow-500-latin.woff2", weight: "500", style: "normal" }, { path: "../fonts/Barlow-500-latin-ext.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/Barlow-600-latin.woff2", weight: "600", style: "normal" }, { path: "../fonts/Barlow-600-latin-ext.woff2", weight: "600", style: "normal" },
+  ],
   variable: "--font-sans", display: "swap",
 });
 const mono = localFont({
-  src: [{ path: "../fonts/IBMPlexMono-500-latin.woff2", weight: "500", style: "normal" }, { path: "../fonts/IBMPlexMono-500-latin-ext.woff2", weight: "500", style: "normal" }],
-  variable: "--font-mono", display: "swap",
+  src: [
+    { path: "../fonts/BarlowCondensed-600-latin.woff2", weight: "600", style: "normal" }, { path: "../fonts/BarlowCondensed-600-latin-ext.woff2", weight: "600", style: "normal" },
+    { path: "../fonts/BarlowCondensed-700-latin.woff2", weight: "700", style: "normal" }, { path: "../fonts/BarlowCondensed-700-latin-ext.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-display", display: "swap",
 });
 
 // Immagini d'avvio iOS (app installata): al posto dello schermo bianco compare subito il marchio, identico allo splash.
@@ -26,7 +33,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
   icons: { icon: "/icons/icon.svg", apple: "/icons/apple-touch-icon.png" },
 };
-export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#F5F7F9" }, { media: "(prefers-color-scheme: dark)", color: "#18202D" }], width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#F1F4EE" }, { media: "(prefers-color-scheme: dark)", color: "#101C2B" }], width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

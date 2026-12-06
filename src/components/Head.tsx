@@ -10,7 +10,7 @@ export function TopBar({ dark = false, children }: { dark?: boolean; children?: 
   return (
     <div className="topbar">
       <Link href="/" className="logo" aria-label="Altura, vai a Oggi">
-        <Mark size={26} tone={dark ? "aqua" : "ink"} lanes={dark ? "var(--night)" : undefined} />
+        <Mark size={26} tone={dark ? "aqua" : "ink"} />
         <Wordmark height={17} color={dark ? "var(--on-night)" : "currentColor"} />
       </Link>
       <div className="tb">{children}<MobileTools /></div>
@@ -43,13 +43,12 @@ export function Head({ title, sub, back, acts, top, icon }: {
 export function MobileTools() {
   return (
     <>
-      <Link href="/chiedi" className="iconbtn" aria-label="Chiedi a Claude"><Icon name="chat" size={20} /></Link>
-      <Link href="/impostazioni" className="iconbtn" aria-label="Impostazioni"><Icon name="settings" size={20} /></Link>
+            <Link href="/impostazioni" className="iconbtn" aria-label="Impostazioni"><Icon name="settings" size={20} /></Link>
     </>
   );
 }
 
-/** Valore numerico: cifre in Plex Mono, unità e separatori ("h", "min", "/km") in Plex Sans più piccolo. */
+/** Valore numerico: cifre in Barlow Condensed, unità e separatori ("h", "min", "/km") in Barlow più piccolo. */
 export function Num({ v, unit }: { v: string; unit?: string }) {
   const parts = v.split(/(-?[\d][\d.,:]*)/).filter((p) => p !== "");
   return (

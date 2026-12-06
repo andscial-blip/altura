@@ -32,7 +32,7 @@ export default async function Page() {
 
   return (
     <div className="stack-l">
-      <Head icon="heart" title="Corpo" sub="Recupero rispetto alla tua norma: variabilità, battito a riposo, sonno e come ti senti." />
+      <Head icon="heart" title="Recupero" back={{ href: "/gara", label: "Progressi" }} sub="Recupero rispetto alla tua norma: variabilità, battito a riposo, sonno e come ti senti." />
       <div className="card">
         <Verdict level={r.level} sub={r.advice}>{r.title}</Verdict>
         <ul className="signals" style={{ marginTop: 12 }}>

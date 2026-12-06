@@ -49,7 +49,7 @@ export function TrackMap({ lines, heat = false, tall = false, color }: { lines: 
             map.addSource("h", { type: "geojson", data: pts });
             map.addLayer({ id: "heat", type: "heatmap", source: "h", maxzoom: 15, paint: {
               "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 5, 3, 14, 14], "heatmap-opacity": 0.85,
-              "heatmap-color": ["interpolate", ["linear"], ["heatmap-density"], 0, "rgba(0,0,0,0)", 0.2, "#9ED4C6", 0.5, "#4FB09C", 0.8, "#2F7F6E", 1, "#F2B93B"],
+              "heatmap-color": ["interpolate", ["linear"], ["heatmap-density"], 0, "rgba(0,0,0,0)", 0.2, "#D3E9CF", 0.5, "#6FB09A", 0.8, "#2F7F6E", 1, "#F1D36B"],
             } });
             map.addLayer({ id: "line", type: "line", source: "t", minzoom: 12, paint: { "line-color": line, "line-width": 2, "line-opacity": 0.75 } });
           } else {
@@ -60,7 +60,7 @@ export function TrackMap({ lines, heat = false, tall = false, color }: { lines: 
               { type: "Feature", properties: { k: "a" }, geometry: { type: "Point", coordinates: [first[1], first[0]] } },
               { type: "Feature", properties: { k: "b" }, geometry: { type: "Point", coordinates: [last[1], last[0]] } },
             ] } });
-            map.addLayer({ id: "ends", type: "circle", source: "ends", paint: { "circle-radius": 6, "circle-stroke-width": 2.5, "circle-stroke-color": "#FFFFFF", "circle-color": ["match", ["get", "k"], "a", "#2F7F6E", "#2E3D52"] } });
+            map.addLayer({ id: "ends", type: "circle", source: "ends", paint: { "circle-radius": 6, "circle-stroke-width": 2.5, "circle-stroke-color": "#FFFFFF", "circle-color": ["match", ["get", "k"], "a", "#2F7F6E", "#17324D"] } });
           }
           const all = lines.flat();
           let a = 90, b = 180, c = -90, d = -180;

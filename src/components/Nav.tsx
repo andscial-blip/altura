@@ -5,28 +5,29 @@ import { useEffect } from "react";
 import { Mark, Wordmark } from "@/components/Mark";
 import { Icon } from "@/components/Icon";
 
-/** Quattro schede, una domanda ciascuna: Oggi (come sto, cosa faccio), Allenamento (cosa ho fatto e cosa mi aspetta),
- *  Gara (arrivo all'obiettivo?), Corpo (recupero bene?). Le altre pagine sono dettagli raggiungibili da lì; su desktop
- *  stanno anche nella barra laterale. Chiedi e Impostazioni dalle icone in alto a destra. */
+/** Cinque sezioni, una domanda ciascuna: Oggi (come sto, cosa faccio), Diario (cosa ho fatto e come stavo),
+ *  Allenamento (mi sto allenando bene?), Progressi (sto migliorando?), Coach (cosa dovrei fare?).
+ *  Le altre pagine sono dettagli raggiungibili da lì; su desktop stanno anche nella barra laterale. */
 const MAIN = [
   { href: "/", label: "Oggi", icon: "home" },
+  { href: "/diario", label: "Diario", icon: "calendar" },
   { href: "/allenamento", label: "Allenamento", icon: "activity" },
-  { href: "/gara", label: "Gara", icon: "race" },
-  { href: "/corpo", label: "Corpo", icon: "heart" },
+  { href: "/gara", label: "Progressi", icon: "trend" },
+  { href: "/coach", label: "Coach", icon: "chat" },
 ];
 const MORE = [
+  { href: "/corpo", label: "Recupero", icon: "heart" },
   { href: "/attivita", label: "Tutte le attività", icon: "run" },
-  { href: "/piano", label: "Calendario Runna", icon: "calendar" },
+  { href: "/piano", label: "Calendario Runna", icon: "layers" },
   { href: "/montagna", label: "Montagna", icon: "mountain" },
   { href: "/mappa", label: "Mappa", icon: "map" },
   { href: "/analisi", label: "Analisi per disciplina", icon: "chart" },
 ];
 const TOOLS = [
-  { href: "/chiedi", label: "Chiedi a Claude", icon: "chat" },
   { href: "/impostazioni", label: "Impostazioni", icon: "settings" },
 ];
 /** Sottopagine: la scheda principale resta accesa. */
-const UNDER: Record<string, string[]> = { "/allenamento": ["/attivita", "/piano", "/montagna", "/mappa", "/analisi"], "/gara": ["/obiettivi", "/progressi"], "/corpo": ["/salute"] };
+const UNDER: Record<string, string[]> = { "/allenamento": ["/attivita", "/piano", "/mappa"], "/gara": ["/obiettivi", "/progressi", "/corpo", "/salute", "/montagna", "/analisi"], "/coach": ["/chiedi"] };
 
 export function Nav() {
   const p = usePathname();
@@ -51,7 +52,7 @@ export function Nav() {
   return (
     <>
       <nav className="rail" aria-label="Sezioni">
-        <Link href="/" className="brand" aria-label="Altura, oggi"><Mark size={30} tone="aqua" lanes="var(--night)" /><Wordmark height={22} /></Link>
+        <Link href="/" className="brand" aria-label="Altura, oggi"><Mark size={30} tone="aqua" /><Wordmark height={22} /></Link>
         {MAIN.map(link)}
         <div className="sep" />
         {MORE.map(link)}

@@ -130,9 +130,7 @@ export default async function Page() {
       <nav className="subnav" aria-label="Altro dell'allenamento">
         <Link href="/attivita"><Icon name="activity" size={18} /><span>Tutte le attività<small>elenco, ricerca, filtri</small></span></Link>
         <Link href="/piano"><Icon name="calendar" size={18} /><span>Calendario Runna<small>5 settimane e oltre</small></span></Link>
-        <Link href="/montagna"><Icon name="mountain" size={18} /><span>Montagna<small>salite, tempi dei percorsi</small></span></Link>
         <Link href="/mappa"><Icon name="map" size={18} /><span>Mappa<small>dove ti alleni</small></span></Link>
-        <Link href="/analisi"><Icon name="chart" size={18} /><span>Analisi per disciplina<small>corsa, montagna, bici, nuoto</small></span></Link>
       </nav>
     </div>
   );

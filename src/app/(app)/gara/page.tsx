@@ -41,7 +41,7 @@ export default async function Page() {
 
   return (
     <div className="stack-l">
-      <Head icon="race" title="Gara" sub={g ? `${g.name} · ${day(g.date, { day: "numeric", month: "long", year: "numeric" })}` : "Nessuna gara in programma"}
+      <Head icon="trend" title="Progressi" sub={g ? `${g.name} · ${day(g.date, { day: "numeric", month: "long", year: "numeric" })}` : "Nessuna gara in programma"}
         acts={<Link href="/obiettivi" className="btn sm"><Icon name="target" size={16} />Obiettivi</Link>} />
 
       {g ? (
@@ -76,8 +76,8 @@ export default async function Page() {
             <div style={{ marginTop: 12 }}>
               <TimeChart label="Stima a fine mese e obiettivo" from={histPts[0].d} to={today} today={false} invert step={300} fmt={(v) => dur(v)} height={130}
                 refLine={g.target ? { v: g.target, dash: true } : null}
-                series={[{ name: "Stima", color: "var(--night, #2E3D52)", kind: "line", gapDays: 40, pts: hist.map((p) => ({ d: p.d, v: p.v })) }]} />
-              <Legend items={[{ label: "Stima", color: "var(--night, #2E3D52)", line: true }, { label: "Obiettivo", color: "var(--faint)", dash: true }]} />
+                series={[{ name: "Stima", color: "var(--ink)", kind: "line", gapDays: 40, pts: hist.map((p) => ({ d: p.d, v: p.v })) }]} />
+              <Legend items={[{ label: "Stima", color: "var(--ink)", line: true }, { label: "Obiettivo", color: "var(--faint)", dash: true }]} />
             </div>
           )}
         </section>
@@ -163,6 +163,12 @@ export default async function Page() {
             } }; })} />
         ) : null}
       </details>
+      <nav className="subnav" aria-label="Altri progressi">
+        <Link href="/corpo"><Icon name="heart" size={18} /><span>Recupero<small>variabilità, battito, sonno, peso</small></span></Link>
+        <Link href="/obiettivi"><Icon name="target" size={18} /><span>Obiettivi<small>gare e test in calendario</small></span></Link>
+        <Link href="/montagna"><Icon name="mountain" size={18} /><span>Montagna<small>salite, tempi dei percorsi</small></span></Link>
+        <Link href="/analisi"><Icon name="chart" size={18} /><span>Analisi per disciplina<small>corsa, montagna, bici, nuoto</small></span></Link>
+      </nav>
     </div>
   );
 }

@@ -70,3 +70,14 @@ export async function delResult(fd: FormData) {
   revalidatePath("/gara");
 }
 
+
+/** Nota del diario per un giorno qualsiasi (non futuro): non tocca risposta, contesto e peso. */
+export async function saveNote(fd: FormData) {
+  const day = String(fd.get("day") ?? "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day > todayLocal()) return;
+  const note = String(fd.get("note") ?? "").trim().slice(0, 1000) || null;
+  await q(
+    `insert into sport.checkins(day, note, updated_at) values ($1::date, $2, now())
+     on conflict (day) do update set note = excluded.note, updated_at = now()`, [day, note]);
+  invalidate(); revalidatePath("/diario");
+}
