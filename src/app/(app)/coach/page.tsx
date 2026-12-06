@@ -14,7 +14,7 @@ import { Icon } from "@/components/Icon";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Coach · Altura" };
 const RUN = ["run", "trail_run", "treadmill"];
-const QICON: Record<string, string> = { carico: "load", intensita: "quality", tendenza: "trend", obiettivo: "target", prossimi: "calendar" };
+const QICON: Record<string, string> = { recupero: "heart", carico: "load", intensita: "quality", tendenza: "trend", obiettivo: "target", prossimi: "calendar" };
 
 /** Coach: cosa dovrei fare? Sei domande, risposte a regole costruite sui dati di oggi, ognuna con i dati su cui si basa. */
 export default async function Page() {
@@ -58,7 +58,8 @@ export default async function Page() {
     rhr: avgOf("resting_hr", w0, w1), rhrPrev: avgOf("resting_hr", p0, addDays(w0, -1)), hrv: avgOf("hrv_night", w0, w1), hrvPrev: avgOf("hrv_night", p0, addDays(w0, -1)), sleepH: sl === null ? null : sl / 3600,
   });
 
-  const first = answers.find((a) => a.key === "recupero") ?? answers[0];
+  const first = answers.find((a) => a.key === "carico") ?? answers[0];
+  const firstTitle = first.key !== "carico" ? first.q : first.level === "giallo" ? "Stai caricando troppo" : first.level === "verde" ? "Carico sotto controllo" : "Servono più dati";
   const rest = answers.filter((a) => a !== first);
   const lwKm = lw.reduce((x, a) => x + a.dist, 0) / 1000, lwDone = lwPlan.filter((p) => p.state === "completato" || p.completed_activity).length;
   const rhrW = avgOf("resting_hr", w0, w1);
@@ -69,7 +70,7 @@ export default async function Page() {
 
   return (
     <div className="stack-l">
-      <Hero icon="chat" level={first.level} eyebrow="Coach · come sto oggi?" title={body.r.title} sub={body.r.advice}>
+      <Hero icon="chat" level={first.level} eyebrow="Coach · il carico di questa settimana" title={firstTitle} sub={first.a}>
         {first.why.length > 0 && <details className="why" style={{ marginTop: 12 }}><summary>Da cosa dipende <Icon name="down" size={14} /></summary><ul className="plain">{first.why.map((w) => <li key={w}>{w}</li>)}</ul></details>}
       </Hero>
       <section className="card qalist" aria-label="Le altre domande">

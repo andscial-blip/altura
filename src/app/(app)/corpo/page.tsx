@@ -61,15 +61,15 @@ export default async function Page() {
         <Card title="Battito a riposo" icon="heart" aside={<Info title="Battito a riposo"><p>Confronto con la tua media dei 30 giorni precedenti. Segnale: almeno 5 battiti in più per due giorni, oppure insieme alla variabilità bassa: può indicare fatica o un&apos;infezione in arrivo (Radin 2020).</p></Info>}>
           <p style={{ fontWeight: 600 }}>{sig("rhr").state === "na" ? "Nessun dato di stamattina." : `${sig("rhr").value}: ${sig("rhr").text}.`}</p>
           <TimeChart marks={evs} label="Battito a riposo, ultimi 60 giorni" from={days[0]} to={today} fmt={(v) => int(v)} unit="bpm" height={120}
-            series={[{ name: "Battito", color: "var(--run)", kind: "line", width: 1.5, pts: days.map((d, i) => ({ d, v: rhr[i] })) }, { name: "Media 30 giorni", color: "var(--faint)", kind: "line", dash: true, tip: false, pts: days.map((d, i) => ({ d, v: rhr30[i] })) }]} />
-          <Legend items={[{ label: "Battito a riposo", color: "var(--run)", line: true }, { label: "Media 30 giorni", color: "var(--faint)", dash: true }]} />
+            series={[{ name: "Battito", color: "var(--hr)", kind: "line", width: 1.5, pts: days.map((d, i) => ({ d, v: rhr[i] })) }, { name: "Media 30 giorni", color: "var(--faint)", kind: "line", dash: true, tip: false, pts: days.map((d, i) => ({ d, v: rhr30[i] })) }]} />
+          <Legend items={[{ label: "Battito a riposo", color: "var(--hr)", line: true }, { label: "Media 30 giorni", color: "var(--faint)", dash: true }]} />
         </Card>
 
         <Card title="Sonno" icon="sleep" aside={<Info title="Sonno"><p>Conta la durata, non le fasi: gli orologi le stimano male (Garmin sovrastima il sonno di circa 38 minuti in uno studio con polisonnografia).</p><p>Riferimenti: almeno 7 ore a notte per un adulto che si allena (AASM); sotto le 6 ore la notte vale come segnale.</p></Info>}>
           <p style={{ fontWeight: 600 }}>{sleepWeekAvg ? `Media dell'ultima settimana ${hm(sleepWeekAvg * 3600)}${sleepWeekAvg < 7 ? ": sotto le 7 ore, il sonno è la priorità." : ": nella norma."}` : "Poche notti registrate."}</p>
           <TimeChart marks={evs} label="Ore di sonno, ultime 60 notti" from={days[0]} to={today} fmt={(v) => (v ? hm(v * 3600) : "–")} step={1} height={120} refLine={{ v: 7, dash: true }}
-            series={[{ name: "Notte", color: "var(--run)", kind: "bars", pts: days.map((d, i) => ({ d, v: sl[i] })) }, { name: "Media 7 notti", color: "var(--ink)", kind: "line", pts: days.map((d, i) => ({ d, v: sl7[i] })) }]} />
-          <Legend items={[{ label: "Notte", color: "var(--run)" }, { label: "Media 7 notti", color: "var(--ink)", line: true }, { label: "7 ore", color: "var(--faint)", dash: true }]} />
+            series={[{ name: "Notte", color: "var(--swim)", kind: "bars", pts: days.map((d, i) => ({ d, v: sl[i] })) }, { name: "Media 7 notti", color: "var(--ink)", kind: "line", pts: days.map((d, i) => ({ d, v: sl7[i] })) }]} />
+          <Legend items={[{ label: "Notte", color: "var(--swim)" }, { label: "Media 7 notti", color: "var(--ink)", line: true }, { label: "7 ore", color: "var(--faint)", dash: true }]} />
         </Card>
 
         <Card title="Peso" icon="steps" aside={<Info title="Peso"><p>Una pesata alla settimana, sempre il lunedì al mattino a digiuno: le oscillazioni di tutti i giorni (acqua, glicogeno) confondono.</p><p>Obiettivo sostenibile: 0,3–0,5 kg a settimana; più veloce si perde qualità negli allenamenti.</p></Info>}>

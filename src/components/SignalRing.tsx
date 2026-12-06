@@ -11,7 +11,10 @@ export function SignalRing({ signals, size = 116 }: { signals: { key: string; la
     <svg className="ring" width={size} height={size} viewBox="0 0 120 120" role="img" aria-label={label}>
       {signals.map((s, i) => {
         const a0 = (360 / n) * i + gap / 2, a1 = (360 / n) * (i + 1) - gap / 2;
-        return <path key={s.key} className={`seg ${s.state}`} d={`M${pt(a0)}A${r} ${r} 0 0 1 ${pt(a1)}`} fill="none" strokeWidth="11" strokeLinecap="round" />;
+        const d = `M${pt(a0)}A${r} ${r} 0 0 1 ${pt(a1)}`;
+        return s.state === "warn"
+          ? <g key={s.key}><path className="seg warn-b" d={d} fill="none" strokeWidth="12" strokeLinecap="round" /><path className="seg warn" d={d} fill="none" strokeWidth="8" strokeLinecap="round" /></g>
+          : <path key={s.key} className={`seg ${s.state}`} d={d} fill="none" strokeWidth="11" strokeLinecap="round" />;
       })}
       <text x="60" y="63" textAnchor="middle" className="rn">{known ? `${ok}/${known}` : "–"}</text>
       <text x="60" y="80" textAnchor="middle" className="rl">{known ? "segnali ok" : "nessun dato"}</text>

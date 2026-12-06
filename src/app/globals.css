@@ -33,7 +33,7 @@
   /* sport */
   --run: #3D8C76;  --run-bg: #E3F0E6;
   --mnt: #17324D;  --mnt-bg: #E4E9EF;
-  --swim: #7A5FB8; --swim-bg: #EFEAF7;
+  --swim: #7A66C9; --swim-bg: #EFEAF7; --hr: #2F5D8A;
   --ride: #946508; --ride-bg: #F6EEDC;
   --str: #4A5768;  --str-bg: #E9EEE6;
   --oth: #7C8B99;  --oth-bg: #E9EEE6;
@@ -58,7 +58,7 @@
     --line: #3A4F66; --line-2: #2A3D52; --accent: #8CCFB4; --accent-hover: #A8D48F; --accent-ink: #10291F;
     --night: #182838; --night-2: #213347; --night-3: #325777;
     --good: #A8D48F; --good-bg: #1F3A35; --warn: #F1D36B; --warn-bg: #3A3020; --bad: #F2A193; --bad-bg: #3D2522; --info: #C9D2DC; --info-bg: #213347;
-    --run: #6FB09A; --run-bg: #1F3A35; --mnt: #C9D2DC; --mnt-bg: #213347; --aqua: #6FB09A; --z2: #2E6358; --z3: #3F8F7E; --z4: #8CCFB4; --z5: #E9EEF3; --swim: #B4A2E0; --swim-bg: #2E2A45; --ride: #D9AE55; --ride-bg: #3A3020; --str: #C9D2DC; --str-bg: #213347; --oth: #A9B4C2; --oth-bg: #213347;
+    --hr: #8FB4DC; --run: #6FB09A; --run-bg: #1F3A35; --mnt: #C9D2DC; --mnt-bg: #213347; --aqua: #6FB09A; --z2: #2E6358; --z3: #3F8F7E; --z4: #8CCFB4; --z5: #E9EEF3; --swim: #B4A2E0; --swim-bg: #2E2A45; --ride: #D9AE55; --ride-bg: #3A3020; --str: #C9D2DC; --str-bg: #213347; --oth: #A9B4C2; --oth-bg: #213347;
     --z1: #2A3B4C;
     --h0: transparent; --h1: #24453F; --h2: #2E6358; --h3: #6FB09A; --h4: #E9EEF3; --band: #1F3A35; --map-bg: #182838;
     --shadow: 0 1px 3px rgba(0, 0, 0, .4);
@@ -921,3 +921,13 @@ form[data-auto] .save-btn { display: none; }
   .trail .tr-now, .es-trail .tr-now { transform-box: fill-box; transform-origin: center; animation: popIn .35s ease-out 1s both; }
   .trail .tr-top, .es-trail .tr-top { transform-box: fill-box; transform-origin: center; animation: popIn .35s ease-out .1s both; }
 }
+
+/* ---------- strada A: un protagonista per pagina, colori coerenti nei due temi ---------- */
+.band-dark[data-level="giallo"] .eyebrow, .band-dark[data-level="rosso"] .eyebrow { color: var(--on-night); }
+.ring .seg.warn-b { stroke: var(--on-night); animation: none; } .band-dark .ring .seg.warn { stroke: #F1D36B; }
+.card { border-color: transparent; }
+.stack-l { gap: 26px; }
+.nv .u { font-size: max(0.6875rem, 0.62em); } .vitals .v .nv .u, .weeksum .tiles .v .nv .u { font-size: max(0.75rem, 0.45em); } .count .nv .u { font-size: max(0.6875rem, 0.35em); }
+@media (min-width: 861px) { .wk-days.onnight { max-width: 560px; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .card { border-color: var(--line); } }
+:root[data-theme="dark"] .card { border-color: var(--line); }

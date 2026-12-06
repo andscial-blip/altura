@@ -89,11 +89,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ g
             <Card title="Sonno" icon="sleep" id="sonno" aside={`${slN.length} notti registrate · ${periodLabel}`}>
               <TimeChart marks={evs} from={from} to={to} zoomHref={zoom} label="Ore di sonno per notte" fmt={(v) => dec(v, 1)} unit="h" height={140}
                 series={[
-                  { name: "Notte", color: "var(--h2)", kind: "bars", pts: pts("sleep_s").map((p) => ({ d: p.d, v: isNum(p.v) ? p.v / 3600 : null })) },
+                  { name: "Notte", color: "var(--swim)", kind: "bars", pts: pts("sleep_s").map((p) => ({ d: p.d, v: isNum(p.v) ? p.v / 3600 : null })) },
                   { name: "Media 7 notti", color: "var(--ink)", kind: "line", pts: pts("sleep_s", avg("sleep_s")).map((p) => ({ d: p.d, v: isNum(p.v) ? p.v / 3600 : null })) },
                   ...(span > 45 ? [{ name: "Media 30 notti", color: "var(--accent)", kind: "line" as const, dash: true, pts: pts("sleep_s", avg("sleep_s", 30)).map((p) => ({ d: p.d, v: isNum(p.v) ? p.v / 3600 : null })) }] : []),
                 ]} />
-              <Legend items={[{ label: "Notte registrata", color: "var(--h2)" }, { label: "Media 7 notti", color: "var(--ink)", line: true }, ...(span > 45 ? [{ label: "Media 30 notti", color: "var(--accent)", line: true, dash: true }] : [])]} />
+              <Legend items={[{ label: "Notte registrata", color: "var(--swim)" }, { label: "Media 7 notti", color: "var(--ink)", line: true }, ...(span > 45 ? [{ label: "Media 30 notti", color: "var(--accent)", line: true, dash: true }] : [])]} />
               <dl className="kv" style={{ marginTop: 12, maxWidth: 520 }}>
                 <dt>Durata media</dt><dd className="mono">{hm(slMean)}</dd>
                 <dt>Periodo precedente di pari durata</dt><dd className="mono">{slPrev.length >= 3 ? `${hm(slPrevMean)} (${slPrev.length} notti)` : "dati insufficienti"}</dd>
@@ -104,7 +104,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ g
               {months.length >= 2 && (
                 <div style={{ marginTop: 14 }}>
                   <h3 style={{ marginBottom: 6 }}>Media mensile, tutto lo storico</h3>
-                  <StackBars cats={months} stacks={[{ name: "Media del mese", color: "var(--h3)", values: monthAvg.map((v) => (v ?? 0) / 3600) }]} fmt={(v) => dec(v, 1)} unit="h" height={90} label="Media mensile delle ore di sonno"
+                  <StackBars cats={months} stacks={[{ name: "Media del mese", color: "var(--swim)", values: monthAvg.map((v) => (v ?? 0) / 3600) }]} fmt={(v) => dec(v, 1)} unit="h" height={90} label="Media mensile delle ore di sonno"
                     catLabel={(m) => day(m + "-15", { month: "short", year: "2-digit" })} />
                   <p className="note">Notti registrate per mese: {months.map((m, i) => `${day(m + "-15", { month: "short" })} ${monthN[i]}`).join(" · ")}.</p>
                 </div>
@@ -117,8 +117,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ g
             {has("resting_hr") && (
               <Card title="Battito a riposo" icon="heart" aside="bpm">
                 <TimeChart marks={evs} from={from} to={to} zoomHref={zoom} label="Battito a riposo" fmt={(v) => int(v)} unit="bpm" height={110}
-                  series={[{ name: "Giorno", color: "var(--run)", kind: "line", width: 1.4, pts: pts("resting_hr") }, { name: "Media 7 gg", color: "var(--ink)", kind: "line", pts: pts("resting_hr", avg("resting_hr")) }]} />
-                <Legend items={[{ label: "Giorno", color: "var(--run)", line: true }, { label: "Media 7 giorni", color: "var(--ink)", line: true }]} />
+                  series={[{ name: "Giorno", color: "var(--hr)", kind: "line", width: 1.4, pts: pts("resting_hr") }, { name: "Media 7 gg", color: "var(--ink)", kind: "line", pts: pts("resting_hr", avg("resting_hr")) }]} />
+                <Legend items={[{ label: "Giorno", color: "var(--hr)", line: true }, { label: "Media 7 giorni", color: "var(--ink)", line: true }]} />
                 <p className="note" style={{ marginTop: 6 }}>Più basso del solito: in genere buon recupero. Un aumento di 5 bpm o più per più giorni merita attenzione. Fonte: {srcs("resting_hr")}.</p>
               </Card>
             )}

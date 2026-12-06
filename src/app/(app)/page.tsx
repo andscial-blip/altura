@@ -48,6 +48,12 @@ export default async function Oggi() {
   const weekPlan = plan.filter((p) => p.state === "programmato" && p.day >= today && p.day <= addDays(mon, 6) && !(p.day === today && doneToday.length)).reduce((x, p) => x + Number(p.km ?? 0), 0);
   const weekTot = weekDone + weekPlan;
 
+  // titolo sull'azione di oggi; il giudizio di recupero è il motivo, sotto
+  const clean = (t: string) => t.replace(/\.$/, "");
+  const headline = r.level === "rosso" ? (todays ? "Oggi recupera" : "Oggi riposo")
+    : todays ? `${clean(todays.title)}${r.level === "giallo" ? ", senza forzare" : ""}`
+    : doneToday.length ? "Fatto per oggi" : "Giorno di riposo";
+  const reason = r.level === "rosso" ? `${r.title} ${r.advice}` : r.level === "na" ? r.title : `${r.level === "verde" ? "Via libera" : "Prudenza"}: ${r.title.charAt(0).toLowerCase()}${r.title.slice(1)}`;
   const g = prog.goal, fc = prog.goalFc;
   const wkNow = plan.find((p) => p.week && p.day >= today)?.week ?? null, wkTot = Math.max(0, ...plan.map((p) => p.week ?? 0));
   const planWk = wkNow && wkTot ? { cur: wkNow, tot: wkTot, p: Math.min(1, (wkNow - 1 + ((new Date(today + "T12:00:00Z").getUTCDay() + 6) % 7) / 7) / wkTot) } : null;
@@ -74,8 +80,8 @@ export default async function Oggi() {
           <SignalRing signals={r.signals} />
           <div className="hero-t">
             <p className="eyebrow">{r.level === "verde" ? "Via libera" : r.level === "giallo" ? "Prudenza" : r.level === "rosso" ? "Recupero" : "In attesa dei dati"}</p>
-            <p className="hero-h">{r.title}</p>
-            <p className="hero-s">{r.advice}</p>
+            <p className="hero-h">{headline}</p>
+            <p className="hero-s">{reason}</p>
           </div>
         </div>
         {(alerts.length > 0 || syncErr.length > 0) && (
@@ -108,9 +114,8 @@ export default async function Oggi() {
           <section className={`todaycard o1${todays ? "" : " rest"}`} aria-label="In programma oggi">
             {todays ? (
               <>
-                <div className="tc-top"><div style={{ minWidth: 0 }}><p className="eyebrow">Oggi · {TYPE_LABEL[todays.type] ?? todays.type}</p>
-                <h2>{todays.title}</h2></div><span className="tc-ic" aria-hidden="true"><Icon name={({ facile: "run", qualita: "quality", lungo: "run", gara: "race", test: "test", forza: "strength" } as Record<string, string>)[todays.type] ?? "run"} size={30} /></span></div>
-                {(todays.km && !/\d\s?km/i.test(todays.title)) || todays.duration_min_s ? <p className="meta">{todays.km && !/\d\s?km/i.test(todays.title) ? `${dec(todays.km)} km` : ""}{todays.duration_min_s ? `${todays.km && !/\d\s?km/i.test(todays.title) ? " · " : ""}${hm(todays.duration_min_s)}–${hm(todays.duration_max_s)}` : ""}</p> : null}
+                <div className="tc-top"><div style={{ minWidth: 0 }}><p className="eyebrow">La seduta di oggi · {TYPE_LABEL[todays.type] ?? todays.type}</p>
+                <h2>{todays.km ? `${dec(todays.km)} km` : TYPE_LABEL[todays.type] ?? "Seduta"}{todays.duration_min_s ? ` · ${hm(todays.duration_min_s)}–${hm(todays.duration_max_s)}` : ""}</h2></div><span className="tc-ic" aria-hidden="true"><Icon name={({ facile: "run", qualita: "quality", lungo: "run", gara: "race", test: "test", forza: "strength" } as Record<string, string>)[todays.type] ?? "run"} size={30} /></span></div>
                 {todays.structure?.steps?.length ? <div className="tc-struct"><StructBar steps={todays.structure?.steps} /></div> : null}
                 <Link href="/allenamento" className="tc-go">La seduta e la settimana <Icon name="next" size={16} /></Link>
               </>
