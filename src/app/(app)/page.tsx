@@ -107,7 +107,7 @@ export default async function Oggi() {
             {todays ? (
               <>
                 <div className="tc-top"><div style={{ minWidth: 0 }}><p className="eyebrow">Oggi · {TYPE_LABEL[todays.type] ?? todays.type}</p>
-                <h2>{todays.title}</h2></div><span className="tc-ic" aria-hidden="true"><Icon name={({ facile: "run", qualita: "quality", lungo: "distance", gara: "race", test: "test", forza: "strength" } as Record<string, string>)[todays.type] ?? "run"} size={30} /></span></div>
+                <h2>{todays.title}</h2></div><span className="tc-ic" aria-hidden="true"><Icon name={({ facile: "run", qualita: "quality", lungo: "run", gara: "race", test: "test", forza: "strength" } as Record<string, string>)[todays.type] ?? "run"} size={30} /></span></div>
                 {(todays.km && !/\d\s?km/i.test(todays.title)) || todays.duration_min_s ? <p className="meta">{todays.km && !/\d\s?km/i.test(todays.title) ? `${dec(todays.km)} km` : ""}{todays.duration_min_s ? `${todays.km && !/\d\s?km/i.test(todays.title) ? " · " : ""}${hm(todays.duration_min_s)}–${hm(todays.duration_max_s)}` : ""}</p> : null}
                 {todays.structure?.steps?.length ? <div className="tc-struct"><StructBar steps={todays.structure?.steps} /></div> : null}
                 <Link href="/allenamento" className="tc-go">La seduta e la settimana <Icon name="next" size={16} /></Link>

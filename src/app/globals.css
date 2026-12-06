@@ -14,7 +14,7 @@
   --faint: #7C8B99;
   --line: #D6DDD3;
   --line-2: #E9EEE6;
-  --accent: #2B7768;       /* azioni e link (AA sul fondo e con testo bianco sopra) */
+  --accent: #1F5F52;       /* azioni e link (AA sul fondo e con testo bianco sopra) */
   --accent-hover: #235F52;
   --accent-ink: #FFFFFF;
   --aqua: #3D8C76;         /* grafiche (mai testo bianco sopra) */
@@ -27,7 +27,7 @@
   --on-night-2: #C8D6E3;
   --on-night-good: #A8D48F;
   --good: #235F52; --good-bg: #E3F0E6;
-  --warn: #7A5200; --warn-bg: #FBF1CF;
+  --warn: #17324D; --warn-bg: #FBEFC2;
   --bad: #9E2F1F;  --bad-bg: #FBE3DF;
   --info: #34495E; --info-bg: #E9EEE6;
   /* sport */
@@ -54,8 +54,8 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #101C2B; --surface: #182838; --surface-2: #213347; --ink: #E9EEF3; --ink-2: #C9D2DC; --muted: #A9B4C2; --faint: #8592A3;
-    --line: #2E4257; --line-2: #213347; --accent: #8CCFB4; --accent-hover: #A8D48F; --accent-ink: #10291F;
+    --bg: #0E1926; --surface: #1B2D40; --surface-2: #213347; --ink: #E9EEF3; --ink-2: #C9D2DC; --muted: #A9B4C2; --faint: #8592A3;
+    --line: #3A4F66; --line-2: #2A3D52; --accent: #8CCFB4; --accent-hover: #A8D48F; --accent-ink: #10291F;
     --night: #182838; --night-2: #213347; --night-3: #325777;
     --good: #A8D48F; --good-bg: #1F3A35; --warn: #F1D36B; --warn-bg: #3A3020; --bad: #F2A193; --bad-bg: #3D2522; --info: #C9D2DC; --info-bg: #213347;
     --run: #6FB09A; --run-bg: #1F3A35; --mnt: #C9D2DC; --mnt-bg: #213347; --aqua: #6FB09A; --z2: #2E6358; --z3: #3F8F7E; --z4: #8CCFB4; --z5: #E9EEF3; --swim: #B4A2E0; --swim-bg: #2E2A45; --ride: #D9AE55; --ride-bg: #3A3020; --str: #C9D2DC; --str-bg: #213347; --oth: #A9B4C2; --oth-bg: #213347;
@@ -708,7 +708,7 @@ details.more[open] > summary svg { transform: rotate(90deg); }
 
 /* ---------- Variante Luce: fondo chiaro, il colore dell'intestazione segue il giudizio del giorno ----------
  * verde = via libera, giallo = prudenza, lilla = recupero, neutro = in attesa dei dati. Il blu notte resta per testi e numeri. */
-:root { --ring-off: rgba(23, 50, 77, .14); --ring-ok: #3D8C76; --ring-warn: #D9A91E; --warn-t: #6F560A;
+:root { --ring-off: rgba(23, 50, 77, .14); --ring-ok: #3D8C76; --ring-warn: #17324D; --warn-t: #17324D;
   --today-bg: #17324D; --today-fg: #FDFDFB; --today-eb: #A8D48F; --today-cta: #A8D48F; --today-cta-fg: #17324D; }
 .band-dark { --tint: #E3EAE0; --tint2: #F1F4EE; --night: var(--tint); --night-2: rgba(253, 253, 251, .62); --night-3: rgba(23, 50, 77, .2);
   --on-night: #17324D; --on-night-2: #445A6F; --on-night-good: #1F5F52; background: linear-gradient(180deg, var(--tint) 0%, var(--tint2) 100%); }
@@ -865,3 +865,31 @@ input[type="checkbox"]:focus-visible { outline: 2px solid var(--accent); outline
 details.fold > summary { list-style: none; cursor: pointer; } details.fold > summary::-webkit-details-marker { display: none; }
 details.fold > summary .card-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 details.fold > summary .card-h h2 { display: inline-flex; align-items: center; gap: 8px; }
+
+/* ---------- seconda rifinitura dopo la revisione ---------- */
+.hero-h, .todaycard h2, .goal h2, .head.band-dark h1, .qalist .qa .a { text-wrap: balance; }
+.eyebrow { display: flex; align-items: center; gap: 6px; min-width: 0; } .eyebrow > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.eyebrow svg { flex: none; }
+.hero-row { grid-template-columns: minmax(0, 1fr); }
+.vitals .s.warn { font-weight: 700; } .vitals .s.warn::before { content: "! "; }
+.syncchip i { background: var(--sun); box-shadow: 0 0 0 1.5px var(--on-night); }
+.shoebar i.warn { background: var(--sun); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.wkb .b i { border-radius: 5px; } .wkb .b i.z { background: transparent; box-shadow: inset 0 0 0 1px var(--faint); }
+.band-dark .wkb .b i.z { background: transparent; box-shadow: inset 0 0 0 1px var(--night-3); }
+.ibar { gap: 2px; background: transparent; } .ibar i { border-radius: 3px; } .ibar .e { box-shadow: inset 0 0 0 1px var(--z3); }
+.chart .yax, .chart .xax { color: var(--ink-2); }
+.checkin .ck-feel button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.checkin .ck-feel button[aria-pressed="true"] span { color: var(--bg); }
+.ck-done .dot { background: var(--ink); color: var(--bg); }
+/* gruppi di sezioni chiuse: una sola scheda con divisori invece di tre schede basse */
+.foldlist { padding-top: 4px; padding-bottom: 4px; }
+.foldlist > details.card { border: 0; border-radius: 0; background: transparent; padding: 0; box-shadow: none; border-top: 1px solid var(--line-2); }
+.foldlist > details.card:first-child { border-top: 0; }
+.foldlist > details.card > summary { min-height: 52px; display: flex; align-items: center; justify-content: space-between; }
+.foldlist > details.card[open] { padding-bottom: 14px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ring-warn: #F1D36B; --warn-t: #F1D36B; --warn: #F1D36B; } :root:not([data-theme="light"]) .band-dark { --ring-warn: #F1D36B; --warn-t: #F1D36B; } }
+:root[data-theme="dark"], :root[data-theme="dark"] .band-dark { --ring-warn: #F1D36B; --warn-t: #F1D36B; --warn: #F1D36B; }
+.head.band-dark .htile { order: 0; margin: 0; width: 34px; height: 34px; border-radius: 11px; align-self: center; }
+.head.band-dark .htile svg { width: 18px; height: 18px; }
+.head.band-dark .head-id { align-items: center; gap: 12px; }
+.trail .tr-top { fill: var(--sun); stroke: var(--on-night); stroke-width: 1.5; }

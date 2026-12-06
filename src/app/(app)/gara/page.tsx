@@ -97,6 +97,7 @@ export default async function Page() {
         </Card>
       </div>
 
+      <div className="card foldlist">
       <details className="card more" id="altre">
         <summary>Stime su altre distanze <Icon name="next" size={16} /></summary>
         {Object.values(fcBy).some(Boolean) ? (
@@ -158,6 +159,7 @@ export default async function Page() {
             } }; })} />
         ) : null}
       </details>
+      </div>
       <nav className="subnav" aria-label="Altri progressi">
         <Link href="/forma"><Icon name="chart" size={18} /><span>Forma<small>efficienza per luogo, carico, confronti</small></span></Link>
         <Link href="/corpo"><Icon name="heart" size={18} /><span>Recupero<small>variabilità, battito, sonno, peso</small></span></Link>

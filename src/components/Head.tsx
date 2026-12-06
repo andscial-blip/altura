@@ -32,11 +32,10 @@ export function Hero({ level, eyebrow, title, sub, stats, back, icon, children }
       {back && <Link href={back.href} className="back"><Icon name="back" size={18} />{back.label}</Link>}
       <div className="hero-row">
         <div style={{ minWidth: 0 }}>
-          <p className="eyebrow">{eyebrow}</p>
+          <p className="eyebrow">{icon && <Icon name={icon} size={16} />}<span>{eyebrow}</span></p>
           <h1 className="hero-h big">{title}</h1>
           {sub && <p className="hero-s">{sub}</p>}
         </div>
-        {icon && <span className="hero-ic" aria-hidden="true"><Icon name={icon} size={26} /></span>}
       </div>
       {stats && stats.length > 0 && (
         <div className="vitals" style={{ gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))` }}>

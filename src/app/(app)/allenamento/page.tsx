@@ -130,11 +130,11 @@ export default async function Page() {
                     {r ? <div className="ibar" style={{ flex: 1 }} role="img" aria-label={`Settimana del ${day(w, { day: "numeric", month: "short" })}: ${int(r.easy * 100)}% facile, ${int(r.mid * 100)}% medio, ${int(r.hard * 100)}% duro`}>
                       <i className="e" style={{ width: `${r.easy * 100}%` }} /><i className="m" style={{ width: `${r.mid * 100}%` }} /><i className="h" style={{ width: `${r.hard * 100}%` }} />
                     </div> : <span className="note" style={{ flex: 1 }}>nessuna corsa con battito</span>}
-                    <span className="note mono" style={{ width: 36, textAlign: "right", flex: "none" }}>{r ? `${int(r.easy * 100)}%` : ""}</span>
+                    <span className="note mono" style={{ width: 76, textAlign: "right", flex: "none" }}>{r ? `${int(r.easy * 100)} · ${int(r.mid * 100)} · ${int(r.hard * 100)}` : ""}</span>
                   </div>
                 ))}
               </div>
-              <Legend items={[{ label: "Facile", color: "var(--z2)" }, { label: "Medio", color: "var(--z3)" }, { label: "Duro", color: "var(--z4)" }]} />
+              <Legend items={[{ label: "Facile %", color: "var(--z2)" }, { label: "Medio %", color: "var(--z3)" }, { label: "Duro", color: "var(--z4)" }]} />
             </>
           ) : <p className="muted">Servono corse con il battito registrato da Garmin.</p>}
         </Card>
