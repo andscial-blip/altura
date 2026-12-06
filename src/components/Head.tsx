@@ -18,6 +18,31 @@ export function TopBar({ dark = false, children }: { dark?: boolean; children?: 
   );
 }
 
+/**
+ * Intestazione colorata (variante Luce): la tinta segue il giudizio (verde, giallo, lilla, neutro),
+ * con sezione, titolo grande, una riga di testo e fino a tre numeri in riga.
+ */
+export function Hero({ level, eyebrow, title, sub, stats, back, children }: {
+  level: string; eyebrow: string; title: React.ReactNode; sub?: React.ReactNode; back?: { href: string; label: string };
+  stats?: { label: string; value: string; unit?: string; note?: string; state?: "ok" | "warn" | "na" }[]; children?: React.ReactNode;
+}) {
+  return (
+    <header className="band-dark" data-level={level}>
+      <TopBar dark />
+      {back && <Link href={back.href} className="back"><Icon name="back" size={18} />{back.label}</Link>}
+      <p className="eyebrow">{eyebrow}</p>
+      <h1 className="hero-h big">{title}</h1>
+      {sub && <p className="hero-s">{sub}</p>}
+      {stats && stats.length > 0 && (
+        <div className="vitals" style={{ gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))` }}>
+          {stats.map((x) => <div key={x.label}><span className="l">{x.label}</span><span className="v"><Num v={x.value} unit={x.unit} /></span>{x.note && <span className={`s ${x.state ?? ""}`}>{x.note}</span>}</div>)}
+        </div>
+      )}
+      {children}
+    </header>
+  );
+}
+
 /** Intestazione di pagina: barra del telefono, poi ritorno, titolo, sottotitolo e azioni. */
 export function Head({ title, sub, back, acts, top, icon }: {
   title: React.ReactNode; sub?: React.ReactNode; back?: { href: string; label: string }; acts?: React.ReactNode; top?: React.ReactNode; icon?: string;

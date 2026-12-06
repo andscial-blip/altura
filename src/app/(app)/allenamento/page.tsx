@@ -5,7 +5,7 @@ import { intensity, peak, weekChange } from "@/lib/training";
 import { addDays, monday } from "@/lib/dates";
 import { day, dec, hm, int, todayLocal } from "@/lib/fmt";
 import { StackBars } from "@/components/charts";
-import { Card, Head, Info, Legend, Verdict } from "@/components/Head";
+import { Hero, Card, Head, Info, Legend, Verdict } from "@/components/Head";
 import { Icon } from "@/components/Icon";
 import { RecurringRoutes } from "@/components/Routes";
 
@@ -58,8 +58,16 @@ export default async function Page() {
 
   return (
     <div className="stack-l">
-      <Head icon="activity" title="Allenamento" sub={curWeek && planWeeks ? `Piano Runna, settimana ${curWeek} di ${planWeeks}.` : "Sedute fatte e in programma."} />
-      <div className="card"><Verdict level={level} sub={wc ? `Settimana scorsa ${dec(wc.cur, 0)} km di corsa, ${wc.pct >= 0 ? "+" : "−"}${int(Math.abs(wc.pct))}% sulla media delle 4 precedenti.` : undefined}>{title}</Verdict></div>
+      <Hero level={level} eyebrow={curWeek && planWeeks ? `Allenamento · settimana ${curWeek} di ${planWeeks}` : "Allenamento"}
+        title={issues.length === 0 ? "Settimana in linea" : pk?.warn ? "Attenzione al lungo" : all4 && !all4.ok ? "Troppa intensità" : missed.length === 1 ? "Una seduta saltata" : `${missed.length} sedute saltate`}
+        sub={issues.length === 0
+          ? (wc ? `Settimana scorsa ${dec(wc.cur, 0)} km di corsa, ${wc.pct >= 0 ? "+" : "−"}${int(Math.abs(wc.pct))}% sulla media delle 4 precedenti.` : undefined)
+          : pk?.warn ? `Il prossimo lungo è +${int(pk.pct)}% sulla corsa più lunga del mese: tienilo facile.` : all4 && !all4.ok ? `${int(all4.easy * 100)}% del tempo a intensità facile, il riferimento è circa 80%: rallenta i facili.` : "Le trovi qui sotto, segnate come non fatte."}
+        stats={[
+          { label: "Fatti", value: dec(runKm, 1), unit: "km" },
+          { label: "In programma", value: dec(todoKm, 1), unit: "km" },
+          { label: "Tempo facile", value: all4 ? int(all4.easy * 100) : "–", unit: all4 ? "%" : undefined, note: all4 ? (all4.ok ? "in linea con 80/20" : "sotto l'80%") : "nessun dato", state: all4 ? (all4.ok ? "ok" : "warn") : "na" },
+        ]} />
 
       <div className="grid g2">
         <Card title="Questa settimana" icon="calendar" aside={<Link href="/piano">Calendario</Link>}>

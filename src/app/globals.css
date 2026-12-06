@@ -748,3 +748,24 @@ details.more[open] > summary svg { transform: rotate(90deg); }
 :root[data-theme="dark"] .band-dark { --tint: #1C2B3A; --tint2: #101C2B; } :root[data-theme="dark"] .band-dark[data-level="verde"] { --tint: #1B3D36; } :root[data-theme="dark"] .band-dark[data-level="giallo"] { --tint: #40391C; } :root[data-theme="dark"] .band-dark[data-level="rosso"] { --tint: #2F2B52; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --today-bg: #A8D48F; --today-fg: #17324D; --today-eb: #1F5A4E; --today-cta: #17324D; --today-cta-fg: #FDFDFB; } }
 :root[data-theme="dark"] { --today-bg: #A8D48F; --today-fg: #17324D; --today-eb: #1F5A4E; --today-cta: #17324D; --today-cta-fg: #FDFDFB; }
+
+/* intestazione colorata sulle altre pagine; Coach: domanda piccola, risposta in evidenza, colore del giudizio sul bordo */
+.hero-h.big { font-size: 2.125rem; line-height: 1.02; margin-top: 4px; }
+.band-dark .back { display: inline-flex; align-items: center; gap: 4px; color: var(--on-night-2); font-size: 0.875rem; min-height: 32px; }
+.band-dark details.why ul.plain { margin: 8px 0 0; padding: 12px 12px 12px 28px; background: var(--night-2); border-radius: 12px; font-size: 0.875rem; display: grid; gap: 4px; color: var(--on-night); }
+.band-dark .info summary { background: var(--night-2); border-color: transparent; color: var(--on-night); }
+@media (min-width: 861px) { .hero-h.big { font-size: 2.5rem; } .band-dark .vitals { max-width: 720px; } }
+@media (max-width: 360px) { .hero-h.big { font-size: 1.75rem; } }
+.qa { border-top: 4px solid var(--line); }
+.qa[data-level="verde"] { border-top-color: var(--aqua); } .qa[data-level="giallo"] { border-top-color: var(--sun); } .qa[data-level="rosso"] { border-top-color: #B4A2E0; }
+.qa .q { font-family: var(--font); font-size: 0.8125rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); line-height: 1.3; }
+.qa .a { font-size: 1.125rem; font-weight: 600; line-height: 1.35; color: var(--ink); }
+.weeksum { border-top: 4px solid var(--line); }
+.weeksum .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 0; margin-top: 12px; border-top: 2px solid var(--ink); padding-top: 12px; }
+.weeksum .tiles > div { display: grid; gap: 1px; min-width: 0; padding-right: 8px; }
+.weeksum .tiles .l { font-size: 0.75rem; color: var(--muted); }
+.weeksum .tiles .v { font-family: var(--display); font-weight: 700; font-size: 1.75rem; line-height: 1.05; }
+.weeksum .tiles .v .nv .u { font-size: 0.45em; font-family: var(--font); font-weight: 600; color: var(--muted); }
+.weeksum .why summary { cursor: pointer; font-size: 0.8125rem; font-weight: 600; color: var(--accent); min-height: 32px; display: flex; align-items: center; margin-top: 8px; }
+@media (min-width: 861px) { .weeksum .tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.vitals > div { align-content: start; }

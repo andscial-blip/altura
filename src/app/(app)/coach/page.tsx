@@ -7,8 +7,8 @@ import { weekSummary } from "@/lib/analysis";
 import { syncAlerts } from "@/lib/sync-health";
 import { intensity, peak } from "@/lib/training";
 import { addDays, daysBetween, monday } from "@/lib/dates";
-import { day as fday, todayLocal } from "@/lib/fmt";
-import { Head, Info, Verdict } from "@/components/Head";
+import { day as fday, dec, int, todayLocal } from "@/lib/fmt";
+import { Hero, Info, Num } from "@/components/Head";
 import { Icon } from "@/components/Icon";
 
 export const dynamic = "force-dynamic";
@@ -57,25 +57,39 @@ export default async function Page() {
     rhr: avgOf("resting_hr", w0, w1), rhrPrev: avgOf("resting_hr", p0, addDays(w0, -1)), hrv: avgOf("hrv_night", w0, w1), hrvPrev: avgOf("hrv_night", p0, addDays(w0, -1)), sleepH: sl === null ? null : sl / 3600,
   });
 
+  const first = answers.find((a) => a.key === "recupero") ?? answers[0];
+  const rest = answers.filter((a) => a !== first);
+  const lwKm = lw.reduce((x, a) => x + a.dist, 0) / 1000, lwDone = lwPlan.filter((p) => p.state === "completato" || p.completed_activity).length;
+  const rhrW = avgOf("resting_hr", w0, w1);
+  const tiles: { l: string; v: string; u?: string }[] = [
+    { l: "Km di corsa", v: dec(lwKm, 1) }, { l: "Corse", v: String(lw.length) }, { l: "Piano", v: lwPlan.length ? `${lwDone}/${lwPlan.length}` : "–" },
+    { l: "Tempo facile", v: lwZones ? int(lwZones.easy * 100) : "–", u: lwZones ? "%" : undefined }, { l: "Battito a riposo", v: rhrW === null ? "–" : int(rhrW), u: rhrW === null ? undefined : "bpm" }, { l: "Sonno medio", v: sl === null ? "–" : dec(sl / 3600, 1), u: sl === null ? undefined : "h" },
+  ];
+
   return (
     <div className="stack-l">
-      <Head icon="chat" title="Coach" sub="Sei domande, risposte costruite sui tuoi dati di oggi. Ogni risposta mostra da cosa dipende."
-        acts={<Info title="Come funziona il coach"><p>Questa prima versione usa regole fisse sui tuoi dati (recupero, carico, intensità, tendenza, obiettivo, piano Runna): non è un modello di intelligenza artificiale e non inventa valori. Quando un dato manca lo dice.</p><p>Non è un parere medico: con febbre, dolore al petto, palpitazioni o svenimenti non allenarti e senti un medico.</p></Info>} />
-      <section className="card weeksum" aria-labelledby="ws-h">
-        <p className="eyebrow">{fday(w0, { day: "numeric", month: "short" })} – {fday(w1, { day: "numeric", month: "short" })}</p>
-        <h2 id="ws-h" className="q">La settimana scorsa</h2>
-        <ul>{summary.map((s) => <li key={s}>{s}</li>)}</ul>
-      </section>
+      <Hero level={first.level} eyebrow="Coach · come sto oggi?" title={body.r.title} sub={body.r.advice}>
+        <div className="row between" style={{ marginTop: 12 }}>
+          {first.why.length > 0 ? <details className="why"><summary>Da cosa dipende <Icon name="down" size={14} /></summary><ul className="plain">{first.why.map((w) => <li key={w}>{w}</li>)}</ul></details> : <span />}
+          <Info title="Come funziona il coach"><p>Questa prima versione usa regole fisse sui tuoi dati (recupero, carico, intensità, tendenza, obiettivo, piano Runna): non è un modello di intelligenza artificiale e non inventa valori. Quando un dato manca lo dice.</p><p>Non è un parere medico: con febbre, dolore al petto, palpitazioni o svenimenti non allenarti e senti un medico.</p></Info>
+        </div>
+      </Hero>
       <div className="coach">
-        {answers.map((a) => (
-          <section key={a.key} className="card qa" aria-labelledby={`q-${a.key}`}>
+        {rest.map((a) => (
+          <section key={a.key} className="card qa" data-level={a.level} aria-labelledby={`q-${a.key}`}>
             <h2 id={`q-${a.key}`} className="q">{a.q}</h2>
-            <Verdict level={a.level}>{a.a}</Verdict>
+            <p className="a">{a.a}</p>
             {a.why.length > 0 && <details className="why"><summary>Da cosa dipende</summary><ul>{a.why.map((w) => <li key={w}>{w}</li>)}</ul></details>}
             {a.href && <Link href={a.href.url} className="more">{a.href.label}<Icon name="next" size={16} /></Link>}
           </section>
         ))}
       </div>
+      <section className="card weeksum" aria-labelledby="ws-h">
+        <p className="eyebrow">{fday(w0, { day: "numeric", month: "short" })} – {fday(w1, { day: "numeric", month: "short" })}</p>
+        <h2 id="ws-h" className="q">La settimana scorsa</h2>
+        <div className="tiles">{tiles.map((t) => <div key={t.l}><span className="l">{t.l}</span><span className="v"><Num v={t.v} unit={t.u} /></span></div>)}</div>
+        <details className="why"><summary>In parole</summary><ul>{summary.map((x) => <li key={x}>{x}</li>)}</ul></details>
+      </section>
       <p className="note">Per una domanda libera sui tuoi dati: <Link href="/chiedi">chiedi a Claude</Link>, che legge il database di Altura dal tuo account.</p>
     </div>
   );
