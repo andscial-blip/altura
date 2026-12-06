@@ -117,7 +117,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ g
             {has("resting_hr") && (
               <Card title="Battito a riposo" icon="heart" aside="bpm">
                 <TimeChart marks={evs} from={from} to={to} zoomHref={zoom} label="Battito a riposo" fmt={(v) => int(v)} unit="bpm" height={110}
-                  series={[{ name: "Giorno", color: "var(--hr)", kind: "line", width: 1.4, pts: pts("resting_hr") }, { name: "Media 7 gg", color: "var(--ink)", kind: "line", pts: pts("resting_hr", avg("resting_hr")) }]} />
+                  series={[{ name: "Giorno", color: "var(--hr)", kind: "area", width: 1.6, pts: pts("resting_hr") }, { name: "Media 7 gg", color: "var(--ink)", kind: "line", pts: pts("resting_hr", avg("resting_hr")) }]} />
                 <Legend items={[{ label: "Giorno", color: "var(--hr)", line: true }, { label: "Media 7 giorni", color: "var(--ink)", line: true }]} />
                 <p className="note" style={{ marginTop: 6 }}>Più basso del solito: in genere buon recupero. Un aumento di 5 bpm o più per più giorni merita attenzione. Fonte: {srcs("resting_hr")}.</p>
               </Card>
@@ -138,7 +138,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ g
             {has("stress_avg") && (
               <Card title="Stress medio" icon="trend" aside="0–100">
                 <TimeChart marks={evs} from={from} to={to} zoomHref={zoom} label="Stress medio giornaliero" fmt={(v) => int(v)} height={110}
-                  series={[{ name: "Giorno", color: "var(--run)", kind: "line", width: 1.4, pts: pts("stress_avg") }, { name: "Media 7 gg", color: "var(--ink)", kind: "line", pts: pts("stress_avg", avg("stress_avg")) }]} />
+                  series={[{ name: "Giorno", color: "var(--run)", kind: "area", width: 1.6, pts: pts("stress_avg") }, { name: "Media 7 gg", color: "var(--ink)", kind: "line", pts: pts("stress_avg", avg("stress_avg")) }]} />
                 <p className="note" style={{ marginTop: 6 }}>Stima Garmin dalla variabilità cardiaca durante il giorno. I giorni con dati insufficienti (valore −1) sono esclusi.</p>
               </Card>
             )}

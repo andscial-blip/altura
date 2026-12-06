@@ -94,7 +94,7 @@ export default async function Oggi() {
         <div className="hero">
           <Link href="/corpo" className="ringlink" aria-label="Apri Recupero"><SignalRing signals={r.signals} /></Link>
           <div className="hero-t">
-            <p className="eyebrow">{staleG ? "Dati non aggiornati" : level === "verde" ? "Via libera" : level === "giallo" ? "Prudenza" : level === "rosso" ? "Recupero" : "In attesa dei dati"}</p>
+            <p className="eyebrow pill">{staleG ? "Dati non aggiornati" : level === "verde" ? "Via libera" : level === "giallo" ? "Prudenza" : level === "rosso" ? "Recupero" : "In attesa dei dati"}</p>
             <p className="hero-h">{headline}</p>
             <ul className="hero-why">{why.map((w) => <li key={w}>{w}</li>)}</ul>
           </div>

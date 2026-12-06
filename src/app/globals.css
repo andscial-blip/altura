@@ -980,3 +980,16 @@ form[data-auto] .save-btn { display: none; }
 @media (min-width: 861px) { .horizon { -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%); mask-image: linear-gradient(90deg, transparent, #000 22%); } }
 .horizon .hz-far { fill: var(--ring-ok); opacity: .16; } .horizon .hz-near { fill: var(--ring-ok); opacity: .28; }
 .horizon .hz-trail { stroke: var(--on-night); }
+
+/* ---------- niente fondo giallino: prudenza su fondo neutro, il giallo resta su etichetta, anello, cielo e filo sotto l'intestazione ---------- */
+.band-dark[data-level="giallo"] { --tint: #E4ECE2; --tint2: #F1F4EE; }
+.band-dark[data-level] { border-bottom: 4px solid transparent; }
+.band-dark[data-level="verde"] { border-bottom-color: #A8D48F; } .band-dark[data-level="giallo"] { border-bottom-color: #F1D36B; } .band-dark[data-level="rosso"] { border-bottom-color: #B4A2E0; }
+.eyebrow.pill { display: inline-flex; padding: 3px 10px; border-radius: 999px; background: var(--night-2); }
+.band-dark[data-level="verde"] .eyebrow.pill { background: #A8D48F; color: #17324D; }
+.band-dark[data-level="giallo"] .eyebrow.pill { background: #F1D36B; color: #17324D; }
+.band-dark[data-level="rosso"] .eyebrow.pill { background: #CFC5F0; color: #17324D; }
+.band-dark[data-level="giallo"] .horizon .hz-sun { fill: #F1D36B; }
+.horizon { margin-bottom: -22px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .band-dark[data-level="giallo"] { --tint: #22364A; } :root:not([data-theme="light"]) .band-dark[data-level] .eyebrow.pill { color: #17324D; } }
+:root[data-theme="dark"] .band-dark[data-level="giallo"] { --tint: #22364A; } :root[data-theme="dark"] .band-dark[data-level] .eyebrow.pill { color: #17324D; }
