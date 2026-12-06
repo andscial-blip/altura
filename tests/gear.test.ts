@@ -15,3 +15,13 @@ describe("scarpe", () => {
     expect(r[1].id).toBe("b");
   });
 });
+
+import { hm } from "@/lib/fmt";
+describe("ore e minuti", () => {
+  it("non scrive mai 60 minuti", () => {
+    expect(hm(3599)).toBe("1 h 00");
+    expect(hm(7170)).toBe("2 h 00");
+    expect(hm(59 * 60 + 40)).toBe("1 h 00");
+    expect(hm(1800)).toBe("30 min");
+  });
+});

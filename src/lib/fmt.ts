@@ -17,7 +17,8 @@ export function dur(s: unknown): string {
 }
 export function hm(s: unknown): string {
   const v = n(s); if (v === null) return "–";
-  const h = Math.floor(v / 3600), m = Math.round((v % 3600) / 60);
+  // si arrotonda prima al minuto: 3.599 s sono 1 h 00, non "0 h 60"
+  const t = Math.round(v / 60), h = Math.floor(t / 60), m = t % 60;
   return h ? `${h} h ${String(m).padStart(2, "0")}` : `${m} min`;
 }
 /** Passo in min/km da metri e secondi, o da m/s. */
