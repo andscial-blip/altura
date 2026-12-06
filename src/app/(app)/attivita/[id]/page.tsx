@@ -277,6 +277,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 { name: "Altre uscite", color, kind: "dots", width: 6, tip: false, pts: rows.filter((x) => x.id !== a.id).map((x) => ({ d: x.day, v: Math.round(x.pace) })) },
                 { name: "Questa", color: "var(--sun)", kind: "dots", width: 10, tip: false, pts: [{ d: me.day, v: Math.round(me.pace) }] },
               ]} />
+            <details className="data" style={{ marginTop: 8 }}><summary>Tutte le {rows.length} uscite su questo percorso</summary>
             <DataTable caption="Uscite sullo stesso percorso" initial={{ key: "d", dir: "desc" }}
               cols={[{ key: "d", label: "Uscita", lead: true, sort: true }, { key: "t", label: "Tempo", r: true, sort: true }, { key: "p", label: "Passo", r: true, sort: true }, { key: "hr", label: "FC", r: true, sort: true }, { key: "e", label: "m/battito", r: true, sort: true }, { key: "g", label: "D+", r: true, sort: true }]}
               rows={rows.map((x) => ({ key: x.id, hl: x.id === a.id, cells: {
@@ -287,6 +288,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 e: { t: x.eff ? dec(x.eff, 2) : "–", v: x.eff },
                 g: { t: x.gain ? int(x.gain) : "–", v: x.gain },
               } }))} />
+            </details>
             <p className="note" style={{ marginTop: 8 }}>Stesso percorso: partenza vicina, distanza entro ±10% e tracciati che si sovrappongono (scarto medio sotto 150 m, in qualunque verso). Sotto il passo: differenza rispetto a questa uscita (+ = quella era più lenta). m/battito = metri percorsi per battito cardiaco: a parità di percorso, se sale a parità di passo l&apos;efficienza aerobica migliora. Nel grafico più in alto = più veloce. Il tipo di seduta (facile, ripetute, lungo) cambia il passo: leggilo insieme al nome.</p>
           </Card>
         );

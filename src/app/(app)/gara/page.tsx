@@ -164,6 +164,7 @@ export default async function Page() {
         ) : null}
       </details>
       <nav className="subnav" aria-label="Altri progressi">
+        <Link href="/forma"><Icon name="chart" size={18} /><span>Forma<small>efficienza per luogo, carico, confronti</small></span></Link>
         <Link href="/corpo"><Icon name="heart" size={18} /><span>Recupero<small>variabilità, battito, sonno, peso</small></span></Link>
         <Link href="/obiettivi"><Icon name="target" size={18} /><span>Obiettivi<small>gare e test in calendario</small></span></Link>
         <Link href="/montagna"><Icon name="mountain" size={18} /><span>Montagna<small>salite, tempi dei percorsi</small></span></Link>

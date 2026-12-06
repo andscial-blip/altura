@@ -3,6 +3,7 @@ import { periodActs, planned, syncHealth, zoneRows } from "@/lib/queries";
 import { bodyData } from "@/lib/body-server";
 import { progressData } from "@/lib/progress-server";
 import { coach } from "@/lib/coach";
+import { weekSummary } from "@/lib/analysis";
 import { syncAlerts } from "@/lib/sync-health";
 import { intensity, peak } from "@/lib/training";
 import { addDays, daysBetween, monday } from "@/lib/dates";
@@ -19,15 +20,15 @@ export default async function Page() {
   const today = todayLocal();
   const mon = monday(today);
   const [body, prog, acts, plan, zones, health] = await Promise.all([
-    bodyData(today), progressData(today), periodActs(addDays(mon, -28)), planned(today, addDays(today, 14)), zoneRows(addDays(mon, -21)), syncHealth(),
+    bodyData(today), progressData(today), periodActs(addDays(mon, -35)), planned(addDays(mon, -7), addDays(today, 14)), zoneRows(addDays(mon, -21)), syncHealth(),
   ]);
   const runs = acts.filter((a) => RUN.includes(a.sport));
   const kmIn = (from: string, to: string) => runs.filter((a) => a.day >= from && a.day < to).reduce((s, a) => s + a.dist, 0) / 1000;
   const prev = [4, 3, 2, 1].map((i) => kmIn(addDays(mon, -7 * i), addDays(mon, -7 * (i - 1))));
   const avg4 = prev.filter((x) => x > 0).length >= 3 ? prev.reduce((a, b) => a + b, 0) / 4 : null;
   const doneToday = runs.some((a) => a.day === today);
-  const todo = plan.filter((p) => p.state === "programmato" && p.day <= addDays(mon, 6) && !(p.day === today && doneToday));
-  const nextLong = plan.find((p) => p.state === "programmato" && p.km && Number(p.km) >= 10 && p.day <= addDays(today, 7));
+  const todo = plan.filter((p) => p.state === "programmato" && p.day >= today && p.day <= addDays(mon, 6) && !(p.day === today && doneToday));
+  const nextLong = plan.find((p) => p.state === "programmato" && p.day >= today && p.km && Number(p.km) >= 10 && p.day <= addDays(today, 7));
   const pk = nextLong ? peak(runs.map((a) => ({ day: a.day, dist: a.dist })), nextLong.day, Number(nextLong.km) * 1000) : null;
   const iz = intensity(zones);
   const g = prog.goal, fc = prog.goalFc;
@@ -39,13 +40,32 @@ export default async function Page() {
     trend: prog.trend && prog.trendPct !== null ? { dir: prog.trend as "su" | "giu" | "stabile", pct: prog.trendPct } : null,
     goal: g ? { name: g.name, days: g.daysLeft, target: g.target, estimate: fc?.s ?? null, lo: fc?.lo ?? null, hi: fc?.hi ?? null, confidence: fc?.confidence ?? null, anchorAgeDays: fc?.ageDays ?? null } : null,
     test: prog.nextTest ? { name: prog.nextTest.name, days: daysBetween(today, prog.nextTest.date) } : null,
-    next: plan.filter((p) => p.state === "programmato" && !(p.day === today && doneToday)).slice(0, 4).map((p) => ({ day: p.day, title: `${p.title} (${fday(p.day, { weekday: "short", day: "numeric" })})`, hard: ["qualita", "test", "gara"].includes(p.type) })),
+    next: plan.filter((p) => p.state === "programmato" && p.day >= today && !(p.day === today && doneToday)).slice(0, 4).map((p) => ({ day: p.day, title: `${p.title} (${fday(p.day, { weekday: "short", day: "numeric" })})`, hard: ["qualita", "test", "gara"].includes(p.type) })),
+  });
+
+  // sintesi della settimana scorsa (lunedì–domenica)
+  const w0 = addDays(mon, -7), w1 = addDays(mon, -1), p0 = addDays(mon, -14);
+  const lw = runs.filter((a) => a.day >= w0 && a.day <= w1);
+  const lwPlan = plan.filter((p) => p.day >= w0 && p.day <= w1 && p.state !== "rimosso");
+  const lwZones = intensity(zones.filter((z) => z.day >= w0 && z.day <= w1));
+  const avgOf = (m: string, a: string, b: string) => { const v = body.ser(m).filter((p) => p.day >= a && p.day <= b).map((p) => p.value); return v.length >= 3 ? v.reduce((x, y) => x + y, 0) / v.length : null; };
+  const sl = avgOf("sleep_s", w0, w1);
+  const summary = weekSummary({
+    km: lw.reduce((s, a) => s + a.dist, 0) / 1000, avg4: (() => { const v = [5, 4, 3, 2].map((i) => kmIn(addDays(mon, -7 * i), addDays(mon, -7 * (i - 1)))); return v.filter((x) => x > 0).length >= 3 ? v.reduce((a, b) => a + b, 0) / 4 : null; })(),
+    runs: lw.length, hours: lw.reduce((s, a) => s + a.time, 0) / 3600, longest: lw.reduce((m, a) => Math.max(m, a.dist), 0) / 1000,
+    planned: lwPlan.length, done: lwPlan.filter((p) => p.state === "completato" || p.completed_activity).length, easyPct: lwZones?.easy ?? null,
+    rhr: avgOf("resting_hr", w0, w1), rhrPrev: avgOf("resting_hr", p0, addDays(w0, -1)), hrv: avgOf("hrv_night", w0, w1), hrvPrev: avgOf("hrv_night", p0, addDays(w0, -1)), sleepH: sl === null ? null : sl / 3600,
   });
 
   return (
     <div className="stack-l">
       <Head icon="chat" title="Coach" sub="Sei domande, risposte costruite sui tuoi dati di oggi. Ogni risposta mostra da cosa dipende."
         acts={<Info title="Come funziona il coach"><p>Questa prima versione usa regole fisse sui tuoi dati (recupero, carico, intensità, tendenza, obiettivo, piano Runna): non è un modello di intelligenza artificiale e non inventa valori. Quando un dato manca lo dice.</p><p>Non è un parere medico: con febbre, dolore al petto, palpitazioni o svenimenti non allenarti e senti un medico.</p></Info>} />
+      <section className="card weeksum" aria-labelledby="ws-h">
+        <p className="eyebrow">{fday(w0, { day: "numeric", month: "short" })} – {fday(w1, { day: "numeric", month: "short" })}</p>
+        <h2 id="ws-h" className="q">La settimana scorsa</h2>
+        <ul>{summary.map((s) => <li key={s}>{s}</li>)}</ul>
+      </section>
       <div className="coach">
         {answers.map((a) => (
           <section key={a.key} className="card qa" aria-labelledby={`q-${a.key}`}>

@@ -188,6 +188,15 @@ async function periodActs_(from: string) {
        from sport.activities a where not a.hidden and ${LOCAL} >= $1::date order by a.start_utc`, [from]);
 }
 
+/** Corse con posizione di partenza, per le analisi a parità di contesto (luogo, tapis roulant). */
+async function runsCtx_(from: string) {
+  return q<{ day: string; sport: string; dist: number; time: number; hr: number | null; load: number | null; gps: boolean; lat: number | null; lon: number | null }>(
+    `select to_char(${LOCAL},'YYYY-MM-DD') as day, a.sport, coalesce(a.distance_m,0)::float8 as dist, coalesce(a.moving_s, a.elapsed_s, 0)::float8 as time,
+            a.avg_hr::float8 as hr, a.training_load::float8 as load, (st.start_lat is not null) as gps, st.start_lat::float8 as lat, st.start_lon::float8 as lon
+       from sport.activities a left join sport.activity_streams st on st.activity_id = a.id
+      where not a.hidden and a.sport in ('run','trail_run','treadmill') and ${LOCAL} >= $1::date order by a.start_utc`, [from]);
+}
+
 /** Sedute Runna completate (l'uscita registrata da Runna, abbinata all'attività). */
 async function runnaDone_(from: string) {
   return q<{ id: string; day: string; name: string | null; dist: number; time: number; type: string | null }>(
@@ -344,6 +353,7 @@ export const runBests = cached("runBests", runBests_);
 export const similar = cached("similar", similar_);
 export const periodActs = cached("periodActs", periodActs_);
 export const runnaDone = cached("runnaDone", runnaDone_);
+export const runsCtx = cached("runsCtx", runsCtx_);
 export const sportsPresent = cached("sportsPresent", sportsPresent_);
 export const splitRows = cached("splitRows", splitRows_);
 export const results = cached("results", results_);

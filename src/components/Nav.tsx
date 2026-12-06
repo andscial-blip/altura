@@ -16,18 +16,19 @@ const MAIN = [
   { href: "/coach", label: "Coach", icon: "chat" },
 ];
 const MORE = [
+  { href: "/forma", label: "Forma", icon: "chart" },
   { href: "/corpo", label: "Recupero", icon: "heart" },
   { href: "/attivita", label: "Tutte le attività", icon: "run" },
   { href: "/piano", label: "Calendario Runna", icon: "layers" },
   { href: "/montagna", label: "Montagna", icon: "mountain" },
   { href: "/mappa", label: "Mappa", icon: "map" },
-  { href: "/analisi", label: "Analisi per disciplina", icon: "chart" },
+  { href: "/analisi", label: "Analisi per disciplina", icon: "load" },
 ];
 const TOOLS = [
   { href: "/impostazioni", label: "Impostazioni", icon: "settings" },
 ];
 /** Sottopagine: la scheda principale resta accesa. */
-const UNDER: Record<string, string[]> = { "/allenamento": ["/attivita", "/piano", "/mappa"], "/gara": ["/obiettivi", "/progressi", "/corpo", "/salute", "/montagna", "/analisi"], "/coach": ["/chiedi"] };
+const UNDER: Record<string, string[]> = { "/allenamento": ["/attivita", "/piano", "/mappa"], "/gara": ["/obiettivi", "/progressi", "/forma", "/corpo", "/salute", "/montagna", "/analisi"], "/coach": ["/chiedi"] };
 
 export function Nav() {
   const p = usePathname();

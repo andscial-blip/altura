@@ -306,7 +306,7 @@ label.fld { display: flex; flex-direction: column; gap: 4px; font-size: 0.75rem;
 .acard .m { display: flex; gap: 12px; margin-top: 6px; font-size: 0.875rem; flex-wrap: wrap; }
 .thumb { border-radius: 10px; background: var(--map-bg); display: block; }
 .thumb svg { display: block; width: 100%; height: 100%; }
-.dayh { font-size: 0.75rem; color: var(--muted); font-weight: 600; margin: 8px 0 -2px; }
+.dayh { font-family: var(--display); font-size: 1.25rem; font-weight: 700; text-transform: uppercase; color: var(--ink); margin: 10px 0 0; padding-top: 8px; border-top: 2px solid var(--ink); }
 
 /* tabelle */
 .tscroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -628,3 +628,23 @@ details.more[open] > summary svg { transform: rotate(90deg); }
 .dayextra .water { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .dayextra .water label { font-weight: 600; }
 .dayextra .water input { width: 5.5em; min-height: 44px; border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; font: inherit; background: var(--surface); color: var(--ink); }
+
+/* Forma: confronto tra periodi e influenze sul recupero */
+.cmp { display: grid; }
+.cmp > div { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)); gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.cmp > div > * { min-width: 0; text-align: right; }
+.cmp > div > :first-child { text-align: left; color: var(--ink-2); }
+.cmp .cmp-h { border-bottom: 2px solid var(--ink); font-size: 0.75rem; color: var(--muted); align-items: end; }
+.cmp b { font-family: var(--display); font-size: 1.25rem; font-weight: 700; }
+.cmp > div:last-child { border-bottom: 0; }
+.infl { list-style: none; margin: 0; padding: 0; display: grid; }
+.infl li { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)); gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.infl li:last-child { border-bottom: 0; }
+.infl .f { font-weight: 600; }
+.infl .v { text-align: right; font-family: var(--display); font-size: 1.25rem; font-weight: 700; }
+.infl small { display: block; font-family: var(--font); font-size: 0.75rem; font-weight: 400; color: var(--muted); }
+.infl .v.dn { color: var(--warn); } .infl .v.up { color: var(--good); }
+
+.weeksum { border-top: 3px solid var(--green); }
+.weeksum .q { font-family: var(--display); font-size: 1.5rem; font-weight: 700; text-transform: uppercase; line-height: 1.1; margin-top: 2px; }
+.weeksum ul { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 4px; color: var(--ink-2); max-width: 78ch; }
