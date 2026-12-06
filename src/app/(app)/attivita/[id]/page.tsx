@@ -152,7 +152,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           <Profiles x={s.dist} label="Profili dell'attività" rows={[
             ...(foot && paceSer.length ? [{ name: "Passo (min/km)", ys: paceSer, color, fmt: (v: number) => paceS(v), invert: true }] : []),
             ...(s.hr ? [{ name: "Battito (bpm)", ys: s.hr, color: "var(--z5)", fmt: (v: number) => int(v) }] : []),
-            ...(s.alt ? [{ name: "Quota (m)", ys: s.alt, color: "var(--faint)", fmt: (v: number) => int(v), area: true }] : []),
+            ...(s.alt ? [{ name: "Quota (m)", ys: s.alt, color: "var(--run)", fmt: (v: number) => int(v), area: true }] : []),
           ]} />
           <p className="note">Passo: media mobile su 5 punti, asse invertito (più in alto = più veloce). Valori estremi dell&apos;1% esclusi dalla scala. Fonte: {streams?.source ? SOURCE_LABEL[streams.source] : "–"}.</p>
         </Card>

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { events, periodActs, planned } from "@/lib/queries";
+import { events, periodActs, planned, syncHealth } from "@/lib/queries";
+import { syncAlerts } from "@/lib/sync-health";
 import { weekState } from "@/lib/week";
 import { bodyData } from "@/lib/body-server";
 import { rolling } from "@/lib/stats";
@@ -23,6 +24,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ g
   const [wActs, wPlan] = await Promise.all([periodActs(addDays(today, -35)), planned(today, addDays(today, 7))]);
   const w = weekState(today, wActs, wPlan), cut = r.level === "rosso" ? null : w.la.cutTo;
   const km1 = (v: number) => (Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : dec(v, 1));
+  const staleG = syncAlerts(await syncHealth()).find((a) => a.source === "garmin") ?? null;
   const days = range(addDays(today, -59), today);
   const val = (m: string) => { const s = b.ser(m); return days.map((d) => s.find((p) => p.day === d)?.value ?? null); };
 
@@ -40,7 +42,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ g
 
   return (
     <div className="stack-l">
-      <Hero icon="heart" back={{ href: "/v3/progressi", label: "Progressi" }} eyebrow="Recupero · rispetto alla tua norma" level={r.level} title={r.title} sub={cut && w.todayKm ? `Per il recupero la seduta di oggi va bene, senza forzare. È il carico della settimana a consigliare ${km1(cut)} km invece di ${km1(w.todayKm)}: lo trovi in Oggi.` : r.advice} />
+      <Hero icon="heart" back={{ href: "/v3/progressi", label: "Progressi" }} eyebrow={staleG ? `Recupero, con i dati${staleG.since ? ` del ${staleG.since}` : " vecchi"}: Garmin è fermo` : "Recupero, rispetto alla tua norma"} level={r.level} title={r.title} sub={cut && w.todayKm ? `Per il recupero la seduta di oggi va bene, senza forzare. È il carico della settimana a consigliare ${km1(cut)} km invece di ${km1(w.todayKm)}: lo trovi in Oggi.` : r.advice} />
       <div className="v3 dentro">
         <section className="campo" aria-label="Sonno, variabilità e battito negli ultimi 14 giorni">
           <h2>Gli ultimi quattordici giorni</h2>
@@ -51,7 +53,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ g
         <section className="sez">
           <h2>I quattro segnali</h2>
           {r.signals.map((x) => (
-            <div key={x.key} className="riga piana"><div><p className="t">{x.label}</p><p className="d">{x.text.replace(/^./, (c) => c.toUpperCase())}</p></div><p className={`v num${x.state === "warn" ? " att" : ""}`}>{x.value ? x.value.replace(/\s*\(.*\)$/, "") : "–"}</p></div>
+            <div key={x.key} className="riga piana"><div><p className="t">{x.label}</p><p className="d">{x.key === "hrv" && x.value ? `Media di 7 notti: ${x.text}` : x.text.replace(/^./, (c) => c.toUpperCase())}</p></div><p className={`v num${x.state === "warn" ? " att" : ""}`}>{x.value ? x.value.replace(/\s*\(.*\)$/, "") : "–"}</p></div>
           ))}
           {r.softened && <p className="norma">Con il contesto di oggi ({r.context.map((c) => CONTEXT_LABEL[c].toLowerCase()).join(", ")}) battito e variabilità cambiano anche senza fatica: il giudizio ne tiene conto.</p>}
           <p className="norma">La domanda del mattino e il peso si inseriscono in <Link href="/v3">Oggi</Link> o nel <Link href="/v3/diario">Diario</Link>.</p>

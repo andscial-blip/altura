@@ -45,7 +45,7 @@ export default async function Progressi() {
         <section className="campo">
           <h2>La stima, {serie.length ? `da ${day(serie[0].d, { month: "long" })} ` : "da oggi "}alla gara</h2>
           <Cono series={serie} today={today} race={g.date} now={fc.s} lo={fc.lo} hi={fc.hi} target={g.target} fromLabel={serie.length ? day(serie[0].d, { month: "long" }) : ""} raceLabel={day(g.date, { day: "numeric", month: "long" })} />
-          <p className="nota">Il ventaglio è il margine della stima, non una previsione di miglioramento. Si basa su {fc.anchor.name ?? "l'ultimo tempo di riferimento"} di {fc.ageDays} giorni fa.</p>
+          <p className="nota">Il ventaglio è il margine della stima, non una previsione di miglioramento{g.target ? `; la linea a puntini è l'obiettivo, ${dur(g.target)}` : ""}. Si basa su {fc.anchor.name ?? "l'ultimo tempo di riferimento"} di {fc.ageDays} giorni fa.</p>
         </section>
       )}
 

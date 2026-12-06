@@ -38,7 +38,7 @@ export default async function Page() {
 
       <div className="grid g2">
         <Card title="Stima i tempi di un percorso" icon="clock" aside={<Info title="Come si stima"><p>Il percorso si divide in tratti da 50 m. Per ogni tratto si usa la tua velocità su quella pendenza, ricavata da {mc.n} uscite registrate (solo tempo in movimento). Dove hai pochi dati si usa la formula di Tobler.</p><p>Oltre le 3 ore si aggiunge il 5% per la fatica. Le app note sbagliano in media di 30–70 minuti sui sentieri italiani (studio 2025): questa stima parte dal tuo passo reale.</p></Info>}>
-          {known >= 4 ? <GpxEstimate curve={mc.curve} /> : <Empty inline icon="clock" title="Servono più uscite con quota e tempi" text="La stima usa la tua velocità sulle diverse pendenze: arriva dopo qualche escursione registrata con Garmin." />}
+          {known >= 4 ? <GpxEstimate curve={mc.curve} /> : <p className="note">Arriva dopo qualche escursione registrata con Garmin: la stima usa la tua velocità sulle diverse pendenze.</p>}
         </Card>
 
         <Card title="Come vai in salita e in discesa" icon="gain" aside={<Info title="Curva velocità-pendenza"><p>Velocità orizzontale mediana (km/h) per fascia di pendenza, da tutte le tue escursioni, camminate e trail, escluse le soste. La linea è la formula di Tobler, il riferimento classico per un escursionista medio.</p><p>Barre sopra la linea: su quella pendenza vai più veloce del riferimento.</p></Info>}>
@@ -48,7 +48,7 @@ export default async function Page() {
                 fmt={(v) => dec(v, 1)} unit="km/h" height={140} label="Velocità per pendenza, tua e di riferimento" catLabel={(g) => `${Number(g) > 0 ? "+" : ""}${g}%`} />
               <Legend items={[{ label: "Tua velocità mediana", color: "var(--mnt)" }, { label: "Riferimento Tobler", color: "var(--ink)", line: true }]} />
             </>
-          ) : <Empty inline icon="gain" title="Pochi dati" text="Servono uscite con quota e tempi registrati." />}
+          ) : <p className="note">Servono uscite con quota e tempi registrati.</p>}
         </Card>
       </div>
 

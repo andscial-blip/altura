@@ -57,7 +57,7 @@ export default async function Page() {
           if (g.kind === "gara" || g.kind === "test") {
             const range = t.time_min_s && t.time_max_s && t.time_min_s !== t.time_max_s;
             const pc = t.pace_min_s && t.pace_max_s ? (t.pace_min_s === t.pace_max_s ? `${dur(t.pace_min_s)} /km` : `${dur(t.pace_min_s)}–${dur(t.pace_max_s)} /km`) : t.dist_m && t.time_s ? `${dur(t.time_s / (t.dist_m / 1000))} /km` : null;
-            line = `${t.dist_m ? `${km(t.dist_m)} km` : ""}${range ? ` in ${dur(t.time_min_s!)}–${dur(t.time_max_s!)}` : t.time_s ? ` in ${dur(t.time_s)}` : ""}${pc ? `, ritmo ${pc}` : ""}`;
+            line = `${t.dist_m ? `${km(t.dist_m)} km` : ""}${range ? ` in ${dur(t.time_min_s!)}–${dur(t.time_max_s!)}` : t.time_s ? ` in ${dur(t.time_s)}` : ""}${pc ? `, ritmo ${pc}` : ""}${range ? " (fascia del piano)" : t.time_s && t.dist_m ? " (obiettivo del piano)" : ""}`;
             if (t.dist_m) pred = predict(t.dist_m);
           }
           const race = (g.kind === "gara" || g.kind === "test") && g.active && daysLeft !== null && daysLeft >= 0;

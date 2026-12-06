@@ -139,3 +139,10 @@
 .v3 .avviso { grid-template-columns: 1fr; gap: 6px; } .v3 .avviso b { justify-self: start; }
 .v3 .riga .t.una { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .v3 .norma + .riga { margin-top: 4px; }
+/* quinto giro */
+.v3 .campo .poi, .v3 .campo .fine { text-align: left; } .v3 .centro { justify-items: stretch; }
+.v3 .avviso { box-shadow: inset 0 0 0 1.5px var(--sole); }
+.v3 .marcia li.r { padding-bottom: 14px; } .v3 .marcia li.r > div { display: flex; align-items: baseline; gap: 8px; } .v3 .marcia li.r .t { font-size: 15px; } .v3 .marcia li.r .g::after { content: ","; }
+.v3 .marcia li.r .p { margin-top: 6px; } .v3 .marcia li.r:not(:last-child)::after { top: 20px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .v3 .nota-f textarea { background: #0F2428; } }
+:root[data-theme="dark"] .v3 .nota-f textarea { background: #0F2428; }
