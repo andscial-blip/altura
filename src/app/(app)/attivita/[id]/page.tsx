@@ -148,7 +148,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       {track.length > 0 && <TrackMap lines={track} color={color} />}
 
       {s.dist && (paceSer.length || s.hr || s.alt) ? (
-        <Card title="Andamento lungo il percorso" icon="activity" aside="tocca o passa sopra per i valori">
+        <Card title="Andamento lungo il percorso" icon="activity" aside="tocca per i valori">
           <Profiles x={s.dist} label="Profili dell'attività" rows={[
             ...(foot && paceSer.length ? [{ name: "Passo (min/km)", ys: paceSer, color, fmt: (v: number) => paceS(v), invert: true }] : []),
             ...(s.hr ? [{ name: "Battito (bpm)", ys: s.hr, color: "var(--z5)", fmt: (v: number) => int(v) }] : []),

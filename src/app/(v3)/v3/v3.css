@@ -113,15 +113,18 @@
 /* tema scuro: stessi ruoli dei colori, su fondo notte */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):has(.v3) body { background: #0E1926; }
-  :root:not([data-theme="light"]) .v3 { --carta: #0E1926; --foglio: #1B2D40; --inchiostro: #E9EEF3; --testo: #A9B4C2; --abete: #8CCFC0; --acqua: #2C5F5A; --acqua-2: #17343A; --lilla: #4A4480; --lilla-2: #262848; --sole: #F2CF4A; --sole-2: #3A3520; --filo: #33475C; }
+  :root:not([data-theme="light"]) .v3 { --carta: #0E1926; --foglio: #1B2D40; --inchiostro: #E9EEF3; --testo: #A9B4C2; --abete: #8CCFC0; --acqua: #2C5F5A; --acqua-2: #17343A; --lilla: #4A4480; --lilla-2: #262848; --sole: #F2CF4A; --sole-2: #1B2D40; --filo: #33475C; }
   :root:not([data-theme="light"]) { --nav-bg: #132132; --nav-line: #2A3D52; --nav-fg: #A9B4C2; --nav-on: #E9EEF3; --nav-pill: #2C5F5A; }
   :root:not([data-theme="light"]) .v3 .stato, :root:not([data-theme="light"]) .v3 .marcia li.o:not(.f) .p { color: #14273D; }
   :root:not([data-theme="light"]) .v3 .campo.notte { background: #1B2D40; color: #E9EEF3; }
   :root:not([data-theme="light"]) .v3 .giorni .g[aria-current="date"] small { color: #3F5368; }
 }
 :root[data-theme="dark"]:has(.v3) body { background: #0E1926; }
-:root[data-theme="dark"] .v3 { --carta: #0E1926; --foglio: #1B2D40; --inchiostro: #E9EEF3; --testo: #A9B4C2; --abete: #8CCFC0; --acqua: #2C5F5A; --acqua-2: #17343A; --lilla: #4A4480; --lilla-2: #262848; --sole: #F2CF4A; --sole-2: #3A3520; --filo: #33475C; }
+:root[data-theme="dark"] .v3 { --carta: #0E1926; --foglio: #1B2D40; --inchiostro: #E9EEF3; --testo: #A9B4C2; --abete: #8CCFC0; --acqua: #2C5F5A; --acqua-2: #17343A; --lilla: #4A4480; --lilla-2: #262848; --sole: #F2CF4A; --sole-2: #1B2D40; --filo: #33475C; }
 :root[data-theme="dark"] { --nav-bg: #132132; --nav-line: #2A3D52; --nav-fg: #A9B4C2; --nav-on: #E9EEF3; --nav-pill: #2C5F5A; }
 :root[data-theme="dark"] .v3 .stato { color: #14273D; }
 :root[data-theme="dark"] .v3 .campo.notte { background: #1B2D40; color: #E9EEF3; }
 :root[data-theme="dark"] .v3 .giorni .g[aria-current="date"] small { color: #3F5368; }
+.v3 .poi.prima { margin-top: 14px; } .v3 .poi.prima + .bottone { margin-top: 10px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .v3 .avviso, :root:not([data-theme="light"]) .v3 .marcia li.o { box-shadow: inset 0 0 0 1.5px var(--sole); } }
+:root[data-theme="dark"] .v3 .avviso, :root[data-theme="dark"] .v3 .marcia li.o { box-shadow: inset 0 0 0 1.5px var(--sole); }

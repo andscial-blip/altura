@@ -149,7 +149,7 @@ export function StackBars({ cats, stacks, line, fmt, unit = "", height = 130, la
     line.values.forEach((v, i) => { if (!isNum(v)) { pen = false; return; } d += `${pen ? "L" : "M"}${f1(i * bw + bw / 2)} ${f1(Y(v))}`; pen = true; });
     els.push(<path key="ln" d={d} fill="none" stroke="var(--ink)" strokeWidth="2" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />);
   }
-  const every = n <= 8 ? 1 : n <= 16 ? 2 : 0;
+  const every = n <= 6 ? 1 : n <= 10 ? 2 : n <= 16 ? 3 : 0;
   const xt = every ? cats.map((c, i) => ({ i, x: (i + 0.5) / n, label: catLabel(c), hl: i === highlight })).filter((t) => (n - 1 - t.i) % every === 0)
     : [0, Math.floor((n - 1) / 2), n - 1].map((i) => ({ x: (i + 0.5) / n, label: catLabel(cats[i]) }));
   // valori scritti sopra le barre (leggibili senza asse e senza toccare)

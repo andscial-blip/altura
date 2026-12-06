@@ -57,7 +57,7 @@ export default async function Page() {
 
       {g ? (
         <section className="card" aria-label={`Stima per ${g.name}`}>
-          {fc && <p style={{ fontWeight: 600 }}>Forbice {dur(Math.round(fc.lo / 60) * 60)}–{dur(Math.round(fc.hi / 60) * 60)} · affidabilità {fc.confidence}</p>}
+          {fc && <p style={{ fontWeight: 600 }}>Forbice {dur(Math.round(fc.lo / 10) * 10)}–{dur(Math.round(fc.hi / 10) * 10)} · affidabilità {fc.confidence}</p>}
           <div className="row between" style={{ marginTop: 6 }}>
             <p className="note">{fc ? <>Base: {fc.anchor.official ? "risultato ufficiale" : "gara"} <Link href={fc.anchor.id ? `/attivita/${fc.anchor.id}` : "#risultati"}>{fc.anchor.name ?? "gara"}</Link>, {day(fc.anchor.day, { day: "numeric", month: "short", year: "numeric" })} ({DISTS.find((d) => d.key === fc.anchor.key)!.label} in {dur(fc.anchor.s)})</> : "Nessuna gara o test negli ultimi 12 mesi."}</p>
             <Info title="Come si stima">

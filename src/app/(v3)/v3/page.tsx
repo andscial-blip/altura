@@ -43,7 +43,7 @@ export default async function Oggi() {
     : cut && !chosen ? `${name}. Fermati a ${km1(cut)}.`
     : level === "giallo" ? `${name}, senza forzare.` : `${name}.`;
 
-  const sleepWarn = r.signals.find((s) => s.key === "sleep")?.state === "warn";
+  const sleepWarn = !staleG && r.signals.find((s) => s.key === "sleep")?.state === "warn";   // con Garmin fermo il sonno non è di stanotte: non entra nel motivo
   const why: string[] = [];
   if (todays && cut && avg4 && la.pct !== null) why.push(`Con la seduta intera la settimana arriva a ${dec(weekDone + weekPlan, 1)} km, il ${int(la.pct)}% sopra la tua media di ${int(avg4)}.${sleepWarn ? " E stanotte hai dormito poco." : ""}`);
   else if (r.level === "rosso") why.push(`${r.title} ${r.advice}`);
@@ -76,8 +76,8 @@ export default async function Oggi() {
           <Gradoni blocks={bs} />
           {cut && !chosen && todayKm ? (
             <form action={chooseKm} className="centro">
+              <p className="poi prima">Con {km1(cut)} km la settimana chiude a {dec(weekDone + weekPlan - todayKm + cut, 1)}.</p>
               <button className="bottone" name="km" value={cut}>Faccio {km1(cut)} km</button>
-              <p className="poi">Così la settimana chiude a {dec(weekDone + weekPlan - todayKm + cut, 1)} km.</p>
               <button className="secondo" name="km" value={todayKm}>Tengo i {km1(todayKm)}</button>
               <p className="fine">Altura annota la scelta. Su Runna e sull&apos;orologio restano {km1(todayKm)} km: a {km1(cut)} ti fermi tu.</p>
             </form>
@@ -102,7 +102,8 @@ export default async function Oggi() {
       )}
 
       <section className="sez">
-        <h2>Come stai</h2>
+        <h2>{staleG ? "Come stavi" : "Come stai"}</h2>
+        {staleG && <p className="d">Ultimi dati arrivati{staleG.since ? `, del ${staleG.since}` : ""}: non sono di stanotte.</p>}
         {warn.map((s) => (
           <div key={s.key} className="segnale"><div><p className="t">{s.label}</p><p className="d">{s.text.replace(/^./, (c) => c.toUpperCase())}</p></div>{s.value && <p className="v num">{s.value}</p>}</div>
         ))}
