@@ -329,3 +329,11 @@
 .v3 .anello.att .an-v { stroke: var(--c, var(--abete)); }
 .v3 .anello.att .an-l::before, .v3 .dato.att .da-l::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 5px; background: var(--sole); box-shadow: 0 0 0 1.5px var(--inchiostro); margin-right: 7px; vertical-align: 0; }
 .v3 .dato.att { box-shadow: inset 0 0 0 1.5px var(--inchiostro); }
+
+/* seduta a blocco unico: nome e chilometri sulla stessa riga; fatti sempre su due colonne, senza sbordare */
+.v3 .unica { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 0 18px; margin-top: 14px; border-radius: 16px; background: #8CCFC0; color: #14273D; font-weight: 650; font-size: 17px; }
+.v3 .unica b { font-size: 26px; white-space: nowrap; } .v3 .unica b i { font-style: normal; font-size: 13px; font-weight: 500; font-stretch: 100%; letter-spacing: 0; margin-left: 4px; }
+.v3 .fatti, .v3 .colonne .fatti { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.v3 .fatti > div { min-width: 0; } .v3 .fatti dd { overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 1024px) { .v3 .fatti { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.v3 .fatti > div:last-child:nth-child(odd) { grid-column: 1 / -1; }

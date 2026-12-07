@@ -68,6 +68,7 @@ export default async function Oggi() {
 
   // l'ultima corsa di distanza simile (±15%), per avere un termine di paragone accanto alla seduta
   const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+  const nomeSeduta = todays ? ({ facile: "Corsa facile", lungo: "Lungo", recupero: "Corsa di recupero" } as Record<string, string>)[todays.type] ?? (bs[0]?.label ? bs[0].label.replace(/^./, (c) => c.toUpperCase()) : "Seduta") : "";
   const simile = todayKm ? [...acts].reverse().find((a) => RUN.includes(a.sport) && a.day < today && a.time > 0 && Math.abs(a.dist / 1000 - todayKm) <= todayKm * 0.15) ?? null : null;
   // la settimana giorno per giorno: fatto (corsa e altro) e ancora in programma
   const mon = (() => { const d = new Date(today + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); })();
@@ -93,13 +94,15 @@ export default async function Oggi() {
 
       {todays && bs.length > 0 && (
         <section className="campo" aria-label="La seduta di oggi">
-          <h2>La seduta di oggi{todays.duration_min_s && !cut ? `, ${hm(todays.duration_min_s)}–${hm(todays.duration_max_s)}` : ""}</h2>
-          <Gradoni blocks={bs} />
+          <h2>La seduta di oggi</h2>
+          {bs.length === 1 && !bs[0].cut
+            ? <p className="unica"><span>{nomeSeduta}</span><b className="num">{km1(bs[0].km)}<i>km</i></b></p>
+            : <Gradoni blocks={bs} />}
           <dl className="fatti">
-            <div><dt>Distanza</dt><dd className="num">{km1(doKm ?? todayKm ?? 0)}<span>km</span></dd></div>
+            {bs.length === 1 && !bs[0].cut ? null : <div><dt>Distanza</dt><dd className="num">{km1(doKm ?? todayKm ?? 0)}<span>km</span></dd></div>}
             {todays.duration_min_s && !cut ? <div><dt>Durata</dt><dd className="num">{Math.round(todays.duration_min_s / 60)}–{Math.round((todays.duration_max_s ?? todays.duration_min_s) / 60)}<span>min</span></dd></div> : null}
-            {todays.duration_min_s && todayKm && !cut ? <div><dt>Ritmo</dt><dd className="num">{mmss((todays.duration_max_s ?? todays.duration_min_s) / todayKm)}–{mmss(todays.duration_min_s / todayKm)}<span>al km</span></dd></div> : null}
-            {simile ? <div><dt>L&apos;ultima simile</dt><dd className="num">{mmss(simile.time / (simile.dist / 1000))}<span>al km{simile.hr ? `, ${int(simile.hr)} bpm` : ""}</span></dd><dd className="quando">{day(simile.day, { weekday: "short", day: "numeric", month: "short" })}, {km1(simile.dist / 1000)} km</dd></div> : null}
+            {todays.duration_min_s && todayKm && !cut ? <div><dt>Ritmo</dt><dd className="num">{mmss(todays.duration_min_s / todayKm)}–{mmss((todays.duration_max_s ?? todays.duration_min_s) / todayKm)}<span>al km</span></dd></div> : null}
+            {simile ? <div><dt>L&apos;ultima simile</dt><dd className="num">{mmss(simile.time / (simile.dist / 1000))}<span>al km</span></dd><dd className="quando">{simile.hr ? `${int(simile.hr)} bpm, ` : ""}{day(simile.day, { weekday: "short", day: "numeric", month: "short" })}, {km1(simile.dist / 1000)} km</dd></div> : null}
           </dl>
           {cut && !chosen && todayKm ? (
             <form action={chooseKm} className="centro">
