@@ -21,7 +21,7 @@ export function Scintilla({ values, avg, bars }: { values: (number | null)[]; av
 }
 
 /** Tessera di una misura: nome, valore grande, confronto con la propria media, andamento. */
-export function Dato({ href, label, value, unit, note, values, avg, bars, alert, larga }: { href?: string; label: string; value: string; unit?: string; note?: string | null; values?: (number | null)[]; avg?: number | null; bars?: boolean; alert?: boolean; larga?: boolean }) {
+export function Dato({ href, label, value, unit, note, values, avg, bars, alert, larga, tone }: { href?: string; label: string; value: string; unit?: string; note?: string | null; values?: (number | null)[]; avg?: number | null; bars?: boolean; alert?: boolean; larga?: boolean; tone?: "cielo" | "prato" }) {
   const body = (
     <>
       <p className="da-l">{label}</p>
@@ -30,6 +30,6 @@ export function Dato({ href, label, value, unit, note, values, avg, bars, alert,
       {values && <Scintilla values={values} avg={avg} bars={bars} />}
     </>
   );
-  const cls = `dato${alert ? " att" : ""}${larga ? " larga" : ""}`;
+  const cls = `dato${alert ? " att" : ""}${larga ? " larga" : ""}${tone ? ` t-${tone}` : ""}`;
   return href ? <Link href={href} className={cls}>{body}</Link> : <div className={cls}>{body}</div>;
 }

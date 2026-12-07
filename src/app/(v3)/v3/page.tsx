@@ -12,7 +12,8 @@ import { day, dec, dur, hm, int, todayLocal } from "@/lib/fmt";
 import { V3Top } from "@/components/v3/Nav";
 import { V3Sync } from "@/components/v3/Sync";
 import { Gradoni } from "@/components/v3/Gradoni";
-import { Polso } from "@/components/v3/Polso";
+import { Polso, PolsoExtra } from "@/components/v3/Polso";
+import { Sette } from "@/components/v3/Sette";
 import { saveCheckin } from "../../(app)/actions";
 import { chooseKm } from "./actions";
 
@@ -65,6 +66,18 @@ export default async function Oggi() {
   const feel = body.checkin?.feel ?? null;
   const g = prog.goal, fc = prog.goalFc;
 
+  // l'ultima corsa di distanza simile (±15%), per avere un termine di paragone accanto alla seduta
+  const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+  const simile = todayKm ? [...acts].reverse().find((a) => RUN.includes(a.sport) && a.day < today && a.time > 0 && Math.abs(a.dist / 1000 - todayKm) <= todayKm * 0.15) ?? null : null;
+  // la settimana giorno per giorno: fatto (corsa e altro) e ancora in programma
+  const mon = (() => { const d = new Date(today + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); })();
+  const sette = Array.from({ length: 7 }, (_, i) => addDays(mon, i)).map((d) => {
+    const a = acts.filter((x) => x.day === d);
+    return { d, letter: day(d, { weekday: "short" }).replace(".", ""), run: a.filter((x) => RUN.includes(x.sport)).reduce((s, x) => s + x.dist, 0) / 1000, other: a.filter((x) => !RUN.includes(x.sport)).reduce((s, x) => s + x.dist, 0) / 1000,
+      plan: d >= today ? plan.filter((p) => p.day === d && p.state === "programmato").reduce((s, p) => s + Number(p.km ?? 0), 0) : 0 };
+  });
+  const raceTile = fc && g ? { time: dur(Math.round(fc.s / 10) * 10), days: daysBetween(today, g.date), name: g.name.replace(/ half marathon| mezza maratona/i, "") } : null;
+
   return (
     <>
       <V3Top />
@@ -82,6 +95,12 @@ export default async function Oggi() {
         <section className="campo" aria-label="La seduta di oggi">
           <h2>La seduta di oggi{todays.duration_min_s && !cut ? `, ${hm(todays.duration_min_s)}–${hm(todays.duration_max_s)}` : ""}</h2>
           <Gradoni blocks={bs} />
+          <dl className="fatti">
+            <div><dt>Distanza</dt><dd className="num">{km1(doKm ?? todayKm ?? 0)}<span>km</span></dd></div>
+            {todays.duration_min_s && !cut ? <div><dt>Durata</dt><dd className="num">{Math.round(todays.duration_min_s / 60)}–{Math.round((todays.duration_max_s ?? todays.duration_min_s) / 60)}<span>min</span></dd></div> : null}
+            {todays.duration_min_s && todayKm && !cut ? <div><dt>Ritmo</dt><dd className="num">{mmss((todays.duration_max_s ?? todays.duration_min_s) / todayKm)}–{mmss(todays.duration_min_s / todayKm)}<span>al km</span></dd></div> : null}
+            {simile ? <div><dt>L&apos;ultima simile</dt><dd className="num">{mmss(simile.time / (simile.dist / 1000))}<span>al km{simile.hr ? `, ${int(simile.hr)} bpm` : ""}</span></dd><dd className="quando">{day(simile.day, { weekday: "short", day: "numeric", month: "short" })}, {km1(simile.dist / 1000)} km</dd></div> : null}
+          </dl>
           {cut && !chosen && todayKm ? (
             <form action={chooseKm} className="centro">
               <p className="poi prima">Con {km1(cut)} km la settimana chiude a {dec(weekDone + weekPlan - todayKm + cut, 1)}{avg4 && weekDone + weekPlan - todayKm + cut > avg4 * 1.3 + 0.05 ? ": ancora sopra la media, ma un lungo non si accorcia oltre un quarto." : "."}</p>
@@ -135,6 +154,14 @@ export default async function Oggi() {
       )}
 
       </div></div>
+      <div className="coppia">
+        <section className="campo chiara" aria-label="La settimana giorno per giorno">
+          <h2>La settimana, giorno per giorno</h2>
+          <Sette days={sette} today={today} />
+          <ul className="leg"><li><i style={{ background: "var(--abete)" }} />corsa</li><li><i style={{ background: "var(--cielo)" }} />altre attività</li><li><i className="tratteggio" />in programma</li></ul>
+        </section>
+        <section className="polso" aria-label="Altre misure"><PolsoExtra today={today} race={raceTile} /></section>
+      </div>
     </>
   );
 }

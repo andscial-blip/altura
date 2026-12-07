@@ -287,3 +287,35 @@
 
 @media (min-width: 1024px) { .v3 .pad .avviso { max-width: 520px; } }
 @media (max-width: 1023px) { .v3 .ca > .sez.unita { order: 6; } }
+
+/* Altri colori per le misure: cielo per sonno e cuore, prato per energia e movimento; il giallo resta solo per l'attenzione */
+.v3 { --cielo: #5B9BD5; --prato: #6FAE5C; }
+.v3 .t-cielo { --c: var(--cielo); } .v3 .t-prato { --c: var(--prato); }
+.v3 .an-v { stroke: var(--c, var(--abete)); } .v3 .sc-l { stroke: var(--c, var(--abete)); } .v3 .sc-p { fill: var(--c, var(--abete)); }
+.v3 .sc-b { fill: color-mix(in srgb, var(--c, var(--abete)) 38%, transparent); } .v3 .sc-b.on { fill: var(--c, var(--abete)); }
+.v3 .anello.att .an-v { stroke: var(--sole); }
+/* i fatti della seduta: riempiono il riquadro con numeri veri */
+.v3 .fatti { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; margin-top: 16px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--inchiostro) 18%, transparent); }
+.v3 .fatti dt { font-size: 13px; color: var(--testo); } .v3 .fatti dd { margin: 2px 0 0; font-size: 24px; line-height: 1.1; white-space: nowrap; }
+.v3 .fatti dd span { font-size: 12.5px; font-weight: 500; font-stretch: 100%; letter-spacing: 0; color: var(--testo); margin-left: 4px; }
+.v3 .fatti dd.quando { font-size: 12.5px; font-weight: 400; font-stretch: 100%; letter-spacing: 0; color: var(--testo); white-space: normal; }
+/* la settimana giorno per giorno */
+.v3 .coppia { margin-top: 4px; } .v3 .campo.chiara { background: var(--foglio); box-shadow: inset 0 0 0 1px var(--filo); }
+.v3 .sette { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
+.v3 .se-g { text-align: center; min-width: 0; } .v3 .se-v { font-size: 14px; height: 20px; } .v3 .se-l { font-size: 12.5px; color: var(--testo); margin-top: 6px; text-transform: lowercase; }
+.v3 .se-g.oggi .se-l { color: var(--inchiostro); font-weight: 700; }
+.v3 .se-b { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; }
+.v3 .se-b i { display: block; width: 100%; max-width: 34px; border-radius: 7px; }
+.v3 .se-b .corsa { background: var(--abete); } .v3 .se-b .altro { background: var(--cielo); }
+.v3 .se-b .piano { box-shadow: inset 0 0 0 1.5px var(--abete); background: color-mix(in srgb, var(--abete) 14%, transparent); } .v3 .se-b .vuoto { height: 3px; background: var(--filo); border-radius: 2px; }
+.v3 .campo .leg { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; padding: 0; margin: 14px 0 0; font-size: 13px; color: var(--testo); }
+.v3 .campo .leg i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 6px; vertical-align: -1px; }
+.v3 .campo .leg i.tratteggio { box-shadow: inset 0 0 0 1.5px var(--abete); background: color-mix(in srgb, var(--abete) 14%, transparent); }
+.v3 .coppia > .polso .dati { margin-top: 0; }
+@media (min-width: 1024px) {
+  .v3 .coppia { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; align-items: stretch; margin-top: 28px; }
+  .v3 .coppia > * { margin: 0; } .v3 .coppia > .polso .dati { height: 100%; grid-auto-rows: 1fr; }
+  .v3 .fatti { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .v3 { --cielo: #8FC1F0; --prato: #A5D88F; } }
+:root[data-theme="dark"] .v3 { --cielo: #8FC1F0; --prato: #A5D88F; }
