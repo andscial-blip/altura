@@ -3,13 +3,16 @@ import { bodyData } from "@/lib/body-server";
 import { forecast } from "@/lib/progress";
 import { progressData } from "@/lib/progress-server";
 import { day, dec, dur, int, paceS, todayLocal } from "@/lib/fmt";
-import { daysBetween } from "@/lib/dates";
+import { addDays, daysBetween } from "@/lib/dates";
+import { weekly } from "@/lib/queries";
+import { Dato } from "@/components/v3/Dato";
 import { V3Top } from "@/components/v3/Nav";
 import { Cono } from "@/components/v3/Cono";
 
 export const dynamic = "force-dynamic";
 const Fr = () => <svg className="fr" viewBox="0 0 18 18" aria-hidden="true"><path d="M7 4l5 5-5 5" /></svg>;
 const r10 = (s: number) => Math.round(s / 10) * 10;
+const km1 = (v: number) => (Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : dec(v, 1));
 const corto = (n: string) => n.replace(/ half marathon| mezza maratona/i, "");
 
 /** Progressi: quanto vali oggi sulla gara, come ci sei arrivato e cosa serve per l'obiettivo; sotto, le porte verso il resto. */
@@ -32,6 +35,16 @@ export default async function Progressi() {
     : `Il tuo obiettivo, ${dur(g.target)}, è ancora fuori anche dal margine migliore della stima. Mancano ${g.daysLeft} giorni.`;
   const trend = !p.trend || !p.trendCtx || p.trendPct === null ? "Metri per battito, a parità di luogo"
     : `${p.trend === "su" ? "In crescita" : p.trend === "giu" ? "In calo" : "Stabile"} a parità di luogo: ${p.trendPct >= 0 ? "+" : "−"}${dec(Math.abs(p.trendPct), 1)}% da ${day(p.trendCtx.from + "-15", { month: "long" })}`;
+
+  // dodici mesi in numeri e i migliori tempi
+  const wk = await weekly(52);
+  const mon0 = (() => { const d = new Date(today + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); })();
+  const weeks = Array.from({ length: 26 }, (_, i) => addDays(mon0, -7 * (25 - i)));
+  const kmW = weeks.map((d) => (wk.find((r) => r.week === d && r.fam === "corsa")?.dist_m ?? 0) / 1000);
+  const tot = (f: (r: (typeof wk)[number]) => number, fam?: string) => wk.filter((r) => !fam || r.fam === fam).reduce((s, r) => s + f(r), 0);
+  const yKm = tot((r) => r.dist_m, "corsa") / 1000, yN = tot((r) => r.n), yH = tot((r) => r.time_s) / 3600, yGain = tot((r) => r.gain_m);
+  const best = (["5k", "10k", "hm"] as const).map((k) => ({ k, e: p.recAll[k] ?? null }));
+  const BL: Record<string, string> = { "5k": "Record 5 km", "10k": "Record 10 km", hm: "Record mezza" };
 
   return (
     <>
@@ -59,6 +72,18 @@ export default async function Progressi() {
       )}
 
       </div><div className="cb">
+      <section className="polso" aria-label="I tuoi numeri">
+        <div className="dati tre">
+          {best.map(({ k, e }) => <Dato key={k} href={e?.id ? `/attivita/${e.id}` : "/gara"} label={BL[k]} value={e ? dur(e.s) : "–"} note={e ? day(e.day, { day: "numeric", month: "short", year: "numeric" }) : "nessun tempo"} />)}
+        </div>
+        <div className="dati">
+          <Dato href="/allenamento" label="Corsa, ultime 26 settimane" value={km1(kmW[25])} unit="km" values={kmW} bars larga note="questa settimana" />
+          <Dato label="Chilometri di corsa" value={int(yKm)} unit="km" note="ultimi dodici mesi" />
+          <Dato label="Uscite" value={int(yN)} note="ultimi dodici mesi, tutti gli sport" />
+          <Dato label="Ore in movimento" value={int(yH)} unit="h" note="ultimi dodici mesi" />
+          <Dato href="/montagna" label="Dislivello" value={int(yGain)} unit="m" note="ultimi dodici mesi" />
+        </div>
+      </section>
       <section className="sez">
         <h2>Approfondisci</h2>
         <div className="tessere">

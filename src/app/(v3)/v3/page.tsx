@@ -12,6 +12,7 @@ import { day, dec, dur, hm, int, todayLocal } from "@/lib/fmt";
 import { V3Top } from "@/components/v3/Nav";
 import { V3Sync } from "@/components/v3/Sync";
 import { Gradoni } from "@/components/v3/Gradoni";
+import { Polso } from "@/components/v3/Polso";
 import { saveCheckin } from "../../(app)/actions";
 import { chooseKm } from "./actions";
 
@@ -108,17 +109,6 @@ export default async function Oggi() {
         </section>
       )}
 
-      </div><div className="cb">
-      <section className="sez">
-        <h2>{staleG ? "Come stavi" : "Come stai"}</h2>
-        {warn.map((s) => (
-          <div key={s.key} className="segnale"><div><p className="t">{s.label}</p><p className="d">{s.text.replace(/^./, (c) => c.toUpperCase())}</p></div>{s.value && <p className="v num">{s.value}</p>}</div>
-        ))}
-        {ok.length > 0 && <p className="norma">{ok.map((s, i) => <span key={s.key}>{i > 0 ? (i === ok.length - 1 ? " e " : ", ") : ""}{i === 0 ? s.label : s.label.toLowerCase()} <b>{s.value}</b></span>)}: nella norma.</p>}
-        {warn.length === 0 && ok.length === 0 && <p className="norma">I dati di stanotte non sono ancora arrivati.</p>}
-        <Link href="/corpo" className="riga"><div><p className="t">Recupero in dettaglio</p><p className="d">Gli ultimi quattordici giorni e tutte le misure</p></div><span /><Fr /></Link>
-      </section>
-
       {body.checkinAvailable && (
         <form action={saveCheckin} className="senti">
           <p>E tu, come ti senti?</p>
@@ -134,6 +124,16 @@ export default async function Oggi() {
           </Link>
         </section>
       )}
+      </div><div className="cb">
+      <Polso today={today} week={{ done: weekDone, todo: weekPlan, avg4 }} runs={acts.filter((a) => RUN.includes(a.sport)).map((a) => ({ day: a.day, dist: a.dist }))} />
+      {warn.length > 0 && (
+        <section className="sez stretta">
+          {warn.map((s) => (
+            <div key={s.key} className="segnale"><div><p className="t">{s.label}</p><p className="d">{s.text.replace(/^./, (c) => c.toUpperCase())}</p></div>{s.value && <p className="v num">{s.value}</p>}</div>
+          ))}
+        </section>
+      )}
+
       </div></div>
     </>
   );

@@ -1,11 +1,13 @@
 import Link from "next/link";
-import { periodActs, planned, zoneRows } from "@/lib/queries";
+import { periodActs, planned, weekly, zoneRows } from "@/lib/queries";
 import { getSetting } from "@/lib/db";
 import { bodyData } from "@/lib/body-server";
 import { intensity } from "@/lib/training";
 import { RUN, weekState } from "@/lib/week";
 import { addDays } from "@/lib/dates";
 import { day, dec, hm, int, sportLabel, todayLocal } from "@/lib/fmt";
+import { Anello } from "@/components/v3/Anello";
+import { Dato } from "@/components/v3/Dato";
 import { V3Top } from "@/components/v3/Nav";
 
 export const dynamic = "force-dynamic";
@@ -49,6 +51,14 @@ export default async function Piano() {
   const nextKm = next.reduce((s, p) => s + Number(p.km ?? 0), 0);
   const nextLong = next.filter((p) => p.type === "lungo" && p.km).sort((a, b) => Number(b.km) - Number(a.km))[0];
 
+  // i numeri della settimana e le dodici settimane di corsa
+  const wk = await weekly(12);
+  const weeks12 = Array.from({ length: 12 }, (_, i) => addDays(mon, -7 * (11 - i))).map((d) => (wk.find((r) => r.week === d && r.fam === "corsa")?.dist_m ?? 0) / 1000);
+  const wActs = acts.filter((a) => a.day >= mon && a.day <= sun), wRuns = wActs.filter((a) => RUN.includes(a.sport));
+  const wTime = wActs.reduce((s, a) => s + a.time, 0), wGain = wActs.reduce((s, a) => s + a.gain, 0);
+  const wLong = wRuns.reduce((m, a) => Math.max(m, a.dist), 0) / 1000;
+  const prev4 = weeks12.slice(7, 11), avg12 = prev4.some((v) => v > 0) ? prev4.reduce((a, v) => a + v, 0) / 4 : null;
+
   return (
     <>
       <V3Top />
@@ -87,6 +97,20 @@ export default async function Piano() {
       </ol>
 
       </div><div className="cb">
+      <section className="polso" aria-label="I numeri della settimana">
+        <div className="anelli">
+          <Anello label="Chilometri" frac={w.done + w.todo > 0 ? w.done / (w.done + w.todo) : null} big={km1(w.done)} unit="km" sub={w.done + w.todo > 0 ? `di ${km1(w.done + w.todo)} previsti` : "nessun piano"} />
+          <Anello label="Sedute" frac={sessions.length ? fatte / sessions.length : null} big={String(fatte)} unit={`su ${sessions.length}`} sub={saltate ? `${saltate} non ${saltate === 1 ? "fatta" : "fatte"}` : sessions.length - fatte > 0 ? `${sessions.length - fatte} da fare` : "tutte fatte"} />
+          <Anello label="Tempo facile" frac={z ? z.easy : null} big={z ? int(z.easy * 100) : "–"} unit="%" sub="riferimento 80%" alert={!!z && !z.ok} />
+        </div>
+        <div className="dati">
+          <Dato href="/allenamento" label="Dodici settimane di corsa" value={km1(weeks12[11])} unit="km" values={weeks12} avg={avg12} bars larga note={avg12 ? `questa settimana, media delle ultime quattro ${km1(avg12)}` : "questa settimana"} />
+          <Dato label="Tempo in movimento" value={wTime > 0 ? hm(wTime) : "–"} note="corsa e montagna" />
+          <Dato label="Dislivello" value={int(wGain)} unit="m" note="questa settimana" />
+          <Dato label="Corsa più lunga" value={wLong > 0 ? km1(wLong) : "–"} unit={wLong > 0 ? "km" : undefined} note={w.pk ? `nel mese ${km1(w.pk.longest / 1000)} km` : "questa settimana"} />
+          <Dato href="/piano" label="Settimana prossima" value={next.length ? km1(nextKm) : "–"} unit={next.length ? "km" : undefined} note={next.length ? `${next.length} ${next.length === 1 ? "seduta" : "sedute"}${nextLong ? `, lungo ${km1(Number(nextLong.km))}` : ""}` : "non ancora nel piano"} />
+        </div>
+      </section>
       {z && (
         <section className="sez">
           <h2>{z.easy >= 0.8 ? "I facili li corri facili" : z.ok ? "I facili sono un po' veloci" : "Troppo tempo sopra il facile"}</h2>
@@ -99,9 +123,6 @@ export default async function Piano() {
       )}
 
       <section className="sez unita">
-        {next.length > 0 && (
-          <Link href="/piano" className="riga"><div><p className="t">La settimana prossima</p><p className="d">{cap(conta(next.length))} {next.length === 1 ? "seduta" : "sedute"}{nextLong ? `, lungo di ${km1(Number(nextLong.km))} km` : ""}</p></div>{nextKm > 0 ? <p className="v num">{km1(nextKm)}<span className="u">km</span></p> : <span />}<Fr /></Link>
-        )}
         <Link href="/attivita" className="riga"><div><p className="t">Storico</p><p className="d">Tutte le uscite, la settimana scorsa, dodici settimane, mappa</p></div><span /><Fr /></Link>
       </section>
       </div></div>

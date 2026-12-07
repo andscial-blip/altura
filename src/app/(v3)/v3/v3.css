@@ -213,3 +213,42 @@
 .v3 .avviso { box-shadow: inset 0 0 0 1.5px var(--inchiostro); border-left: 0; position: relative; padding-left: 34px; }
 .v3 .avviso::before { content: ""; position: absolute; left: 14px; top: 17px; width: 10px; height: 10px; border-radius: 5px; background: var(--sole); box-shadow: 0 0 0 1.5px var(--inchiostro); }
 .v3 .giorni .g i { margin-top: 6px; }
+
+/* Il polso: anelli e tessere di misura */
+.v3 .polso { margin: 28px var(--m) 0; }
+.v3 .anelli { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.v3 .anello { text-align: center; min-width: 0; }
+.v3 .an-d { position: relative; width: 100%; max-width: 132px; margin: 0 auto; aspect-ratio: 1; }
+.v3 .an-d svg { width: 100%; height: 100%; display: block; }
+.v3 .an-t { fill: none; stroke: var(--filo); stroke-width: 9; }
+.v3 .an-v { fill: none; stroke: var(--abete); stroke-width: 9; stroke-linecap: round; }
+.v3 .anello.att .an-v { stroke: var(--sole); }
+.v3 .an-n { position: absolute; inset: 0; display: grid; place-content: center; font-size: 30px; line-height: 1; }
+.v3 .an-n span { display: block; font-size: 12px; font-weight: 500; font-stretch: 100%; letter-spacing: 0; color: var(--testo); margin-top: 3px; }
+.v3 .an-l { font-weight: 650; font-size: 15px; margin-top: 8px; }
+.v3 .an-s { font-size: 13px; color: var(--testo); margin-top: 1px; }
+.v3 .dati { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 22px; }
+.v3 .dato { display: block; min-width: 0; padding: 14px 14px 10px; border-radius: 18px; background: var(--foglio); box-shadow: inset 0 0 0 1px var(--filo); color: inherit; text-decoration: none; }
+.v3 .dato.att { box-shadow: inset 0 0 0 1.5px var(--sole); }
+.v3 .da-l { font-size: 13.5px; color: var(--testo); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v3 .da-v { font-size: 32px; line-height: 1.05; margin-top: 4px; white-space: nowrap; }
+.v3 .da-v span { font-size: 13px; font-weight: 500; font-stretch: 100%; letter-spacing: 0; color: var(--testo); margin-left: 4px; }
+.v3 .da-n { font-size: 12.5px; color: var(--testo); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v3 .scintilla { display: block; width: 100%; height: 34px; margin-top: 8px; overflow: visible; }
+.v3 .sc-l { fill: none; stroke: var(--abete); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.v3 .sc-m { stroke: var(--testo); stroke-width: 1; stroke-dasharray: 3 3; opacity: .55; vector-effect: non-scaling-stroke; }
+.v3 .sc-p { fill: var(--abete); } .v3 .sc-b { fill: var(--acqua); } .v3 .sc-b.on { fill: var(--abete); }
+.v3 .sez.stretta { margin-top: 20px; padding-top: 4px; border-top: 0; }
+@media (hover: hover) { .v3 a.dato:hover { box-shadow: inset 0 0 0 1.5px var(--abete); } }
+@media (min-width: 1024px) { .v3 .cb > .polso:first-child { margin-top: 28px; } .v3 .dati { gap: 12px; } }
+
+.v3 .dato.larga { grid-column: 1 / -1; } .v3 .dato.larga .scintilla { height: 56px; }
+.v3 .dati.tre { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 0; } .v3 .dati.tre .da-v { font-size: 24px; } .v3 .dati.tre + .dati { margin-top: 10px; }
+.v3 .dati.tre .da-l, .v3 .dati.tre .da-n { white-space: normal; }
+.v3 .polso + .sez { margin-top: 28px; }
+/* su telefono l'ordine visivo di Oggi: seduta, polso, segnali, domanda, gara */
+@media (max-width: 1023px) {
+  .v3 > main:has(.polso) { display: flex; flex-direction: column; }
+  .v3 > main > .colonne ~ * { order: 9; }
+  .v3 .ca > .senti { order: 3; } .v3 .ca > .sez.unita { order: 4; } .v3 .cb > .polso { order: 1; } .v3 .cb > .sez.stretta { order: 2; } .v3 .cb > .sez { order: 5; }
+}
