@@ -252,3 +252,14 @@
   .v3 > main > .colonne ~ * { order: 9; }
   .v3 .ca > .senti { order: 3; } .v3 .ca > .sez.unita { order: 4; } .v3 .cb > .polso { order: 1; } .v3 .cb > .sez.stretta { order: 2; } .v3 .cb > .sez { order: 5; }
 }
+
+/* Diario completo: voti della giornata, ultime note, settimana */
+.v3 .voto { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--filo); }
+.v3 .voto .vt { font-weight: 650; font-size: 16px; } .v3 .voto .vt span { display: block; font-weight: 400; font-size: 13.5px; color: var(--testo); }
+.v3 .scala.piccola { display: grid; grid-template-columns: repeat(5, 40px); gap: 6px; margin: 0; }
+.v3 .scala.piccola button { width: 40px; height: 40px; min-width: 0; border-radius: 20px; font-size: 16px; padding: 0; }
+.v3 .riga.nota-r .t { font-weight: 400; font-size: 15.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; }
+.v3 .riga.nota-r .d { margin-top: 0; font-size: 13.5px; }
+.v3 .polso.sett { margin-top: 12px; }
+@media (max-width: 1023px) { .v3 .cb > .polso.sett { order: 1; } }
+@media (max-width: 379px) { .v3 .scala.piccola { grid-template-columns: repeat(5, 34px); gap: 4px; } .v3 .scala.piccola button { width: 34px; height: 34px; } }

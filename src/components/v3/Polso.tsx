@@ -2,7 +2,8 @@ import { dailyMulti } from "@/lib/queries";
 import { pulse, type Pt } from "@/lib/pulse";
 import { validDaily } from "@/lib/stats";
 import { addDays } from "@/lib/dates";
-import { day, dec, hm, int } from "@/lib/fmt";
+import { day, dec, hm, int, todayLocal } from "@/lib/fmt";
+import { daysBetween } from "@/lib/dates";
 import { Anello } from "@/components/v3/Anello";
 import { Dato } from "@/components/v3/Dato";
 
@@ -13,16 +14,18 @@ const km1 = (v: number) => (Math.abs(v - Math.round(v)) < 0.05 ? String(Math.rou
  * Il polso di oggi: tre anelli (sonno, energia, settimana) e sei misure con il loro andamento su 14 giorni.
  * Ogni numero è quello misurato dall'orologio o contato dalle uscite; se non è di oggi, la tessera dice di che giorno è.
  */
-export async function Polso({ today, week, runs }: { today: string; week: { done: number; todo: number; avg4: number | null }; runs: { day: string; dist: number | null }[] }) {
-  const dm = await dailyMulti(METRICS, 50);
+export async function Polso({ today, week, runs, feel, weight }: { today: string; week: { done: number; todo: number; avg4: number | null } | null; runs: { day: string; dist: number | null }[]; feel?: number | null; weight?: { value: number; day: string } | null }) {
+  const now = todayLocal();
+  const dm = await dailyMulti(METRICS, 50 + Math.max(0, daysBetween(today, now)));
   const ser = (m: string): Pt[] => (dm[m] ?? []).map((p) => ({ day: p.day, value: validDaily(m, p.value) })).filter((p): p is Pt => p.value !== null);
   const P = (m: string) => pulse(ser(m), today);
-  const when = (d: string | null) => (!d || d === today ? null : d === addDays(today, -1) ? "ieri" : day(d, { day: "numeric", month: "short" }));
+  const when = (d: string | null) => (!d || d === today ? null : today === now && d === addDays(today, -1) ? "ieri" : day(d, { day: "numeric", month: "short" }));
   const note = (d: string | null, txt: string | null) => [when(d), txt].filter(Boolean).join(", ") || null;
 
   const score = P("sleep_score"), sleep = P("sleep_s"), bbH = P("body_battery_high"), bbL = P("body_battery_low");
   const hrv = P("hrv_night"), lo = P("hrv_baseline_low").last, hi = P("hrv_baseline_high").last, rhr = P("resting_hr"), stress = P("stress_avg"), steps = P("steps");
-  const tot = week.done + week.todo;
+  const tot = week ? week.done + week.todo : 0;
+  const FEEL = ["", "a pezzi", "stanco", "normale", "bene", "in forma"];
   // chilometri di corsa per giorno, ultimi 14 giorni
   const from = addDays(today, -13);
   const kmDay = Array.from({ length: 14 }, (_, i) => { const d = addDays(from, i); return runs.filter((r) => r.day === d).reduce((a, r) => a + (r.dist ?? 0), 0) / 1000; });
@@ -35,7 +38,8 @@ export async function Polso({ today, week, runs }: { today: string; week: { done
           sub={note(score.lastDay ?? sleep.lastDay, score.last !== null && sleep.last !== null && sleep.lastDay === score.lastDay ? hm(sleep.last) : null)} alert={sleep.last !== null && sleep.last < 6 * 3600} />
         <Anello label="Energia" frac={bbH.last !== null ? bbH.last / 100 : null} big={bbH.last !== null ? int(bbH.last) : "–"}
           sub={note(bbH.lastDay, bbL.last !== null && bbL.lastDay === bbH.lastDay ? `minimo ${int(bbL.last)}` : null)} />
-        <Anello label="Settimana" frac={tot > 0 ? week.done / tot : null} big={km1(week.done)} unit="km" sub={tot > 0 ? `di ${km1(tot)} previsti` : "nessun piano"} />
+        {week ? <Anello label="Settimana" frac={tot > 0 ? week.done / tot : null} big={km1(week.done)} unit="km" sub={tot > 0 ? `di ${km1(tot)} previsti` : "nessun piano"} />
+          : <Anello label="Sensazione" frac={feel ? feel / 5 : null} big={feel ? String(feel) : "–"} unit="su 5" sub={feel ? FEEL[feel] : "nessuna risposta"} alert={!!feel && feel <= 2} />}
       </div>
       <div className="dati">
         <Dato href="/corpo" label="Variabilità" value={hrv.last !== null ? int(hrv.last) : "–"} unit="ms" values={hrv.spark} avg={hrv.avg}
@@ -49,7 +53,8 @@ export async function Polso({ today, week, runs }: { today: string; week: { done
         <Dato href="/corpo" label="Passi" value={steps.last !== null ? int(steps.last) : "–"} values={steps.spark} avg={steps.avg} bars
           note={note(steps.lastDay, steps.avg !== null ? `media ${int(steps.avg)}` : null)} />
         <Dato href="/v3/piano" label="Corsa, 7 giorni" value={km1(km7)} unit="km" values={kmDay} bars
-          note={week.avg4 ? `media ${km1(week.avg4)} a settimana` : null} />
+          note={week?.avg4 ? `media ${km1(week.avg4)} a settimana` : today === now ? "fino a oggi" : "fino a quel giorno"} />
+        {weight !== undefined && <Dato href="/corpo" larga label="Peso" value={weight ? dec(weight.value, 1) : "–"} unit={weight ? "kg" : undefined} note={weight ? note(weight.day, null) ?? "pesata del giorno" : "nessuna pesata"} />}
       </div>
     </section>
   );

@@ -8,12 +8,19 @@ import { CONTEXT_LABEL, type Context } from "@/lib/readiness";
 import { RUN, weekState } from "@/lib/week";
 import { V3Top } from "@/components/v3/Nav";
 import { AutoSave } from "@/components/AutoSave";
-import { saveCheckin, saveNote } from "../../../(app)/actions";
+import { saveCheckin, saveExtra, saveNote } from "../../../(app)/actions";
+import { Polso } from "@/components/v3/Polso";
+import { Dato } from "@/components/v3/Dato";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Diario · Altura" };
 const METRICS = ["resting_hr", "hrv_night", "hrv_baseline_low", "sleep_s", "stress_avg", "steps"];
 const FEEL = ["", "a pezzi", "stanco", "normale", "bene", "in forma"];
+const SCALE = [
+  { k: "energy", t: "Energia", w: ["a terra", "bassa", "normale", "buona", "piena"] },
+  { k: "soreness", t: "Dolori muscolari", w: ["nessuno", "lievi", "moderati", "forti", "molto forti"] },
+  { k: "motivation", t: "Motivazione", w: ["nessuna", "poca", "normale", "tanta", "tantissima"] },
+] as const;
 const sp1 = (s: string) => s.replace(/(\d)km\b/g, "$1 km");
 const km1 = (v: number) => (Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : dec(v, 1));
 const cap = (s: string) => s.replace(/^./, (c) => c.toUpperCase());
@@ -59,6 +66,13 @@ export default async function Diario({ searchParams }: { searchParams: Promise<{
     steps !== null && { t: "Passi", d: "Nella giornata", v: int(steps), u: "" },
   ].filter(Boolean) as { t: string; d: string; v: string; u: string }[];
 
+  const ex = (ck?.extra ?? {}) as Record<string, number | boolean | null>;
+  const runs14 = await periodActs(addDays(d, -13));
+  const wkEnd = addDays(mon, 6), inWeek = weekActs.filter((a) => a.day <= wkEnd);
+  const wkKm = inWeek.filter((a) => RUN.includes(a.sport)).reduce((t, a) => t + a.dist, 0) / 1000, wkS = inWeek.reduce((t, a) => t + a.time, 0);
+  const wkNotes = cks.filter((c) => c.day >= mon && c.day <= wkEnd && c.note).length;
+  const notes = (await checkins(addDays(today, -120))).filter((c) => c.note && c.day !== d).slice(-4).reverse();
+
   return (
     <>
       <V3Top />
@@ -103,7 +117,26 @@ export default async function Diario({ searchParams }: { searchParams: Promise<{
         </section>
       )}
 
+      {notes.length > 0 && (
+        <section className="sez">
+          <h2>Le ultime note</h2>
+          {notes.map((n) => (
+            <Link key={n.day} href={`/v3/diario?g=${n.day}`} className="riga nota-r" scroll={false}>
+              <div><p className="d">{cap(fday(n.day, { weekday: "long", day: "numeric", month: "long" }))}{n.feel ? `, ${FEEL[n.feel]}` : ""}</p><p className="t">{n.note}</p></div><span /><Fr />
+            </Link>
+          ))}
+        </section>
+      )}
+
       </div><div className="cb">
+      <Polso today={d} week={null} runs={runs14.filter((a) => RUN.includes(a.sport)).map((a) => ({ day: a.day, dist: a.dist }))} feel={ck?.feel ?? null} weight={ck?.weight ? { value: Number(ck.weight), day: d } : null} />
+      <section className="polso sett" aria-label="La settimana del diario">
+        <div className="dati tre">
+          <Dato label="Corsa" value={km1(wkKm)} unit="km" note="settimana" />
+          <Dato label="Tempo" value={wkS > 0 ? hm(wkS) : "–"} note={`${inWeek.length} ${inWeek.length === 1 ? "uscita" : "uscite"}`} />
+          <Dato label="Note" value={String(wkNotes)} note="su 7 giorni" />
+        </div>
+      </section>
       <section className="sez">
         <h2>{d === today && !staleG ? "Come stai" : "Come stavi"}</h2>
         {staleG && <p className="d">Garmin è fermo{staleG.since ? ` dal ${staleG.since}` : ""}: i valori qui sotto sono gli ultimi arrivati.</p>}
@@ -114,14 +147,21 @@ export default async function Diario({ searchParams }: { searchParams: Promise<{
             <p className="d">{ck?.feel ? `Hai risposto ${ck.feel} su 5. Scegli un altro numero per cambiare.` : "Scegli un numero per rispondere."}</p>
           </form>
         ) : ck?.feel ? <p className="norma">Alla domanda del mattino hai risposto <b>{ck.feel} su 5</b>, {FEEL[ck.feel]}{ck.context.length ? `. Contesto: ${ck.context.map((c) => CONTEXT_LABEL[c as Context]?.toLowerCase() ?? c).join(", ")}` : ""}.</p> : null}
-        {corpo.map((b) => (
-          <div key={b.t} className="riga piana"><div><p className="t">{b.t}</p><p className="d">{b.d}</p></div><p className={`v num${b.t === "Sonno" && sleep !== null && sleep < 6 * 3600 ? " att" : ""}`}>{b.v}{b.u && <span className="u">{b.u}</span>}</p></div>
-        ))}
-        {corpo.length === 0 && <p className="norma">Nessun dato del corpo per questo giorno: arrivano da Garmin alla prossima sincronizzazione.</p>}
       </section>
 
-      <section className="sez unita">
-        <Link href={`/diario?g=${d}`} className="riga"><div><p className="t">Peso, energia, dolori, alimentazione</p><p className="d">La scheda completa del giorno</p></div><span /><Fr /></Link>
+      <section className="sez">
+        <h2>La giornata in tre voti</h2>
+        <p className="d">Facoltativi, da 1 a 5. Servono a rileggere il diario, non entrano nel semaforo.</p>
+        {SCALE.map((sc) => (
+          <form key={sc.k} action={saveExtra} className="voto">
+            <input type="hidden" name="day" value={d} />
+            {SCALE.filter((o) => o.k !== sc.k).map((o) => ex[o.k] ? <input key={o.k} type="hidden" name={o.k} value={String(ex[o.k])} /> : null)}
+            {ex.food ? <input type="hidden" name="food" value={String(ex.food)} /> : null}{ex.carbs ? <input type="hidden" name="carbs" value="1" /> : null}{ex.water ? <input type="hidden" name="water" value={String(ex.water)} /> : null}
+            <p className="vt" id={`v-${sc.k}`}>{sc.t}<span>{ex[sc.k] ? sc.w[Number(ex[sc.k]) - 1] : "non segnato"}</span></p>
+            <div className="scala piccola" role="group" aria-labelledby={`v-${sc.k}`}>{[1, 2, 3, 4, 5].map((n) => <button key={n} name={sc.k} value={n} aria-pressed={ex[sc.k] === n} aria-label={`${n} su 5, ${sc.w[n - 1]}`} className="num">{n}</button>)}</div>
+          </form>
+        ))}
+        <Link href={`/diario?g=${d}`} className="riga"><div><p className="t">Peso, alimentazione, acqua</p><p className="d">La scheda completa del giorno</p></div><span /><Fr /></Link>
       </section>
       </div></div>
     </>
