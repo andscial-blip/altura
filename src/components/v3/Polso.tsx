@@ -48,9 +48,9 @@ export async function Polso({ today, week, runs, feel, weight }: { today: string
           note={note(rhr.lastDay, rhr.avg !== null ? `media ${int(rhr.avg)}` : null)} />
         <Dato tone="cielo" href="/corpo" label="Ore di sonno" value={sleep.last !== null ? hm(sleep.last) : "–"} values={sleep.spark.map((v) => (v === null ? null : v / 3600))} avg={sleep.avg !== null ? sleep.avg / 3600 : null} bars
           note={note(sleep.lastDay, sleep.avg !== null ? `media ${hm(sleep.avg)}` : null)} alert={sleep.last !== null && sleep.last < 6 * 3600} />
-        <Dato tone="prato" href="/corpo" label="Stress" value={stress.last !== null ? int(stress.last) : "–"} values={stress.spark} avg={stress.avg}
+        <Dato href="/corpo" label="Stress" value={stress.last !== null ? int(stress.last) : "–"} values={stress.spark} avg={stress.avg}
           note={note(stress.lastDay, stress.avg !== null ? `media ${int(stress.avg)}` : null)} />
-        <Dato tone="prato" href="/corpo" label="Passi" value={steps.last !== null ? int(steps.last) : "–"} values={steps.spark} avg={steps.avg} bars
+        <Dato href="/corpo" label="Passi" value={steps.last !== null ? int(steps.last) : "–"} values={steps.spark} avg={steps.avg} bars
           note={note(steps.lastDay, steps.avg !== null ? `media ${int(steps.avg)}` : null)} />
         <Dato href="/v3/piano" label="Corsa, 7 giorni" value={km1(km7)} unit="km" values={kmDay} bars
           note={week?.avg4 ? `media ${km1(week.avg4)} a settimana` : today === now ? "fino a oggi" : "fino a quel giorno"} />
