@@ -41,7 +41,7 @@ export async function Polso({ today, week, runs, feel, weight }: { today: string
         {week ? <Anello label="Settimana" frac={tot > 0 ? week.done / tot : null} big={km1(week.done)} unit="km" sub={tot > 0 ? `di ${km1(tot)} previsti` : "nessun piano"} />
           : <Anello label="Sensazione" frac={feel ? feel / 5 : null} big={feel ? String(feel) : "–"} unit="su 5" sub={feel ? FEEL[feel] : "nessuna risposta"} alert={!!feel && feel <= 2} />}
       </div>
-      <div className="dati">
+      <div className="dati tre-pc">
         <Dato href="/corpo" label="Variabilità" value={hrv.last !== null ? int(hrv.last) : "–"} unit="ms" values={hrv.spark} avg={hrv.avg}
           note={note(hrv.lastDay, lo !== null && hi !== null ? `fascia ${int(lo)}–${int(hi)}` : hrv.avg !== null ? `media ${int(hrv.avg)}` : null)} alert={hrv.last !== null && lo !== null && hrv.last < lo} />
         <Dato href="/corpo" label="Battito a riposo" value={rhr.last !== null ? int(rhr.last) : "–"} unit="bpm" values={rhr.spark} avg={rhr.avg}

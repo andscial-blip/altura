@@ -263,3 +263,27 @@
 .v3 .polso.sett { margin-top: 12px; }
 @media (max-width: 1023px) { .v3 .cb > .polso.sett { order: 1; } }
 @media (max-width: 379px) { .v3 .scala.piccola { grid-template-columns: repeat(5, 34px); gap: 4px; } .v3 .scala.piccola button { width: 34px; height: 34px; } }
+
+/* Schermi larghi, terza passata: titolo a tutta larghezza, poi due colonne uguali che partono dalla stessa riga */
+@media (min-width: 1024px) {
+  .v3 .pad { max-width: 760px; }
+  .v3 .colonne { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; margin-top: 32px; }
+  .v3 .ca > *, .v3 .cb > * { margin-left: 0; margin-right: 0; margin-top: 28px; }
+  .v3 .ca > :first-child, .v3 .cb > :first-child, .v3 .cb > .polso:first-child { margin-top: 0; }
+  .v3 .cb > .polso.sett, .v3 .cb > .sez.stretta { margin-top: 12px; }
+  .v3 .anelli { background: var(--acqua-2); border-radius: 22px; padding: 20px 16px 18px; align-content: center; }
+  .v3 .ca > .campo:first-child, .v3 .cb > .polso:first-child > .anelli:first-child { min-height: 248px; }
+  .v3 .ca > .giorni:first-child { margin-bottom: 0; }
+}
+/* stessa cornice per gli anelli anche su telefono: un riquadro come quello della seduta */
+.v3 .anelli { background: var(--acqua-2); border-radius: 22px; padding: 18px 10px 16px; }
+
+@media (min-width: 1024px) {
+  .v3 .dati.tre-pc { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .v3 .dati.tre-pc .da-v { font-size: 28px; }
+  .v3 .ca > .polso.anno { margin-top: 12px; } .v3 .polso.anno .dati { margin-top: 0; }
+}
+@media (max-width: 1023px) { .v3 .ca > .sez { order: 5; } .v3 .ca > .polso.anno { order: 2; margin-top: 10px; } .v3 .polso.anno .dati { margin-top: 0; } }
+
+@media (min-width: 1024px) { .v3 .pad .avviso { max-width: 520px; } }
+@media (max-width: 1023px) { .v3 .ca > .sez.unita { order: 6; } }

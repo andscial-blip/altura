@@ -69,7 +69,6 @@ export default async function Oggi() {
     <>
       <V3Top />
       <V3Sync />
-      <div className="colonne"><div className="ca">
       <div className="pad">
         <p className="data">{day(today, { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (c) => c.toUpperCase())}</p>
         <p className={`stato ${level}`}>{STATO[level]}</p>
@@ -77,6 +76,7 @@ export default async function Oggi() {
         <p className="perche">{why.join(" ")}</p>
         {staleG && <Link href="/impostazioni" className="avviso"><span>Garmin è fermo{staleG.since ? ` dal ${staleG.since}` : ""}: sonno, variabilità e battito qui sotto non sono di stanotte.</span><b>Controlla il collegamento</b></Link>}
       </div>
+      <div className="colonne"><div className="ca">
 
       {todays && bs.length > 0 && (
         <section className="campo" aria-label="La seduta di oggi">

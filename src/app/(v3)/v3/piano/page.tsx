@@ -62,12 +62,12 @@ export default async function Piano() {
   return (
     <>
       <V3Top />
-      <div className="colonne"><div className="ca">
       <div className="pad">
         <p className="data">{curWeek ? `Settimana ${curWeek}, ` : ""}{curWeek ? "dal" : "Dal"} {day(mon, { day: "numeric", month: mon.slice(5, 7) === sun.slice(5, 7) ? undefined : "long" })} al {day(sun, { day: "numeric", month: "long" })}</p>
         <h1>{headline}</h1>
         {why.length > 0 && <p className="perche">{why.join(" ")}</p>}
       </div>
+      <div className="colonne"><div className="ca">
 
       <ol className="marcia">
         {giorni.map(({ d, p, a }) => {
@@ -96,6 +96,20 @@ export default async function Piano() {
         })}
       </ol>
 
+      {z && (
+        <section className="sez">
+          <h2>{z.easy >= 0.8 ? "I facili li corri facili" : z.ok ? "I facili sono un po' veloci" : "Troppo tempo sopra il facile"}</h2>
+          <p className="d">Nelle ultime quattro settimane il {int(z.easy * 100)}% del tempo a battito facile{z.easy >= 0.8 ? ", in linea con il riferimento dell'80%." : ". Il riferimento è circa 80%: rallenta le corse facili."} La zona 3 conta per metà.</p>
+          <div className="ritmo" role="img" aria-label={`Facile ${int(z.easy * 100)}%, medio ${int(z.mid * 100)}%, forte ${int(z.hard * 100)}%`}>
+            {z.easy > 0.005 && <i style={{ flex: z.easy, background: "#5DB3A1" }} />}{z.mid > 0.005 && <i style={{ flex: z.mid, background: "var(--abete)" }} />}{z.hard > 0.005 && <i style={{ flex: z.hard, background: "var(--inchiostro)" }} />}
+          </div>
+          <ul className="leg"><li><i style={{ background: "#5DB3A1" }} /><b className="num">{int(z.easy * 100)}%</b> facile</li><li><i style={{ background: "var(--abete)" }} /><b className="num">{int(z.mid * 100)}%</b> medio</li><li><i style={{ background: "var(--inchiostro)" }} /><b className="num">{int(z.hard * 100)}%</b> forte</li></ul>
+        </section>
+      )}
+
+      <section className="sez unita">
+        <Link href="/attivita" className="riga"><div><p className="t">Storico</p><p className="d">Tutte le uscite, la settimana scorsa, dodici settimane, mappa</p></div><span /><Fr /></Link>
+      </section>
       </div><div className="cb">
       <section className="polso" aria-label="I numeri della settimana">
         <div className="anelli">
@@ -111,20 +125,7 @@ export default async function Piano() {
           <Dato href="/piano" label="Settimana prossima" value={next.length ? km1(nextKm) : "–"} unit={next.length ? "km" : undefined} note={next.length ? `${next.length} ${next.length === 1 ? "seduta" : "sedute"}${nextLong ? `, lungo ${km1(Number(nextLong.km))}` : ""}` : "non ancora nel piano"} />
         </div>
       </section>
-      {z && (
-        <section className="sez">
-          <h2>{z.easy >= 0.8 ? "I facili li corri facili" : z.ok ? "I facili sono un po' veloci" : "Troppo tempo sopra il facile"}</h2>
-          <p className="d">Nelle ultime quattro settimane il {int(z.easy * 100)}% del tempo a battito facile{z.easy >= 0.8 ? ", in linea con il riferimento dell'80%." : ". Il riferimento è circa 80%: rallenta le corse facili."} La zona 3 conta per metà.</p>
-          <div className="ritmo" role="img" aria-label={`Facile ${int(z.easy * 100)}%, medio ${int(z.mid * 100)}%, forte ${int(z.hard * 100)}%`}>
-            {z.easy > 0.005 && <i style={{ flex: z.easy, background: "#5DB3A1" }} />}{z.mid > 0.005 && <i style={{ flex: z.mid, background: "var(--abete)" }} />}{z.hard > 0.005 && <i style={{ flex: z.hard, background: "var(--inchiostro)" }} />}
-          </div>
-          <ul className="leg"><li><i style={{ background: "#5DB3A1" }} /><b className="num">{int(z.easy * 100)}%</b> facile</li><li><i style={{ background: "var(--abete)" }} /><b className="num">{int(z.mid * 100)}%</b> medio</li><li><i style={{ background: "var(--inchiostro)" }} /><b className="num">{int(z.hard * 100)}%</b> forte</li></ul>
-        </section>
-      )}
 
-      <section className="sez unita">
-        <Link href="/attivita" className="riga"><div><p className="t">Storico</p><p className="d">Tutte le uscite, la settimana scorsa, dodici settimane, mappa</p></div><span /><Fr /></Link>
-      </section>
       </div></div>
     </>
   );

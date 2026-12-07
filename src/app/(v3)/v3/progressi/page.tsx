@@ -44,17 +44,17 @@ export default async function Progressi() {
   const tot = (f: (r: (typeof wk)[number]) => number, fam?: string) => wk.filter((r) => !fam || r.fam === fam).reduce((s, r) => s + f(r), 0);
   const yKm = tot((r) => r.dist_m, "corsa") / 1000, yN = tot((r) => r.n), yH = tot((r) => r.time_s) / 3600, yGain = tot((r) => r.gain_m);
   const best = (["5k", "10k", "hm"] as const).map((k) => ({ k, e: p.recAll[k] ?? null }));
-  const BL: Record<string, string> = { "5k": "Record 5 km", "10k": "Record 10 km", hm: "Record mezza" };
+  const BL: Record<string, string> = { "5k": "5 km", "10k": "10 km", hm: "Mezza" };
 
   return (
     <>
       <V3Top />
-      <div className="colonne"><div className="ca">
       <div className="pad">
         <p className="data">{g ? `${corto(g.name)}, ${day(g.date, { day: "numeric", month: "long" })}` : "Progressi"}</p>
         <h1>{headline}</h1>
         <p className="perche">{why}</p>
       </div>
+      <div className="colonne"><div className="ca">
 
       {g && fc && (
         <section className="campo">
@@ -71,17 +71,21 @@ export default async function Progressi() {
         </section>
       )}
 
-      </div><div className="cb">
-      <section className="polso" aria-label="I tuoi numeri">
-        <div className="dati tre">
-          {best.map(({ k, e }) => <Dato key={k} href={e?.id ? `/attivita/${e.id}` : "/gara"} label={BL[k]} value={e ? dur(e.s) : "–"} note={e ? day(e.day, { day: "numeric", month: "short", year: "numeric" }) : "nessun tempo"} />)}
-        </div>
+      <section className="polso anno" aria-label="Gli ultimi dodici mesi">
         <div className="dati">
-          <Dato href="/allenamento" label="Corsa, ultime 26 settimane" value={km1(kmW[25])} unit="km" values={kmW} bars larga note="questa settimana" />
           <Dato label="Chilometri di corsa" value={int(yKm)} unit="km" note="ultimi dodici mesi" />
           <Dato label="Uscite" value={int(yN)} note="ultimi dodici mesi, tutti gli sport" />
           <Dato label="Ore in movimento" value={int(yH)} unit="h" note="ultimi dodici mesi" />
           <Dato href="/montagna" label="Dislivello" value={int(yGain)} unit="m" note="ultimi dodici mesi" />
+        </div>
+      </section>
+      </div><div className="cb">
+      <section className="polso" aria-label="I tuoi numeri">
+        <div className="dati tre">
+          {best.map(({ k, e }) => <Dato key={k} href={e?.id ? `/attivita/${e.id}` : "/gara"} label={BL[k]} value={e ? dur(e.s) : "–"} note={e ? `record, ${day(e.day, { day: "numeric", month: "short", year: "2-digit" })}` : "nessun tempo"} />)}
+        </div>
+        <div className="dati">
+          <Dato href="/allenamento" label="Corsa, ultime 26 settimane" value={km1(kmW[25])} unit="km" values={kmW} bars larga note="questa settimana" />
         </div>
       </section>
       <section className="sez">

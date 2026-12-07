@@ -76,12 +76,12 @@ export default async function Diario({ searchParams }: { searchParams: Promise<{
   return (
     <>
       <V3Top />
-      <div className="colonne"><div className="ca">
       <div className="pad">
         <p className="data">{cap(fday(d, { weekday: "long", day: "numeric", month: "long" }))}{d === today ? ", oggi" : d === addDays(today, -1) ? ", ieri" : ""}</p>
         <h1>{headline}</h1>
         {why && <p className="perche">{why}</p>}
       </div>
+      <div className="colonne"><div className="ca">
 
       <nav className="giorni" aria-label="Giorni della settimana">
         <Link href={`/v3/diario?g=${addDays(mon, -1)}`} className="fz" aria-label="Settimana precedente"><Ar back /></Link>
@@ -128,15 +128,6 @@ export default async function Diario({ searchParams }: { searchParams: Promise<{
         </section>
       )}
 
-      </div><div className="cb">
-      <Polso today={d} week={null} runs={runs14.filter((a) => RUN.includes(a.sport)).map((a) => ({ day: a.day, dist: a.dist }))} feel={ck?.feel ?? null} weight={ck?.weight ? { value: Number(ck.weight), day: d } : null} />
-      <section className="polso sett" aria-label="La settimana del diario">
-        <div className="dati tre">
-          <Dato label="Corsa" value={km1(wkKm)} unit="km" note="settimana" />
-          <Dato label="Tempo" value={wkS > 0 ? hm(wkS) : "–"} note={`${inWeek.length} ${inWeek.length === 1 ? "uscita" : "uscite"}`} />
-          <Dato label="Note" value={String(wkNotes)} note="su 7 giorni" />
-        </div>
-      </section>
       <section className="sez">
         <h2>{d === today && !staleG ? "Come stai" : "Come stavi"}</h2>
         {staleG && <p className="d">Garmin è fermo{staleG.since ? ` dal ${staleG.since}` : ""}: i valori qui sotto sono gli ultimi arrivati.</p>}
@@ -162,6 +153,15 @@ export default async function Diario({ searchParams }: { searchParams: Promise<{
           </form>
         ))}
         <Link href={`/diario?g=${d}`} className="riga"><div><p className="t">Peso, alimentazione, acqua</p><p className="d">La scheda completa del giorno</p></div><span /><Fr /></Link>
+      </section>
+      </div><div className="cb">
+      <Polso today={d} week={null} runs={runs14.filter((a) => RUN.includes(a.sport)).map((a) => ({ day: a.day, dist: a.dist }))} feel={ck?.feel ?? null} weight={ck?.weight ? { value: Number(ck.weight), day: d } : null} />
+      <section className="polso sett" aria-label="La settimana del diario">
+        <div className="dati tre">
+          <Dato label="Corsa" value={km1(wkKm)} unit="km" note="settimana" />
+          <Dato label="Tempo" value={wkS > 0 ? hm(wkS) : "–"} note={`${inWeek.length} ${inWeek.length === 1 ? "uscita" : "uscite"}`} />
+          <Dato label="Note" value={String(wkNotes)} note="su 7 giorni" />
+        </div>
       </section>
       </div></div>
     </>
